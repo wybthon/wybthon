@@ -98,13 +98,14 @@ export async function mount(host) {
   let own = read();
   let code = null;
   let shared = false;
+  let damaged = false;
   const packed = new URLSearchParams(location.hash.slice(1)).get("code");
   if (packed) {
     try {
       code = own = await decodeCode(packed);
       shared = true;
     } catch {
-      print("error", "This link's code is damaged, so here's an example instead.\n");
+      damaged = true;
     }
   }
   if (current !== null || !host.isConnected) return runner.destroy(); // the reader has moved on
@@ -122,14 +123,14 @@ export async function mount(host) {
     label: "Python code",
     onRun: start,
     onChange(text) {
-      const index = samples.findIndex((item) => item.code === text);
+      const index = samples.findIndex((item) => item.code.trim() === text.trim());
       if (index >= 0) return (sample.value = index);
       own = text;
       save(text);
       showOwn();
     },
   });
-  const match = samples.findIndex((item) => item.code === code);
+  const match = samples.findIndex((item) => item.code.trim() === code.trim());
   if (match < 0) showOwn();
   else sample.value = match;
 
@@ -166,6 +167,7 @@ export async function mount(host) {
   // Someone else's code waits for the reader to look at it first.
   if (shared) status.textContent = "This code came from a link. Run it when you're ready.";
   else start();
+  if (damaged) print("error", "The code in this link is damaged, so here's an example instead.\n");
 }
 
 export function unmount() {

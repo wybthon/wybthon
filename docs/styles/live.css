@@ -232,12 +232,12 @@
 }
 
 /* The whole card is the link. */
-.md-typeset .wyb-gallery strong a {
+.md-typeset .wyb-gallery a:has(> strong) {
   color: inherit;
   text-decoration: none;
 }
 
-.md-typeset .wyb-gallery strong a::after {
+.md-typeset .wyb-gallery a:has(> strong)::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;

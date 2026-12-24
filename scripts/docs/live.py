@@ -102,7 +102,7 @@ def format_live(source: str, language: str, class_name: str, options: dict[str, 
     preview = prerender(source, str(options.get("title", "example.py")))
     PREVIEWS.setdefault(page, preview)
     stage = (
-        f'<div class="wyb-live__stage" data-search-exclude>'
+        f'<div class="wyb-live__stage">'
         f'<div class="wyb-live__bar">'
         f'<button type="button" class="wyb-live__run" data-live-run>{_ICONS["run"]}<span>Run</span></button>'
         f'{address}<span class="wyb-live__status" data-live-status role="status"></span>'
@@ -114,4 +114,7 @@ def format_live(source: str, language: str, class_name: str, options: dict[str, 
     )
     # Below a long program, the result would be off the screen: show it first.
     body = stage + code if source.count("\n") > _LONG or options.get("collapsed") else code + stage
-    return f'<div class="wyb-live" data-live role="group" aria-label="Live example: {title}">{body}</div>'
+    # An <article>, since the search plugin's exclusion ends at the first nested tag of the same name.
+    return (
+        f'<article class="wyb-live" data-live data-search-exclude aria-label="Live example: {title}">{body}</article>'
+    )

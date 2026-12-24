@@ -517,9 +517,13 @@
   }
 }
 
+/* The suggestion sits right behind what's typed, so the two share a size. */
+:is(.md-search__input, .md-search__suggest) {
+  font-size: 15px;
+}
+
 .md-search__input {
   color: var(--wyb-ink);
-  font-size: 15px;
 }
 
 .md-search__input::placeholder {
@@ -865,6 +869,12 @@
 .md-typeset .doc-section-title {
   color: var(--wyb-ink);
   font-weight: 750;
+}
+
+@media print {
+  .wyb-pager {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -54,8 +54,11 @@ def on_config(config: Any, **kwargs: Any) -> Any:
 
 
 def on_page_markdown(markdown: str, page: Any, **kwargs: Any) -> str:
-    """Tell the live fences which page they're on, and list the releases on the changelog."""
+    """Tell the live fences which page they're on, rank it for search, and list the releases on the changelog."""
     live.PAGE[0] = page.file.src_uri
+    boost = next((boost for prefix, boost in SEARCH_BOOST.items() if live.PAGE[0].startswith(prefix)), None)
+    if boost is not None:
+        page.meta.setdefault("search", {})["boost"] = boost
     if "<!-- releases -->" in markdown:
         markdown = markdown.replace("<!-- releases -->", releases((ROOT / "CHANGELOG.md").read_text(encoding="utf-8")))
     return markdown
@@ -90,6 +93,16 @@ def _thumb(match: re.Match[str]) -> str:
     return f'{match[1]} aria-hidden="true"><template data-live-preview>{live.PREVIEWS[match[2]]}</template></span>'
 
 
+# Search ranks what a reader needs first above design history and the page that repeats every module's names.
+SEARCH_BOOST = {
+    "rfcs/": 0.1,
+    "api/wybthon.md": 0.4,
+    "meta/changelog.md": 0.4,
+    "getting-started.md": 10,
+    "concepts/": 2,
+    "api/": 1.8,
+    "guides/": 1.5,
+}
 # Names and roles that the theme's own markup leaves out for screen readers.
 ARIA = {
     'data-md-component="progress" role="progressbar"': 'data-md-component="progress" aria-hidden="true"',
