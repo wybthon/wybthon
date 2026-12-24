@@ -1,8 +1,12 @@
+---
+description: "Build an app with a server in one Python codebase: server functions, queries, forms that work without JavaScript, and file routes."
+---
+
 # Full-stack apps
 
-A Wybthon app can be one Python codebase for the browser and the server. The server renders every page per request, so it shows before Pyodide boots, and runs the app's [server functions](#server-functions): `async def`s that the browser calls as if they were local. The router's [queries](#queries) read data through them, and its [form actions](#form-actions) change it, with forms that work before Python has started in the browser. This is Solid 2.0's model: `"use server"`, `query`, and `formAction`, with Python on both ends.
+A full-stack Wybthon app has one codebase and runs in two places. The server renders each page, so it shows before Python has started in the browser. The browser calls functions on the server as if they were local, and there's no API to design in between.
 
-## A project
+## Create a project
 
 ```bash
 wyb init my-app --server
@@ -10,26 +14,28 @@ cd my-app
 wyb dev --open
 ```
 
-The starter has file routes, a query, and a form action. Its `wybthon.toml` turns the server on:
+The starter is a small todo app with these files:
 
-```toml
-entry = "app.main:app"
-server = true
-server-only = ["app/server/**"]
+```text
+my-app/
+    wybthon.toml          settings, including server = true
+    index.html            the page around your app
+    app/
+        main.py           the router and the shared layout
+        todos.py          server functions: read the list, add to it
+        routes/
+            index.py      the page at /
+            about.py      the page at /about
+            [...404].py   any other URL
+        server/
+            store.py      code that never reaches the browser
 ```
 
-| Setting | Meaning |
-| --- | --- |
-| `server` | Render pages per request and serve server functions. `wyb dev` and `wyb serve` need it to do either, and a build that finds server functions without it fails. |
-| `server-only` | Glob patterns of modules that never reach the browser, such as database code. |
-| `middleware` | `module:function` names run around every request (see [Middleware](#middleware)). |
-| `routes` | The file routes directory, when it isn't `<app-dir>/routes`. |
-
-`wyb dev` serves the app with pages rendered per request, rebuilds when a file changes, re-imports the server's modules, and updates the open page in place. `wyb build` writes the production build, and `wyb serve` serves it (see [Serving](#serving)).
+`wyb dev` rebuilds when you save a file, reloads the server's code, and updates the open page in place.
 
 ## Server functions
 
-[`server_function`][wybthon.server_function] makes an `async def` run on the server wherever it's called from:
+Decorate an `async def` with [`server_function`][wybthon.server_function], and it runs on the server wherever you call it from:
 
 ```python
 from dataclasses import dataclass
@@ -46,88 +52,133 @@ class Todo:
 
 @server_function
 async def complete(todo_id: int) -> Todo:
-    from app.server.db import todos  # never imported in the browser
+    from app.server.db import todos  # The browser never imports this.
 
     return await todos.complete(todo_id)
 ```
 
-Call it like any coroutine: `todo = await complete(3)`. On the server (while a page renders, or inside another server function), the call runs the function directly. In the browser, it posts the arguments to `{base}_wyb/fn/app.todos:complete` and returns the answer.
+Call it like any coroutine: `todo = await complete(3)`. In the browser, that sends a request and gives you back a real `Todo`. On the server, it calls the function directly.
 
-- **What reaches the browser.** The build replaces the body of every server function with `...` in the browser's copy of the module, and removes each import only those bodies used, so `app.server.db` isn't imported (or shipped, being `server-only`) in the browser. Line numbers don't change, so tracebacks still point at the right lines.
-- **Arguments and results** cross in Wybthon's wire format: JSON, plus dataclasses, enums, tuples, sets, `datetime`, `date`, `time`, `timedelta`, `Decimal`, `UUID`, and `bytes`. On the server, every argument is rebuilt and checked against the function's own annotations, so `complete("3")` is a 400, not a string where an `int` should be, and a client can't make the server build anything the function didn't declare. Annotate every parameter.
-- **Errors.** An exception the function raises arrives in the browser as [`ServerError`][wybthon.ServerError], with the exception's type name in `type_name`. In development its message comes along; in production only a `ServerError` the function raised itself carries its message, so internal details don't leak. Raise `ServerError("Message for the user", "PermissionError")` for errors meant for the page.
-- **Where it's defined.** A server function must be a module-level `async def`, so the browser and the server name it the same way: `module:qualname`.
-- **The request.** [`get_request_event()`][wybthon.get_request_event] returns the request the call came in with. Read `event.headers` and `event.cookies`, use `event.locals` for what middleware set, and call [`set_cookie`][wybthon.set_cookie] or [`http_header`][wybthon.http_header] to shape the response.
-- **Security.** A call from a script carries an `x-wyb-fn` header, which a page on another origin can't add without the server's permission. A form post, which can't carry a header, must come from the same origin (by `Sec-Fetch-Site` or `Origin`). Authorization is still yours: check the user in every server function that needs it.
+**What the browser gets.** The build replaces the body with `...` and removes imports that only the body used. Everything else in the module does ship to the browser, so keep secrets inside server functions or in modules listed under [`server-only`](#settings).
 
-### Mutations and reads
+**Arguments and results.** These types cross in both directions: the JSON types, dataclasses, enums, tuples, sets, dates and times, `Decimal`, `UUID`, and `bytes`. The server checks each argument against the function's annotations and answers a mismatch, such as `complete("3")`, with a 400 error. Annotate every parameter.
 
-A server function is called with POST by default, and a POST is a mutation: when it completes, the browser revalidates every [query](#queries) on the page, so what's shown reflects the change. Declare a read with `@server_function(method="GET")`; a server function wrapped in `query` is a GET automatically.
+**Errors.** An exception reaches the browser as a [`ServerError`][wybthon.ServerError] with the original type's name. During development, you also get the message. In production, the message is replaced with a general one so that details don't leak. Raise a `ServerError` yourself when the user should see the text:
 
-### Responses
+```python
+raise ServerError("Only the owner can do that", "PermissionError")
+```
 
-Raise or return one of these to do more than return a value:
+**Where you can define one.** At the top level of a module, or in a class at the top level.
 
-| Helper | Effect |
+!!! warning "Server functions are public"
+    Anyone can send a request to a server function, whether or not your page has a button for it. Check who's asking in each function that needs it. Calls from other sites' pages are refused, but that doesn't replace your own check.
+
+### Reads and writes
+
+Calling a server function counts as a change by default. When it finishes, every [query](#queries) on the page loads again, so what's on screen reflects it.
+
+For a server function that only reads, wrap it in `query`, or use `@server_function(method="GET")`.
+
+### Special responses
+
+Return or raise one of these to do more than return a value:
+
+| Helper | What happens |
 | --- | --- |
-| [`redirect(url, status=302, *, revalidate=None)`][wybthon.redirect] | The browser navigates to `url`. While a page renders on the server, it's the page's HTTP redirect. A JavaScript-free form post gets a `303` to it. |
-| [`reload(*, revalidate=None)`][wybthon.reload] | Revalidate queries without navigating. |
-| [`respond(value, *, status=200, headers=None, revalidate=None)`][wybthon.respond] | Return `value` with a status and headers. |
+| [`redirect(url)`][wybthon.redirect] | The browser goes to `url`. If a page is being rendered on the server, it becomes an HTTP redirect. |
+| [`reload()`][wybthon.reload] | Queries load again, and nothing else happens. |
+| [`respond(value, status=..., headers=...)`][wybthon.respond] | Returns `value` with a status and headers. |
 
-`revalidate` names the query keys (or key prefixes) a call changed; omit it to revalidate everything on the page, and pass `""` to revalidate nothing:
+All three accept `revalidate=`, which names the queries that changed. Leave it out to refresh all of them, or pass `""` to refresh none:
 
 ```python
 @server_function
 async def log_search(term: str) -> None:
     await analytics.record(term)
-    return respond(revalidate="")
+    raise respond(revalidate="")
 ```
+
+### The request
+
+Inside a server function, [`get_request_event()`][wybthon.get_request_event] returns the current request. Read `event.headers` and `event.cookies`, and `event.locals` for values that [middleware](#middleware) stored. [`set_cookie`][wybthon.set_cookie] and [`http_header`][wybthon.http_header] add to the response.
 
 ## Queries
 
-[`query`][wybthon.router.query] wraps an async read so its calls are deduplicated and refetch when they're revalidated. Read one in an async memo, under a [`Loading`][wybthon.Loading] boundary:
+[`query`][wybthon.router.query] makes a read shareable. Components that ask for the same data get one request between them, and the data loads again after a change. Read a query in an async memo, inside a [`Loading`][wybthon.Loading] boundary.
 
-```python
-from wybthon import For, Loading, component, create_memo, html, server_function
-from wybthon.router import query
+This example is the whole loop in one file: a query, a form that changes its data, and a list that keeps up. A list and `asyncio.sleep` stand in for the server:
+
+```python live title="todos.py"
+import asyncio
+
+from wybthon import For, Loading, component, create_memo, html, render
+from wybthon.router import form_action, query
+
+DATABASE = ["Wax the board"]
 
 
 @query
-@server_function
-async def list_todos() -> list[Todo]:
-    from app.server.db import todos
+async def list_todos():
+    await asyncio.sleep(0.5)
+    return list(DATABASE)
 
-    return await todos.all()
+
+async def save(form):
+    await asyncio.sleep(0.5)
+    DATABASE.append(str(form.get("title")))
+
+
+add_todo = form_action(save, "add-todo")
 
 
 @component
 def Todos():
     todos = create_memo(lambda: list_todos())
 
-    def row(todo, _index):
-        return html(t"<li>{todo.title}</li>")
+    def row(title, index):
+        return html(t"<li>{title}</li>")
 
-    return Loading(html(t"<ul>{For(todos(), row)}</ul>"), fallback=html(t"<p>Loading...</p>"))
+    items = html(t"<ul>{For(todos(), row)}</ul>")
+    return html(t"""
+      {Loading(items, fallback=html(t"<p>Loading...</p>"))}
+      <form action={add_todo} method="post">
+        <label>New todo <input name="title" required></label>
+        <button disabled={add_todo.pending()}>Add</button>
+      </form>
+    """)
+
+
+render(Todos(), "#app")
 ```
 
-A query:
+In a real app, `list_todos` and `save` would also be server functions, and the rest would stay the same:
 
-1. dedupes calls on the server for the lifetime of a request, so components that read the same data don't fetch it twice;
-2. reuses a result in the browser for five seconds after it arrives, so a link's [preload](router.md#preloading) and the page it opens share one fetch;
-3. refetches, in every memo that read it, when [`revalidate`][wybthon.router.revalidate] names its key, or when a mutation completes. A memo that already shows data keeps showing it until the new data arrives.
+```python
+@query
+@server_function
+async def list_todos() -> list[Todo]:
+    from app.server.db import todos
 
-A query's key defaults to its server function's id, or the function's module and name; pass one explicitly with `@query("todos")` or `query(fn, "todos")`. A call's full key is the query's key followed by its arguments, and `revalidate` matches by prefix: `revalidate(get_user)` (or `revalidate(get_user.key)`) refetches every user, and `revalidate()` refetches every query.
+    return await todos.all()
+```
 
-When the server renders a page, the values its queries resolved are sent with the page, so the browser hydrates with them instead of fetching again.
+What a query does with repeated calls:
 
-A query doesn't have to wrap a server function: wrap any async read, such as a call to an external API, to get the same deduplication and revalidation.
+- **While the server renders a page**, calls with the same arguments share one result. The page carries the results to the browser, so nothing is fetched twice.
+- **In the browser**, a result is reused for five seconds. That's long enough for a link's [preload](router.md#preloading) and the page it opens to share one request.
+- **After a change**, each memo that read the query loads it again, and keeps showing the old data until the new data arrives.
+
+To refresh by hand, call [`revalidate`][wybthon.router.revalidate]: `revalidate(get_user)` refreshes that query for every set of arguments, and `revalidate()` refreshes everything.
+
+A query is identified by a key, which defaults to the function's module and name. Use `@query("todos")` to choose your own.
 
 ## Form actions
 
-[`form_action`][wybthon.router.form_action] makes an action that a `<form>` posts to. Put it in the form's `action` attribute:
+[`form_action`][wybthon.router.form_action] turns a server function into something a `<form>` can submit to. The function receives the form's fields as [`FormData`][wybthon.FormData]:
 
 ```python
-from wybthon import FormData, server_function
+from wybthon import FormData, ServerError, component, html, server_function
 from wybthon.router import form_action
 
 
@@ -146,56 +197,74 @@ async def add_todo(form: FormData) -> None:
 def NewTodo():
     return html(t"""
       <form action={add_todo} method="post">
-        <input name="title" required>
+        <label>Title <input name="title" required></label>
         <button disabled={add_todo.pending()}>Add</button>
       </form>
     """)
 ```
 
-- **With Python running in the browser**, the submit runs the action with the form's [`FormData`][wybthon.FormData] (text fields as `str`, files as [`UploadedFile`][wybthon.UploadedFile]). It's an [action][wybthon.action]: `add_todo.pending()` is true while it runs, [optimistic](async-loading.md) writes made for it revert when it settles, and when it completes, the page's queries revalidate. The form has `aria-busy="true"` meanwhile, for CSS.
-- **Before Pyodide has booted**, or without JavaScript, the browser posts the form to the server function's URL. The server runs the action and redirects back to the page (or to where the action redirected), and the submission's result rides along in a short-lived cookie, so [`use_submissions`](#submissions) shows it on the page that loads. A first-time visitor can use the form while Python is still downloading.
-- **Bound arguments.** [`action.bind(*args)`][wybthon.router.FormAction.bind] passes arguments ahead of the form data, as Solid's `action.with` does: `<form action={rename.bind(todo.id)} method="post">` calls `rename(todo.id, form)`. They travel in the URL, so they're validated like any other argument.
-- **Calling it directly.** A form action is also callable: `await add_todo(form)`.
-- **Hooks.** `add_todo.on_submit(fn)` calls `fn(*input)` when a submission starts, inside its transaction (write optimistic state there), and `add_todo.on_settled(fn)` calls `fn(submission)` when one settles. Both belong to the calling owner and go away with it.
+The form works whether or not Python has started:
 
-A form action that isn't a server function runs in the browser only, so it needs a stable name: `form_action(save_draft, "save-draft")`.
+- **Once Python is running**, the page submits it in the background. `add_todo.pending()` is true meanwhile, and the form has `aria-busy="true"`, which you can style. Queries refresh when it's done.
+- **Before that, or without JavaScript**, the browser posts it the usual way. The server runs the same function and sends the visitor back to the page, or wherever the function redirected.
+
+Without JavaScript, the submission travels to the next page in a cookie that lasts 30 seconds, so that page can show the result.
+
+More you can do with an action:
+
+| Code | Effect |
+| --- | --- |
+| `form.get("photo")` | An uploaded file, as an [`UploadedFile`][wybthon.UploadedFile]. Text fields are strings. |
+| `<form action={rename.bind(todo.id)} method="post">` | Calls `rename(todo.id, form)`. |
+| `await add_todo(form)` | Runs it from code. |
+| `add_todo.on_submit(fn)` | Calls `fn` with the same arguments when a submission starts. Make [optimistic](async-loading.md#actions-and-optimistic-state) changes here. |
+| `add_todo.on_settled(fn)` | Calls `fn(submission)` when one ends. |
+
+`on_submit` and `on_settled` belong to the component that calls them.
+
+A form action doesn't have to be a server function, as in the live example above. It then runs only in the browser and needs a name of its own: `form_action(save, "add-todo")`.
 
 ### Submissions
 
-[`use_submissions(action)`][wybthon.router.use_submissions] is a tracked accessor for the action's settled [`Submission`][wybthon.router.Submission]s, oldest first: each has `input` (the arguments, ending with the `FormData`), `result`, `error`, and `url`, and `clear()` and `retry()` methods. It's history, not in-flight state: show in-flight state with `action.pending()` and optimistic primitives.
+[`use_submissions(action)`][wybthon.router.use_submissions] returns an accessor for the action's finished submissions, oldest first. Use it to show an error or a result, including after a post without JavaScript:
 
 ```python
+from wybthon import component, html
+from wybthon.router import use_submissions
+
+
 @component
-def Errors():
+def AddError():
     submissions = use_submissions(add_todo)
 
     def message():
-        failed = [item for item in submissions() if item.error is not None]
-        return str(failed[-1].error) if failed else ""
+        latest = submissions()[-1:]
+        return str(latest[0].error) if latest and latest[0].error else ""
 
-    return html(t'<p role="alert">{message()}</p>')
+    return html(t'<p class="error" role="alert">{message()}</p>')
 ```
+
+Each [`Submission`][wybthon.router.Submission] has `input` (the arguments, ending with the form data), `result`, `error`, and `url`, plus `clear()` and `retry()` methods. For a submission that's still running, use `action.pending()`.
 
 ## File routes
 
-[`file_routes("app.routes")`][wybthon.router.file_routes] turns a package of route modules into a route tree:
+[`file_routes("app.routes")`][wybthon.router.file_routes] builds the [router's](router.md) routes from a package, one module per page:
 
-```
+```text
 app/routes/
-    _layout.py        the root layout (optional)
+    _layout.py        wraps every page (optional)
     index.py          /
     about.py          /about
     users/
-        _layout.py    a layout for everything under /users
+        _layout.py    wraps everything under /users
         index.py      /users
         [id].py       /users/:id
-        [[tab]].py    /users/:tab?    (an optional parameter)
-    (marketing)/      a group: organizes files without adding a segment
+    posts/
+        [[page]].py   /posts/:page?, an optional parameter
+    (marketing)/      groups files without changing the URL
         pricing.py    /pricing
-    [...404].py       anything else
+    [...404].py       any other URL
 ```
-
-A page module defines a `Page` component and may define `preload(args)`. A `_layout.py` defines a `Layout` component, which receives the matched page through its `children` parameter. Like any route component, a `Page` or `Layout` declares the route props it needs (`params`, `search`, `data`, `children`) as parameters. Other files starting with `_` are private to the directory, and a module without a `Page` isn't a route. Pages load lazily, so a page's startup imports only what it shows.
 
 ```python
 from wybthon.router import create_router, file_routes
@@ -203,9 +272,15 @@ from wybthon.router import create_router, file_routes
 router = create_router(file_routes("app.routes"))
 ```
 
+- A page module defines a component named `Page`, and optionally a `preload(args)` function.
+- A `_layout.py` defines a component named `Layout`, which puts the page where it renders `{children}`.
+- Both declare the props they need (`params`, `search`, `data`, `children`), [like any route component](router.md#what-a-page-receives).
+- Other files that start with `_` are ignored, so you can keep helpers next to the pages that use them.
+- A page's code loads when it's first needed.
+
 ### HTTP handlers
 
-A route module may also define HTTP handlers, for API endpoints: `async def GET(event)`, and likewise `POST`, `PUT`, `PATCH`, and `DELETE`. The ASGI app calls one for a request with that method, except a `GET` from a browser loading a page (one that accepts `text/html`) when the module also has a `Page`. The build removes the handlers from the browser's copy, as it does server functions.
+For an endpoint that isn't a page, such as a webhook or a JSON API, define functions named after HTTP methods: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`.
 
 ```python
 # app/routes/api/todos/[id].py
@@ -222,21 +297,50 @@ async def DELETE(event):
     return respond(status=204)
 ```
 
-A handler receives the [`RequestEvent`][wybthon.RequestEvent]; `event.request` is the [`Request`][wybthon.asgi.Request] (`method`, `path`, `query`, `headers`, `body`, `json()`, `form()`), and `event.locals["params"]` holds the route's parameters. It returns a dict or list (sent as JSON), a `str`, `bytes`, `None` (204), a [`Response`][wybthon.asgi.Response], or a response helper.
+`event.locals["params"]` holds the values from the path. `event.request` is the [`Request`][wybthon.asgi.Request], with `method`, `path`, `query`, `headers`, `body`, `json()`, and `form()`.
+
+| Return | The response |
+| --- | --- |
+| A dictionary, a list, or a dataclass | JSON |
+| A string | Plain text |
+| `bytes` | Binary data |
+| `None` | An empty 204 |
+| `respond(value, status=..., headers=...)` | The value, with your status and headers |
+| `redirect(url)` | A redirect |
+| A [`Response`][wybthon.asgi.Response] | Exactly what you built |
+
+A module can define both `Page` and `GET`. Then a request that accepts `text/html`, which is what a browser sends for a page, gets the page, and other requests get the handler. The build removes handlers from the browser's copy.
 
 ## Serving
 
-| Command | What it serves |
-| --- | --- |
-| `wyb dev` | The project in development mode, rebuilt and reloaded on change. |
-| `wyb serve` | A production build (`wyb serve --build` builds first), with Wybthon's small HTTP server. |
-| `WYBTHON_PROJECT=. uvicorn --factory wybthon.asgi:create_app` | The same app under any ASGI server, for production traffic. |
+```bash
+wyb build
+wyb serve --port 8000
+```
 
-[`create_app(project)`][wybthon.asgi.create_app] returns the ASGI application: it renders pages into the build's page shell, streaming each `Loading` boundary as its data arrives, and serves server functions, HTTP handlers, and the build's assets (content-hashed ones with a year of caching). Routes listed under `prerender` are served from their prerendered HTML.
+`wyb serve` runs the production build on Wybthon's own small HTTP server, which is fine behind a reverse proxy. The app is a standard ASGI application, so you can use any ASGI server for heavier traffic:
+
+```bash
+WYBTHON_PROJECT=. uvicorn --factory wybthon.asgi:create_app
+```
+
+Files with a hash in their name are cached for a year. Pages and other files are sent with `cache-control: no-cache`; set your own on a page with [`http_header`][wybthon.http_header]. Request bodies over 10 MB are refused. [Deployment](../guides/deployment.md#serving-a-full-stack-app) covers production setup.
+
+### Settings
+
+These `wybthon.toml` settings matter to full-stack apps:
+
+| Setting | Meaning |
+| --- | --- |
+| `server = true` | Render pages on request and serve server functions. A build that finds a server function without this setting fails. |
+| `server-only = ["app/server/**"]` | Modules that never ship to the browser, as glob patterns. |
+| `middleware = ["app.auth:authenticate"]` | Functions that wrap requests. The first is the outermost. |
+| `prerender = ["/about"]` | Pages rendered once, at build time, and served as they are. |
+| `routes = "app/pages"` | The file routes directory, when it isn't `app/routes`. |
 
 ### Middleware
 
-Middleware runs around every request. List `module:function` names under `middleware` in `wybthon.toml`; each one receives the [`RequestEvent`][wybthon.RequestEvent] and a `call_next` function, and returns a [`Response`][wybthon.asgi.Response]:
+Middleware sees a request before your app does and the response after it. Each function receives the [`RequestEvent`][wybthon.RequestEvent] and `call_next`:
 
 ```python
 from wybthon.asgi import Response
@@ -252,38 +356,44 @@ async def authenticate(event, call_next):
     return response
 ```
 
-Components and server functions read `event.locals` through `get_request_event()`.
+Components and server functions read `event.locals` through `get_request_event()`. Middleware wraps pages, server functions, and HTTP handlers. Files from the build, such as scripts, styles, and images, are sent without it.
 
 ## Testing
 
-[`wybthon.testing`][wybthon.testing] covers both sides:
-
-- [`connect_server()`][wybthon.testing.connect_server] makes the components a test renders call their server functions the way the browser does, with arguments encoded, validated, and decoded, in-process.
-- [`Client(app)`][wybthon.testing.Client] sends requests to an ASGI app without a network: pages, form posts (`client.post_form(...)`), and HTTP handlers, keeping cookies between requests.
+[`wybthon.testing`](../api/testing.md) covers both halves without a browser or a network:
 
 ```python
+import asyncio
+
 from wybthon.asgi import create_app
-from wybthon.testing import Client, connect_server, fire, render, tick
+from wybthon.testing import Client, connect_server, fire, render, wait_for
+
+from app.routes.index import Page
 
 
-async def test_adding_a_todo():
-    with connect_server(), render(TodoPage()) as screen:
-        fire.input(screen.get_by_role("textbox"), "Write tests")
-        fire.submit(screen.get_by_role("form"))
-        await tick(4)
-        assert screen.get_by_text("Write tests")
+def test_adding_a_todo():
+    async def scenario():
+        with connect_server(), render(Page()) as screen:
+            fire.input(screen.get_by_role("textbox"), "Write tests")
+            fire.submit(screen.get_by_role("form"))
+            await wait_for(lambda: screen.query_by_text("Write tests") is not None)
+
+    asyncio.run(scenario())
 
 
 def test_the_form_works_without_javascript():
     client = Client(create_app("."))
-    response = client.post_form("/_wyb/fn/app.todos:add_todo", {"title": "Write tests"})
+    response = client.post_form("/_wyb/fn/app.todos:add_todo", {"title": "Buy milk"})
     assert response.status == 303
-    assert "Write tests" in client.get("/").text
+    assert "Buy milk" in client.get("/").text
 ```
 
-## See also
+- [`connect_server()`][wybthon.testing.connect_server] sends server function calls through the same encoding and checks as a real request. Without it, they're plain function calls.
+- [`Client`][wybthon.testing.Client] sends whole requests to the app and keeps cookies between them. It needs a build, so run `wyb build` first.
 
-- [Router](router.md): routes, links, and preloading
-- [Server rendering](server-rendering.md): streaming, hydration, and the response head
-- [Deployment](../guides/deployment.md)
-- [RFC 0008](../rfcs/0008-full-stack.md)
+## Next steps
+
+- Read [Router](router.md) for links, layouts, and preloading.
+- Read [Server rendering](server-rendering.md) for streaming, status codes, and hydration.
+- Read [Deployment](../guides/deployment.md) to put the app online.
+- Browse the [`wybthon.server_functions`](../api/server_functions.md) API reference.

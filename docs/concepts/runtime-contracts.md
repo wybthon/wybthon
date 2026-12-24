@@ -1,100 +1,177 @@
+---
+description: "The guarantees Wybthon makes about reads, transitions, effects, async work, optimistic edits, props, and disposal."
+---
+
 # Runtime contracts
 
-Wybthon uses run-once component setup, explicit accessors, templates compiled ahead of time, and a batched Virtual DOM. The VDOM collects mutations for the Python-to-JavaScript bridge. It doesn't choose reactive dependencies or require components to rerun.
+This page lists what the runtime guarantees, precisely and by area. Use it to settle a question such as "which value does this read return?" or "when does this cleanup run?" To learn a feature, start with its own page: [Reactivity](reactivity.md), [Async and loading](async-loading.md), [Stores](stores.md), or [Components](components.md).
 
-The async API reference for this design is [Solid 2.0 RC.21's async data contract](https://github.com/solidjs/solid/blob/solid-js%402.0.0-rc.21/documentation/solid-2.0/05-async-data.md). Solid 2.0 isn't stable yet, and Wybthon tracks RC.21. This is a pinned prerelease reference, not a claim of complete Solid conformance. Wybthon retains Python equality, explicit accessor calls, ordinary `async def` actions, and real asyncio tasks.
+These terms recur:
 
-## Read views
+- **Published.** The version of a value that the page shows.
+- **Flush.** The pass that turns staged writes into a new version of the page.
+- **Hold.** A value whose new version waits for async work keeps its published version until that work is done.
+- **Transition.** A group of changes that publish together.
 
-| Scope | Values and readiness | Publication |
-| --- | --- | --- |
-| Ordinary event or top-level read | Last published value | Matches visible UI |
-| Tracked computation | Committed working values | Prepares a result; ordinary dependencies can hold its application |
-| `latest(expression)` | Working values, or `None` before the first async result | Subscribes through an escape edge, so its own UI can publish during a hold |
-| `is_pending(expression)` | Reports pending, held, affected, or optimistic state | Subscribes without holding its indicator |
-| Action | Includes staged writes; functional setters compose on the newest value | Writes belong to that action's dependency group |
-| `resolve(expression)` | Waits for fresh async dependencies, including quiet refreshes and cached memos | Returns a settled working result |
-| `until(predicate)` | Same readiness rules, with optimistic edits hidden | Returns the settled truthy value |
+## What a read returns
 
-A normal read wins when the same computation also reads a source through `latest` or `is_pending`. A computation that combines ordinary held data with a latest value still waits for its ordinary dependencies. An expression isn't an independent UI region merely because part of it calls `latest`.
+| Read | Returns |
+| --- | --- |
+| `count()` in an event handler or plain code | The published value. A write you just made isn't visible yet. |
+| `count()` in the markup, a memo, or an effect | The value being prepared. If it depends on async work, the result waits for that work. |
+| `count()` inside an action | Includes the action's own staged writes. |
+| [`latest(count)`][wybthon.latest] | The newest flushed value, even during a hold. `None` before the first async result. |
+| [`is_pending(count)`][wybthon.is_pending] | Whether newer data is on its way. It's `False` during a first load, which [`Loading`][wybthon.Loading] shows. |
+| `await` [`resolve(expression)`][wybthon.resolve] | The value once everything it reads is fresh. |
+| `await` [`until(predicate)`][wybthon.until] | The first truthy result, ignoring optimistic edits. |
 
-Signal writes and successful store drafts stage values. Outside an action, `latest` doesn't expose writes that haven't been flushed. A microtask flush commits writes to the working graph. An ordinary bubbling event sends its matching route to Python and flushes after the handlers finish. `flush()` supplies an explicit synchronous boundary.
+In this example, the area takes a second to compute. Click the button and compare the reads while it does:
 
-Store properties, length, membership, iteration, and snapshots select the same view, including properties first observed during a hold. New render consumers read the published version on their initial mount and subscribe to its eventual replacement.
+```python live title="reads.py"
+import asyncio
 
-## Independent transitions
-
-An async recomputation holds publication only when an ordinary dependency path reaches a live publishing consumer. An unused memo or a pending-only indicator doesn't freeze the inputs. Initial loads use readiness and Loading fallbacks; quiet refreshes serve the previous value.
-
-Each independent request starts its own transition. Its changed inputs and derived values stay on their published version until the requested data is ready. Unrelated writes can publish even when they occurred in the same microtask. Two separate detail panels can therefore finish in either order, while typing in a third panel continues normally.
-
-Shared ordinary consumers join dependency groups. For example, an effect computing `(left(), right())` makes the two values publish consistently. Writes to the same signal or store entity, and action reads of another group's state, also join groups. Nested actions share their enclosing group. Once joined, a group remains joined until it publishes. These are publication groups, not database transactions with isolated reads or automatic rollback.
-
-A newer request for the same reactive input supersedes the older task. The visible version stays unchanged until the replacement resolves. Removing the last publishing consumer releases its hold. An explicit `Loading(on=...)` boundary can choose fallback publication instead of retaining the old content.
-
-## Ownership and rendering
-
-Components own computations, nested roots, rows, and event tasks. `create_root(fn)` joins the current owner. Use `detached=True` only for a lifetime you'll dispose explicitly.
-
-A split `create_effect(compute, apply)` tracks preparation and applies untracked after the DOM commit. Resources created during preparation belong to a provisional owner, allocated only when needed. A held replacement keeps the previous published owner's resources alive. Superseding a preparation disposes its provisional resources; publication replaces the old owner. Disposal releases both. Nested effects and `on_settled` callbacks also wait for preparation publication, and abandoned callbacks never run.
-
-Cleanup returned by `apply`, or registered during it, belongs to that committed application. It runs before the next visible apply or on disposal. Render errors are also held with their dependencies, so a superseded speculative failure doesn't replace a valid visible error boundary.
-
-`create_tracked_effect(fn)` combines tracking and side effects. Its cleanup runs before recomputation. Use split effects for resources that must follow visible state. Memo bodies still own their children for one computation run.
-
-`For` owns mounted rows. Moves preserve row state, refs, and fragment ranges; removals dispose rows when their removal publishes. `Repeat` grows and shrinks integer slots directly. A changed keyed `Show` value creates a fresh branch scope. The scheduler prepares these changes, publishes ready render applications, commits buffered VDOM operations, and then runs user applications. Explicit DOM reads and refs can force a bridge commit.
-
-## Async work
-
-Async computations and event handlers run in real `asyncio.Task` instances. Reads after `await` remain tracked in computations. `asyncio.timeout` and `TaskGroup` work normally. Explicit child tasks don't inherit reactive tracking; use `TaskGroup` when the parent should cancel them.
-
-Supersession, disposal, and cancellation of an action Future cancel suspended work and allow asynchronous `finally` cleanup. Cancellation remains cooperative. Version checks prevent an obsolete task's return value from publishing even if it suppresses cancellation.
-
-`resolve` and `until` inspect readiness through arbitrary expressions and cached memo dependencies. Quiet refreshes are silent to `is_pending` but still block these awaiters. An async generator becomes ready at its first fresh yield; awaiting its value doesn't require the stream to end. Canceling an awaiter removes its temporary subscriptions and timeout.
-
-Derived stores share memo readiness and errors. Their seed determines shape; an unresolved async projection is pending. Structural and field subscriptions preserve fine-grained updates after readiness has settled. A read subscribes to the derivation's readiness only while it's async or has failed: a settled synchronous projection, such as a selection, costs each reader one field subscription and nothing more. Make a derivation that loads data an `async def` from the start; a synchronous one that later returns an awaitable doesn't report pending to readers that read it while it was synchronous.
-
-## Optimistic edits
-
-Each optimistic edit belongs to the action that submitted it. Independent actions settle independently. Finishing, failing, or canceling one removes its edits and preserves other outstanding edits. Actions joined through shared dependencies remove their edits when the joined group publishes.
-
-Scalar updater functions and store draft callbacks replay in submission order over the newest authoritative source. Replacement scalar writes replace the preceding value at their position in that order. For conflicting store edits, ordinary draft mutation order determines the result. This supports additive updates and disjoint edits without introducing a second conflict language.
-
-Callbacks must be deterministic and free of external side effects because rebasing can run them again. Authoritative updates should arrive before the corresponding action completes. Failed optimistic edits disappear, but ordinary authoritative writes already made by an action aren't rolled back. Multiple draft edits from one action share a single removal and rebase.
-
-`affects(signal_or_memo)` marks that value pending without starting a new fetch. `affects(state.user)` marks the selected subtree; sibling reads remain independent. Existing pending indicators update when the mark is added and removed. A whole-store mark applies to every descendant.
-
-An optimistic edit made outside an action remains until the next transition adopts it. Prefer actions when an edit needs a clear lifetime.
-
-## Python authoring
-
-A component declares its props as ordinary parameters, or no parameters when it has no inputs. The compiler rewrites every read of a parameter in the body into a read of the component's props object, which returns the parent's current value and tracks it, whether the parent passed a value, a compiler getter, or an accessor (a signal, a memo, or a zero-argument function). A parameter annotated as callable (`Callable[...]` or `Accessor[...]`, alone or in a union with `None`) returns exactly what the parent passed instead, so callbacks are never called by the read. Parameters are read-only: assigning, deleting, or rebinding one is a `SyntaxError` at compile time. Ordinary parameter defaults work; use `prop(default_factory=...)` for mutable ones, and `untrack(lambda: label)` for an intentional one-time read. A `**rest` parameter collects the props the component doesn't declare as a reactive view; `*args` isn't allowed, and content arrives through a `children` parameter. Positional arguments bind to parameters as in any Python call. In dev mode (the default outside production builds), an unknown prop or a missing required one raises `TypeError` at the call site, including a template's `<{Component}>` tag, and so does calling a component whose module wasn't compiled. A component that can't receive new props (anything not mounted directly in a re-rendering hole's result or a render root) reads constant props without subscribing to anything; one that can is patched in place and its reads track one version signal per props object. Both behave the same.
-
-```python
-from collections.abc import Callable
-
-from wybthon import component, html
+from wybthon import Loading, component, create_memo, create_signal, html, is_pending, latest, render
 
 
 @component
-def SaveButton(label: str = "Save", on_save: Callable[[], None] | None = None):
-    def save():
-        if on_save is not None:
-            on_save()  # the parent's callback, called only here
+def Square():
+    side, set_side = create_signal(2)
 
-    return html(t"<button onclick={save}>{label}</button>")
+    async def compute():
+        n = side()
+        await asyncio.sleep(1)
+        return n * n
+
+    area = create_memo(compute)
+
+    def grow():
+        set_side(lambda n: n + 1)
+
+    content = html(t"<p>side() is {side()}, and area() is {area()}.</p>")
+    return html(t"""
+      <button onclick={grow}>Grow</button>
+      <p>latest(side) is {latest(side)}. Pending: {"yes" if is_pending(area) else "no"}.</p>
+      {Loading(content, fallback=html(t"<p>Computing...</p>"))}
+    """)
+
+
+render(Square(), "#app")
 ```
 
-Templates are compiled before they run. In a template, an interpolation whose expression contains a call, an attribute access, or a subscript is dynamic, and the compiler defers it as a getter; names, constants, and lambdas are values, except that a component's parameter is a props read and so is dynamic. Event handlers, refs, spreads, and nested `html()` templates are never deferred. A call in a child position is dispatched when the template is created: a component or built-in receives getters for its dynamic arguments, and any other call becomes one reactive hole. The content and fallback of `Show`, `Match`, `Switch`, `Loading`, `Errored`, and `client_only`, written as markup or a capitalized call, become zero-argument functions, so a branch is built only when it shows. In dev mode, a template that reaches `html()` uncompiled raises [`TemplateError`][wybthon.TemplateError] when a dynamic expression arrived as a plain value. See [The compiler](compiler.md).
+More on mixed reads:
 
-At run time, DOM positions keep one rule, in templates and `h()` trees alike: in children, attribute values, and bindings, a getter, an accessor, or a function or bound method callable without required arguments is a reactive expression, and anything else is applied once. Each reactive interpolation is its own binding, and an attribute built from several parts (`class="btn btn-{kind()}"`) is one binding. A binding whose expression makes no calls is first run under a probe and allocates no computation when it reads nothing reactive; any other binding whose first run reads nothing reactive is dropped, keeping the DOM it produced. Event handlers and refs are never reactive, and a handler may take the event or no arguments. Python forbids a bare `lambda` inside a template interpolation, so wrap an inline handler in parentheses or give it a name. Component props don't use the arity rule; the parameter's annotation decides. A `**rest` parameter, [`merge`][wybthon.merge], and [`omit`][wybthon.omit] return views whose attributes read like props (`view.label` is the tracked value) and whose items are accessors, so spreading a view onto an element binds each key; a key they don't supply reads as `None`. [`is_static`][wybthon.is_static] reports whether the parent passed a key as a plain value.
+- A plain read wins. An expression that reads `count()` and also calls `latest` or `is_pending` still waits for `count()`.
+- Outside an action, `latest` doesn't show a write until it's flushed.
+- A store follows the same rules for every kind of read: fields, length, membership, iteration, and [`snapshot`][wybthon.snapshot].
+- Something that mounts during a hold first shows the published version, and then updates with everything else.
 
-## Diagnostics and limits
+## Writes and flushes
 
-`diagnostics.inspect_transitions()` reports group IDs, pending computation IDs, action counts, held sources, queued applications, and affected targets. `inspect_graph(owner)` includes matching IDs, read modes, blockers, and prepared and published owners. These functions inspect metadata without evaluating values or joining groups. `runtime_stats()` includes transition and held-node counts.
+- Signal writes and store updates are staged. A store update that raises stages nothing.
+- A setter called with a function gets the newest staged value, so several updates in one handler build on each other.
+- A flush runs after an event's handlers finish, and otherwise on the next microtask. [`flush()`][wybthon.flush] runs one now.
+- Each flush runs in this order: memos and markup, then the DOM commit, then effects. Reading the DOM directly can force an earlier commit.
+- A flush with no async work or actions creates no transition.
 
-The synchronous path creates no transition when there are no actions or async computations. Transition bookkeeping runs in Python; compiled template mounting, native teardown, delegated events, lazily wrapped store containers, list edit journals, and batched kernel operations remain in use. General sequence splices and arbitrary replacements can still require linear work. Holding a group retains its published values and resources until completion or removal of demand.
+## Transitions
 
-Disposing an owner, a row, a region, or a mounted node breaks the references the engine keeps between them, so what's removed is freed by reference counting and never waits for Python's cycle collector. Cycles your own code creates (a nested function that calls itself, an object that stores its own bound method) still need the collector. The collector is paused while a flush or mount runs; in the browser, the collection it owes runs when the page is idle, after the committed DOM has painted, and large removals are freed then too.
+- **What starts a hold.** An async memo recomputes, and something on the page reads it. A memo that nothing shows, or that's read only through `is_pending` or `latest`, holds nothing.
+- **First loads don't hold.** They show the nearest `Loading` fallback. A later reload keeps the old value on the page.
+- **Independent work stays independent.** Each request starts its own transition. Two panels can finish in either order, and unrelated writes publish right away, even from the same handler.
+- **Shared work joins.** Two transitions merge when they write the same signal or store entity, when an action in one reads the other's state, or when one expression reads both. An effect that computes `(left(), right())` always sees the two change together.
+- **Joined groups stay joined** until they publish. A nested action belongs to its enclosing action's group.
+- **Newer requests replace older ones.** If an input changes again, the older task is canceled and its result is never shown.
+- **Removing the last reader ends the hold.**
+- **`Loading(on=...)` opts out of holding.** When the `on` value changes, the boundary shows its fallback instead of the old content.
 
-The native concurrency benchmark, `python benchmarks/async_bench.py`, checks independent publication at increasing widths. Browser collection benchmarks separately guard synchronous work counts and bridge costs. Neither is a claim of parity with a JavaScript framework's benchmark scores.
+A transition is about what's published, not a database transaction. It doesn't isolate reads or roll writes back.
+
+## Ownership and cleanup
+
+- A component owns the memos, effects, list rows, child components, and event tasks created in it. When it's removed, they're all disposed.
+- A memo or an effect owns what it creates during one run, and disposes it before the next.
+- [`create_root`][wybthon.create_root] belongs to the current owner. Pass `detached=True` only if you'll dispose it yourself.
+- [`For`][wybthon.For] keeps each row's state, refs, and DOM when it moves, and disposes a row when its removal is published.
+- A keyed [`Show`][wybthon.Show] builds fresh content whenever its value changes.
+- Disposal frees memory by reference counting, without waiting for Python's garbage collector. Reference cycles in your own code, such as a nested function that calls itself, still need the collector, which runs when the page is idle.
+
+## Effects
+
+For an effect in two parts, `create_effect(compute, apply)`:
+
+- `compute` is tracked and runs with the markup. `apply` isn't tracked, and runs after the DOM commit.
+- During a hold, `apply` waits. The previous run's resources stay alive until the new version is published.
+- If a newer change replaces a held run, its `apply` never happens and anything its `compute` created is disposed. The same goes for nested effects and [`on_settled`][wybthon.on_settled] callbacks.
+- A cleanup that `apply` returns or registers runs before the next `apply`, or on disposal.
+
+[`create_tracked_effect(fn)`][wybthon.create_tracked_effect] does both jobs in one function. Its cleanup runs before each run, and it can run while async work is pending. Use the two-part form for a resource that has to match what's on the page.
+
+An error raised while preparing markup is held as well, so an attempt that's replaced never shows its error boundary.
+
+## Async work
+
+- Async memos, effects, actions, and event handlers run as `asyncio` tasks. `asyncio.timeout` and `asyncio.TaskGroup` work as usual.
+- In an async memo or effect, reads after an `await` are tracked.
+- Tasks you create yourself aren't tracked. Use a `TaskGroup` if the parent should cancel them.
+- A task is canceled when newer work replaces it or its owner is disposed, and an action's task is canceled when you cancel its future. Its `finally` blocks can still `await`.
+- A task that ignores cancellation can't publish an outdated result.
+- A quiet refresh doesn't set `is_pending`, but `resolve` and `until` still wait for it.
+- An async generator is ready at its first `yield`, so awaiting its value doesn't wait for the stream to end.
+- Canceling an awaiter removes its subscriptions and its timeout.
+- A derived store that loads data should be an `async def` from the start. If a plain function returns an awaitable only on a later run, readers from before that run don't see it as pending.
+
+## Optimistic edits
+
+- An optimistic edit belongs to the action that made it, and is removed when that action finishes, fails, or is canceled. Edits from other actions stay.
+- When actions have joined, their edits are removed together as the group publishes.
+- Edits replay in the order they were made over the newest real value. An updater function runs again; a plain value replaces what came before it.
+- Because they can run again, updater functions and store edits must be free of side effects and give the same result each time.
+- Write the real value before the action ends, or the old one shows briefly when the edit is removed.
+- When an action fails, its optimistic edits disappear, but ordinary writes it already made stay.
+- An edit made outside an action lasts until the next transition adopts it, so prefer an action.
+
+[`affects(target)`][wybthon.affects], called in an action, makes `is_pending` report `True` for a signal, a memo, or part of a store until the action settles. It doesn't fetch anything. `affects(state.user)` leaves the rest of `state` alone, and `affects(state)` covers all of it.
+
+## Components and props
+
+- A component's body runs once per mount. New props never run it again.
+- Reading a parameter returns the parent's current value, and tracks it.
+- If the parent passes a signal or a memo, reading the parameter reads through to its value. Any other value, including an ordinary function, is returned as it was passed.
+- A parameter annotated as callable (`Callable[...]` or [`Accessor`][wybthon.Accessor], alone or in a union with `None`) always returns exactly what the parent passed.
+- Parameters are read-only. Rebinding one is a `SyntaxError`.
+- Defaults work as in any function. Use [`prop(default_factory=...)`][wybthon.prop] for a mutable one.
+- `**rest` collects undeclared props in a reactive view. `*args` and positional-only parameters aren't allowed.
+- In dev mode, an unknown prop or a missing required one raises a `TypeError` at the call or the tag.
+- `**rest`, [`merge`][wybthon.merge], and [`omit`][wybthon.omit] return views. `view.label` reads the value, `view["label"]` is an accessor for it, and a missing key reads as `None`. Spreading a view onto an element binds each key.
+
+## Markup
+
+These rules hold in templates and in [`h()`][wybthon.vnode.h] trees:
+
+- In content and attributes, an accessor or any function that can be called without arguments is a reactive expression. Anything else is applied once.
+- This includes a function a component received as a prop: `{label}` calls it, although reading `label` doesn't.
+- Each expression updates by itself. An attribute with several parts (`class="btn btn-{kind()}"`) updates as one.
+- An expression that reads nothing reactive on its first run is dropped, and its output stays.
+- Event handlers and refs aren't reactive. A handler can take the event or no arguments.
+
+[The compiler](compiler.md) covers which template expressions become reactive, and which branches are built lazily.
+
+## Inspecting it
+
+The `wybthon.diagnostics` module reports on the running graph without evaluating or changing it:
+
+| Function | Reports |
+| --- | --- |
+| `inspect_transitions()` | Each open transition: its ID, running actions, pending memos, held values, waiting effects and updates, and `affects` targets. |
+| `inspect_graph(owner)` | The tree under an owner, with the same IDs and what blocks each node. |
+| `runtime_stats()` | Counts of tasks, transitions, held nodes, and DOM nodes. |
+
+## Relationship to Solid
+
+The async rules follow [Solid 2.0's async data design](https://github.com/solidjs/solid/blob/solid-js%402.0.0-rc.21/documentation/solid-2.0/05-async-data.md), as of release candidate 21. Wybthon doesn't claim complete conformance. It keeps Python's equality, `async def` actions, and real `asyncio` tasks.
+
+## Next steps
+
+- Read [Async and loading](async-loading.md) for transitions in practice.
+- Read [Lifecycle and ownership](lifecycle.md) for effects and cleanup.
+- Read [Virtual DOM](vdom.md) for how an update reaches the page.

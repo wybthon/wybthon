@@ -1,20 +1,26 @@
+---
+description: "Give each page of a Wybthon app a URL: routes, path and search params, nested layouts, links, and preloading."
+---
+
 # Router
 
-Routing with path params, search params, nested layouts, plain-anchor navigation, and preloading, as in Solid Router 2.0. Import it from `wybthon.router`; its names aren't exported from the top-level `wybthon` package.
+A router shows a different component for each URL, without reloading the page. You list the routes, and write links as ordinary `<a href>` elements.
 
-```python
+```python live address title="surf_guide.py"
 from wybthon import Children, component, html
 from wybthon.router import Route, create_router
+
+BREAKS = {"1": "Malibu", "2": "Pipeline"}
 
 
 @component
 def Home():
-    return html(t"<h1>Home</h1>")
+    return html(t"<h1>Surf guide</h1><p>Pick a break.</p>")
 
 
 @component
-def User(params: dict[str, str]):
-    return html(t"<h1>User {params['id']}</h1>")
+def Break(params: dict[str, str]):
+    return html(t"<h1>{BREAKS.get(params['id'], 'Unknown break')}</h1><p>Break number {params['id']}.</p>")
 
 
 @component
@@ -25,144 +31,56 @@ def NotFound():
 @component
 def Shell(children: Children = None):
     return html(t"""
-      <nav><a href="/">Home</a> <a href="/users/1">Ada</a></nav>
+      <nav><a href="/">Home</a> <a href="/breaks/1">Malibu</a> <a href="/breaks/2">Pipeline</a></nav>
       <main>{children}</main>
     """)
 
 
-router = create_router(
-    [
-        Route("/", Home),
-        Route("/users/:id", User),
-        Route("*404", NotFound),
-    ]
-)
+router = create_router([Route("/", Home), Route("/breaks/:id", Break), Route("*404", NotFound)])
 
 
 def app():
     return router(root=Shell)
 ```
 
-- [`create_router(routes, *, base="", preload_links=True)`][wybthon.router.create_router] makes the router from its route tree. Call it once, at module level, and call the result to render it.
-- `router(root=Shell)` renders the matched route inside `Shell`, a root layout that stays mounted on every page and receives the route as its `children` parameter. `router()` renders the route alone.
-- [`Route(path, component, children=[], preload=None)`][wybthon.router.Route] maps a pattern to a component.
-- Links are plain `<a href>` elements (see [Links](#links)).
-- [`navigate(path, *, replace=False, scroll=True)`][wybthon.router.navigate] changes the URL from code.
+- [`create_router(routes)`][wybthon.router.create_router] builds the router. Call it once, at module level.
+- [`Route(path, component)`][wybthon.router.Route] connects a URL pattern to a component. `:id` matches one segment of the path and hands it over in `params`.
+- `router(root=Shell)` renders the matched page inside `Shell`, which stays on the page while you navigate. `router()` renders the page alone.
+
+Import router names from `wybthon.router`; the top-level `wybthon` package doesn't export them.
 
 ## Patterns
 
-| Pattern | Matches | Params |
+| Pattern | Matches | `params` |
 | --- | --- | --- |
 | `/users` | `/users`, `/users/` | `{}` |
 | `/users/:id` | `/users/42` | `{"id": "42"}` |
 | `/posts/:page?` | `/posts`, `/posts/2` | `{"page": ""}`, `{"page": "2"}` |
 | `/docs/*rest` | `/docs`, `/docs/a/b` | `{"rest": ""}`, `{"rest": "a/b"}` |
-| `*404` | anything | `{"404": "the/path"}` |
+| `*404` | Anything | `{"404": "the/path"}` |
 
-A bare `*` captures into `params["wildcard"]`. A catch-all must be a pattern's last segment. When several routes match, literals win over parameters, which win over catch-alls, so a `*404` route can sit anywhere in the list. Parameter values are URL-decoded.
+- Values are always strings, already URL-decoded.
+- A catch-all (`*name`) must be the last segment. A bare `*` captures into `params["wildcard"]`.
+- When several routes match, exact text beats a parameter, and a parameter beats a catch-all. The order of the list doesn't matter, so `*404` can go anywhere.
 
-When no route matches, the router renders nothing, and a server render answers with status 404. A catch-all route is the not-found page; call [`http_status`][wybthon.http_status] in it to say so explicitly.
-
-## Params and search params
-
-A route's component declares the route props it needs as parameters. There are four:
-
-| Parameter | Value |
-| --- | --- |
-| `params: dict[str, str]` | The matched path parameters. |
-| `search: SearchParams` | The parsed query string, a [`SearchParams`][wybthon.router.SearchParams] (import it from `wybthon.router`). |
-| `data: Any` | What the route's `preload` returned, once it resolved. |
-| `children: Children` | The matched child route, for a layout. |
-
-The router passes only the ones the component declares, so `User` above takes `params` alone, and a route component that needs none of them, like `Home`, takes no parameters. A [`lazy`][wybthon.lazy] component gets the same filtering once its code has loaded.
-
-They're ordinary props: `params["id"]` is a tracked read of the current value. `params` and `search` update in place: navigating from `/users/1` to `/users/2` pushes a new `params` value into the mounted component instead of remounting it, so its local state survives.
-
-```python
-Route("/users/:id", User)
-# /users/42?tab=activity -> params["id"] == "42", search["tab"] == "activity"
-```
-
-Read them where they can update: in the template (`{params['id']}` is dynamic, so the compiler makes it a getter), or in a memo, an effect, or an async memo's body. Reading one at the top level of the component body reads it once, and dev mode warns.
-
-A route component can declare parameters of its own too, as long as they have defaults, since the router never passes them:
-
-```python
-@component
-def User(params: dict[str, str], show_avatar: bool = True):
-    return html(t"<h1>User {params['id']}</h1>")
-```
-
-`SearchParams` is a `dict` of each name's last value; `search.get_all("tag")` keeps repeated parameters in URL order.
-
-Any component under the router can read the same state with these functions:
-
-| Function | Returns |
-| --- | --- |
-| [`use_params()`][wybthon.router.use_params] | The path parameters, a mapping whose reads are tracked: `use_params()["id"]` (empty outside a router). |
-| [`use_search_params()`][wybthon.router.use_search_params] | `(search, set_search)`: the query's parameters, a mapping whose reads are tracked, and a setter. |
-| [`use_location()`][wybthon.router.use_location] | The URL; read `.path`, `.search`, `.hash` (decoded), `.query`, or `.href`, each tracked. |
-| [`use_route_matches()`][wybthon.router.use_route_matches] | A tracked accessor for the routes the URL shows, root to leaf. |
-
-`set_search` merges its changes into the query string and navigates without scrolling; `None` or `""` removes a key:
-
-```python
-@component
-def Pager():
-    search, set_search = use_search_params()
-
-    def next_page():
-        set_search(page=int(search.get("page", "1")) + 1)
-
-    return html(t"<button onclick={next_page}>Next</button>")
-```
-
-## Nested routes and layouts
-
-A route with `children` is a layout. Child paths continue the parent's path, even when they start with `/`, as in Solid. The layout renders when one of its children matches, with that child as its `children` prop; [`Outlet()`][wybthon.router.Outlet] renders the same thing anywhere in the layout. Only a change in *which* route matches remounts it, so a layout stays mounted while its children change.
-
-```python
-@component
-def UserLayout(params: dict[str, str], children: Children):
-    return html(t"""
-      <section>
-        <h1>User {params["id"]}</h1>
-        <nav><a href="/users/{params["id"]}">Overview</a> <a href="/users/{params["id"]}/settings">Settings</a></nav>
-        {children}
-      </section>
-    """)
-
-
-router = create_router(
-    [
-        Route(
-            "/users/:id",
-            UserLayout,
-            children=[
-                Route("/", UserOverview),
-                Route("/settings", UserSettings),
-            ],
-        ),
-    ]
-)
-```
-
-A layout doesn't match on its own: `/users/1` matches here because of the `Route("/")` child. A route with no component groups its children under a path without rendering anything of its own: `Route("/admin", children=[...])`.
+If nothing matches, the router renders nothing. Add a `*404` route for a not-found page.
 
 ## Links
 
-Write links as plain anchors. When the user clicks a same-origin link under the router's base path, the router navigates with the History API instead of loading a page. It leaves the click to the browser when:
+Write plain anchors. The router handles a click on a link to your own site and leaves everything else to the browser: clicks with a modifier key, links with a `target` or `download` attribute or `rel="external"`, links to another site, and links to a `#fragment` on the same page. Calling `event.prevent_default()` in a click handler stops the router as well.
 
-- a modifier key is held, or the button isn't the primary one;
-- the link has a `target` (other than `_self`), `download`, or `rel="external"`;
-- the link goes to another origin, outside the base path, or only to a `#fragment`;
-- a handler called `event.prevent_default()`.
+To navigate from code, call [`navigate(path)`][wybthon.router.navigate]. `replace=True` replaces the current history entry, and `scroll=False` keeps the scroll position.
 
-Hrefs are ordinary URLs: a path starting with `/` is a full path, and the router's `base` isn't added to it.
+To style the link for the current page, use [`use_link_state(href)`][wybthon.router.use_link_state]. It returns two accessors:
 
-[`use_link_state(href, *, end=False)`][wybthon.router.use_link_state] says whether a link is active, for styling navigation. `active()` is true on the link's path and below it (only on the path itself with `end=True`); the base path only matches exactly. `current()` is true when the path and the query both match, which is what `aria-current="page"` means:
+- `active()` is true on the link's page and the pages below it. Pass `end=True` for the page itself only. The home page is never "below", so its link is active only on `/`.
+- `current()` is true when the path and the query both match, which is what `aria-current="page"` means.
 
 ```python
+from wybthon import Children, component, html
+from wybthon.router import use_link_state
+
+
 @component
 def NavLink(href: str, children: Children = None):
     state = use_link_state(lambda: href)
@@ -173,63 +91,204 @@ def NavLink(href: str, children: Children = None):
     """)
 ```
 
+## What a page receives
+
+A route's component declares the props it wants, and the router passes only those:
+
+| Parameter | Value |
+| --- | --- |
+| `params: dict[str, str]` | The parts of the path that the pattern captured. |
+| `search: SearchParams` | The query string. |
+| `data: Any` | What the route's [`preload`](#preloading) returned. |
+| `children: Children` | The matched child route, in a [layout](#nested-routes-and-layouts). |
+
+A page can have parameters of its own, too, as long as they have defaults.
+
+These are ordinary props, so they stay up to date. Going from `/breaks/1` to `/breaks/2` in the example above doesn't create a new `Break`. The same one gets new `params`, and only the text that reads them changes. Read `params` in the markup, a memo, or an effect, not at the top of the body, which runs once.
+
+## Search params
+
+[`use_search_params()`][wybthon.router.use_search_params] returns the query string's values and a function that changes them. Because the URL holds the state, a reload, a shared link, and the back button all keep it. Watch the address as you click:
+
+```python live address title="sorting.py"
+from wybthon import For, component, html
+from wybthon.router import Route, create_router, use_search_params
+
+BOARDS = [("Fish", 170), ("Longboard", 275), ("Shortboard", 185)]
+
+
+@component
+def Boards():
+    search, set_search = use_search_params()
+
+    def by_name():
+        set_search(sort=None)
+
+    def by_length():
+        set_search(sort="length")
+
+    def ordered():
+        column = 1 if search.get("sort") == "length" else 0
+        return sorted(BOARDS, key=lambda board: board[column])
+
+    def row(board, index):
+        return html(t"<li>{board[0]}, {board[1]} cm</li>")
+
+    return html(t"""
+      <button onclick={by_name}>By name</button>
+      <button onclick={by_length}>By length</button>
+      <ul>{For(ordered(), row)}</ul>
+    """)
+
+
+router = create_router([Route("/", Boards)])
+
+
+def app():
+    return router()
+```
+
+- `search` reads like a dictionary, and each read is tracked. `search["sort"]` is the last value given for `sort`, and `search.get_all("tag")` lists every value of a repeated parameter.
+- `set_search(...)` changes only the names you pass. `None` or `""` removes one, and a list gives a name several values. It keeps the scroll position, and takes `replace=True` to avoid a new history entry.
+
+## Reading the URL anywhere
+
+Any component under the router can use these, however deep it is:
+
+| Function | Returns |
+| --- | --- |
+| [`use_params()`][wybthon.router.use_params] | The path parameters, as a mapping: `use_params()["id"]`. |
+| [`use_search_params()`][wybthon.router.use_search_params] | The query's values, and a function that changes them. |
+| [`use_location()`][wybthon.router.use_location] | The URL: `.path`, `.search`, `.hash`, `.query`, and `.href`. |
+| [`use_route_matches()`][wybthon.router.use_route_matches] | An accessor for the matched routes, outermost first. |
+
+Reads are tracked, so use them where they can update.
+
+## Nested routes and layouts
+
+Give a route `children` to wrap several pages in shared markup. The wrapper is a *layout*: it stays in place while you move between its pages, and shows the current one where it puts `{children}`.
+
+```python live address title="account.py"
+from wybthon import Children, component, html
+from wybthon.router import Route, create_router
+
+
+@component
+def Home():
+    return html(t"<p><a href='/users/ada'>Open Ada's account</a></p>")
+
+
+@component
+def Account(params: dict[str, str], children: Children = None):
+    return html(t"""
+      <div class="card">
+        <h2>{params["name"].title()}</h2>
+        <nav><a href="/users/{params["name"]}">Profile</a> <a href="/users/{params["name"]}/plan">Plan</a></nav>
+        {children}
+      </div>
+    """)
+
+
+@component
+def Profile():
+    return html(t"<p>Joined in 1843.</p>")
+
+
+@component
+def Plan(params: dict[str, str]):
+    return html(t"<p>{params['name'].title()} is on the free plan.</p>")
+
+
+account = Route("/users/:name", Account, children=[Route("/", Profile), Route("/plan", Plan)])
+router = create_router([Route("/", Home), account])
+
+
+def app():
+    return router()
+```
+
+- A child's path continues its parent's, even though it starts with `/`.
+- Children see the parameters their parents captured.
+- A layout never matches by itself. `/users/ada` works because of the `Route("/", Profile)` child.
+- A route with no component only groups paths: `Route("/admin", children=[...])`.
+- [`Outlet()`][wybthon.router.Outlet] renders the same child as `{children}`, for when it's more convenient deeper in the layout.
+
 ## Preloading
 
-A route's `preload` runs when the route is about to show, and when the pointer rests on (or focus moves to) a link to it, so its data is already loading by the time the user clicks. It receives [`PreloadArgs`][wybthon.router.PreloadArgs] with the matched `params`, the `location`, and the `intent`: `"initial"`, `"navigate"`, or `"preload"`. Warm the route's [queries](full-stack.md#queries) there:
+A route's `preload` function starts loading its data early: when the user points at or focuses a link to the page, and again when the page opens. By the time they click, the data is often there.
 
 ```python
-from wybthon.router import PreloadArgs, query
+from wybthon import component, create_memo, html
+from wybthon.router import PreloadArgs, Route, create_router, query
 
 
 @query
-async def get_user(user_id: int) -> User:
+async def get_user(user_id: str) -> dict[str, str]:
     return await fetch_user(user_id)
 
 
 def preload_user(args: PreloadArgs):
-    return get_user(int(args.params["id"]))
+    get_user(args.params["id"])
+
+
+@component
+def User(params: dict[str, str]):
+    user = create_memo(lambda: get_user(params["id"]))
+    return html(t"<h1>{user()['name']}</h1>")
 
 
 router = create_router([Route("/users/:id", User, preload=preload_user)])
 ```
 
-Whatever `preload` returns becomes the component's `data` prop; when it's awaitable, the router holds the navigation until it resolves, and `data` is its result. A lazily loaded component (see [`lazy`][wybthon.lazy]) starts loading at the same moments. [`preload_route(href)`][wybthon.router.preload_route] preloads a route from code. Pass `preload_links=False` to `create_router` to preload only on navigation.
+[`query`][wybthon.router.query] remembers the request, so the page's own `get_user` call reuses the one that `preload` started. See [Queries](full-stack.md#queries).
 
-## Async routes
+- [`PreloadArgs`][wybthon.router.PreloadArgs] has the `params`, the `location`, and the `intent`, which is `"preload"` for a link, `"initial"` for the first page, or `"navigate"`.
+- If `preload` returns something, the page can take it as its `data` prop. When it's awaitable, the router waits for it before showing the page. If it fails, `data` is `None`, so load anything that needs error handling in the page itself, as above.
+- A [`lazy`][wybthon.lazy] component's code is loaded at the same moments.
+- [`preload_route(href)`][wybthon.router.preload_route] preloads a page from your own code.
+- Add `preload="false"` to an anchor to leave that link out, or pass `preload_links=False` to `create_router` to leave out all of them.
 
-Navigating to a route whose data or code is still loading is a transition: the old page stays on screen, consistent, until the new one is ready. Put a [`Loading`][wybthon.Loading] boundary around the router (or inside a layout) for the first load, which has nothing to hold:
+## While a page loads
+
+If the next page's data or code isn't ready, the current page stays until it is. The first page has nothing to stay on, so wrap the router in [`Loading`][wybthon.Loading] to show something in the meantime:
 
 ```python
 def app():
     return Loading(router(root=Shell), fallback=html(t"<p>Loading...</p>"))
 ```
 
+[Async and loading](async-loading.md) explains how this works.
+
+## Serving from a subpath
+
+If your app lives at `/shop/`, pass `base="/shop"` to `create_router`. Route patterns stay relative to it, so `/cart` matches `/shop/cart`. Links don't: write the full path in `href`, including the base.
+
 ## File routes
 
-[`file_routes(package)`][wybthon.router.file_routes] builds the route tree from a package of modules, one per page. See [File routes](full-stack.md#file-routes).
+In a larger app, let the file system define the routes. [`file_routes(package)`][wybthon.router.file_routes] builds the same route list from a package with one module per page. See [File routes](full-stack.md#file-routes).
 
 ```python
 router = create_router(file_routes("app.routes"))
 ```
 
-## Matching without a browser
+## Outside the browser
 
-[`match_route(routes, pathname, base_path="")`][wybthon.router.match_route] returns `(route, {"params": ..., "matches": [...]})`, or `None`, and needs no browser, so it runs in tests and tools. Any object with a `path` and `children` works as a route, including [`RouteSpec`][wybthon.router.RouteSpec]. [`router.match(href)`][wybthon.router.Router.match] returns the routes a URL shows, root to leaf.
+- **On the server**, the request's URL picks the page, and a URL that matches nothing gets a 404 status. `navigate` does nothing there. In a `*404` page, call [`http_status(404)`][wybthon.http_status], because the pattern itself did match.
+- **In tests**, `navigate` changes the current URL without a browser history. Call [`flush`][wybthon.flush] after it.
+- **In tools**, [`match_route`][wybthon.router.match_route] matches a path against a route list, and [`router.match(href)`][wybthon.router.Router.match] returns the routes a URL would show. Neither renders anything.
 
-```python
-from wybthon.router import RouteSpec, match_route
+    ```python
+    from wybthon.router import RouteSpec, match_route
 
-routes = [RouteSpec("/"), RouteSpec("/users", children=[RouteSpec("/:id")]), RouteSpec("/docs/*")]
-match_route(routes, "/users/42")  # (RouteSpec(path='/:id'), {"params": {"id": "42"}, "matches": [...]})
-match_route(routes, "/missing")  # None
-```
+    routes = [RouteSpec("/"), RouteSpec("/users", children=[RouteSpec("/:id")])]
+    route, found = match_route(routes, "/users/42")
+    found["params"]  # {"id": "42"}
+    match_route(routes, "/missing")  # None
+    ```
 
-## On the server
+## Next steps
 
-A server render routes by the request's URL ([`render_to_stream(view, url=...)`][wybthon.server.render_to_stream], or the request [`wybthon.asgi`][wybthon.asgi] is answering). `navigate` does nothing there. Outside a browser (in tests), `navigate` updates the URL signal without touching history; call [`flush`][wybthon.flush] afterward.
-
-## See also
-
-- [Full-stack apps](full-stack.md): queries, form actions, server functions, and file routes
-- [Async and loading](async-loading.md): `Loading` boundaries and transitions
-- [API: `wybthon.router`](../api/router.md)
+- Read [Full-stack apps](full-stack.md) for queries, form actions, and pages rendered on the server.
+- Read [Async and loading](async-loading.md) for loading states and transitions.
+- Study the [Router example](../examples/router.md), which adds a lazy page and an error boundary.
+- Browse the [`wybthon.router`](../api/router.md) API reference.
