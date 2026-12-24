@@ -89,7 +89,14 @@ nav:
       - Getting started: getting-started.md
       - Mental model: concepts/mental-model.md
     - Tutorial:
-      - tutorial/index.md
+      - Overview: tutorial/index.md
+      - 1. Components: tutorial/components.md
+      - 2. State and events: tutorial/state.md
+      - 3. Lists and forms: tutorial/lists.md
+      - 4. Derived values: tutorial/derived.md
+      - 5. Async data: tutorial/async.md
+      - 6. Pages: tutorial/pages.md
+      - 7. Save, test, and ship: tutorial/ship.md
     - Building the page:
       - Templates: concepts/templates.md
       - Components: concepts/components.md
