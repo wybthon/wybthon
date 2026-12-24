@@ -11,7 +11,7 @@ PAGES = sorted([ROOT / "README.md", *(ROOT / "docs").rglob("*.md")])
 # RFCs and the changelog record history: they name APIs as they were.
 PAGES = [p for p in PAGES if "rfcs" not in p.parts and p.name not in ("changelog.md", "CHANGELOG.md")]
 
-FENCE = re.compile(r"```python\n(.*?)```", re.S)
+FENCE = re.compile(r"```python(?: [^\n]*)?\n(.*?)```", re.S)
 IMPORT = re.compile(r"^\s*from (wybthon[\w.]*) import (\([^)]*\)|[^\n#]+)", re.M)
 XREF = re.compile(r"\]\[(wybthon(?:\.\w+)+)\]")
 
