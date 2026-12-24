@@ -29,6 +29,8 @@ You need [Python 3.14](https://www.python.org/downloads/) or later. Node.js isn'
 
 `wyb dev` serves the app and opens it in your browser. Save a Python file and the page updates in place, without a reload. The first load downloads Python for the browser ([Pyodide](https://pyodide.org/)), so it needs a network connection.
 
+If you use uv, put `uv run` before the commands on the rest of this page.
+
 The project is small:
 
 | File | What it holds |
@@ -113,7 +115,7 @@ Templates also accept a tag form, `<{Counter} label="Waves" />`, which reads wel
 
 ## Test it
 
-[`wybthon.testing`](guides/testing.md) runs components in ordinary Python, with no browser. Install `pytest`, then add a test:
+[`wybthon.testing`](guides/testing.md) runs components in ordinary Python, with no browser. Install pytest with `python -m pip install pytest` or `uv add --dev pytest`, then add a test:
 
 ```python title="tests/test_counter.py"
 from wybthon.testing import fire, render
@@ -142,10 +144,12 @@ wyb preview
 
 ## Start with a server
 
-Wybthon can also render pages on a server and let the browser call your Python functions there. Create that kind of project with `--server`:
+Wybthon can also render pages on a server and let the browser call your Python functions there. Create that kind of project with `--server`, outside the folder of your first one:
 
 ```bash
-wyb init my-app --server
+wyb init my-server-app --server
+cd my-server-app
+wyb dev --open
 ```
 
 The starter is a to-do list whose form works even before Python has loaded in the browser. See [Full-stack apps](concepts/full-stack.md).

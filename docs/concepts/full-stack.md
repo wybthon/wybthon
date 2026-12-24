@@ -101,7 +101,7 @@ async def log_search(term: str) -> None:
 
 ### The request
 
-Inside a server function, [`get_request_event()`][wybthon.get_request_event] returns the current request. Read `event.headers` and `event.cookies`, and `event.locals` for values that [middleware](#middleware) stored. [`set_cookie`][wybthon.set_cookie] and [`http_header`][wybthon.http_header] add to the response.
+Inside a server function, [`get_request_event()`][wybthon.get_request_event] returns the current request. (It returns `None` in the browser, so a type checker wants `assert event` first.) Read `event.headers` and `event.cookies`, and `event.locals` for values that [middleware](#middleware) stored. [`set_cookie`][wybthon.set_cookie] and [`http_header`][wybthon.http_header] add to the response.
 
 ## Queries
 
@@ -309,7 +309,7 @@ async def DELETE(event):
 | `redirect(url)` | A redirect |
 | A [`Response`][wybthon.asgi.Response] | Exactly what you built |
 
-A module can define both `Page` and `GET`. Then a request that accepts `text/html`, which is what a browser sends for a page, gets the page, and other requests get the handler. The build removes handlers from the browser's copy.
+A module can define both `Page` and `GET`. Then a request that accepts `text/html`, which is what a browser sends for a page, gets the page, and other requests get the handler. The starter's `[...404].py` matches every URL, so with it, a browser that opens a handler's address sees the 404 page. The build removes handlers from the browser's copy.
 
 ## Serving
 
@@ -328,7 +328,7 @@ Files with a hash in their name are cached for a year. Pages and other files are
 
 ### Settings
 
-These `wybthon.toml` settings matter to full-stack apps:
+These `wybthon.toml` settings matter to full-stack apps. Keep every key above the `[chunks]` line that starter projects end with. TOML reads whatever comes after it as a chunk.
 
 | Setting | Meaning |
 | --- | --- |

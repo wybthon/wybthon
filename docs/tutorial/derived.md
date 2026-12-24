@@ -85,7 +85,7 @@ You never say what a memo depends on, and you never update it yourself. That rul
 
 Only the branch in use exists on the page. The other is created when the condition changes.
 
-For a short piece of text, a conditional expression is enough, as in the last step's `{"wave" if waves() == 1 else "waves"}`.
+For a short piece of text, a conditional expression is enough, as in the [wave counter](state.md) from step 2: `{"wave" if waves() == 1 else "waves"}`.
 
 ## Try it
 

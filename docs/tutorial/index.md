@@ -57,8 +57,17 @@ def Home():
         set_spot("")
 
     def row(session, index):
+        def remove():
+            def edit(draft):
+                del draft.sessions[index()]
+
+            set_log(edit)
+
         return html(t"""
-          <li><a href="/spots/{session.spot}">{session.spot}</a>, {session.waves} waves</li>
+          <li>
+            <a href="/spots/{session.spot}">{session.spot}</a>, {session.waves} waves
+            <button onclick={remove}>Remove</button>
+          </li>
         """)
 
     return html(t"""

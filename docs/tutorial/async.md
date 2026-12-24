@@ -18,7 +18,6 @@ from wybthon import (
     create_signal,
     html,
     is_pending,
-    refresh,
     render,
 )
 
@@ -32,25 +31,27 @@ async def fetch_forecast(spot: str) -> dict:
 
 
 @component
-def Forecast(spot: str):
+def Reading(spot: str):
     forecast = create_memo(lambda: fetch_forecast(spot))
+    return html(t"""
+      <p class={"muted" if is_pending(forecast) else ""}>
+        {forecast()["height"]} m, wind {forecast()["wind"]}
+      </p>
+    """)
 
+
+@component
+def Forecast(spot: str):
     def failed(error, reset):
-        def retry():
-            refresh(forecast)
-            reset()
-
         return html(t"""
           <p class="error">No forecast: {error()}.</p>
-          <button onclick={retry}>Try again</button>
+          <button onclick={reset}>Try again</button>
         """)
 
     return html(t"""
       <{Errored} fallback={failed}>
         <{Loading} fallback={html(t"<p class='muted'>Checking the buoys...</p>")}>
-          <p class={"muted" if is_pending(forecast) else ""}>
-            {forecast()["height"]} m, wind {forecast()["wind"]}
-          </p>
+          <{Reading} spot={spot} />
         </{Loading}>
       </{Errored}>
     """)
@@ -108,11 +109,11 @@ After that, the old forecast stays on the page while a new one loads, so the pag
 
 ## `Errored` catches a failure
 
-[`Errored`][wybthon.Errored] shows its `fallback` when something inside it raises an exception. The fallback is a function that receives the error, which you read with `error()`, and a `reset` function that tries the content again.
+[`Errored`][wybthon.Errored] shows its `fallback` when something inside it raises an exception. The fallback is a function that receives the error, which you read with `error()`, and a `reset` function that creates the content again.
 
-A memo remembers its error as it would a result, so "Try again" also calls [`refresh`][wybthon.refresh] to fetch again. Choosing another spot clears the error without any help from you.
+That's why the memo is in `Reading`, a component inside the boundary. "Try again" makes a new `Reading` with a new memo, so the forecast is fetched again. Choosing another spot clears the error without any help from you.
 
-`Loading` and `Errored` are written here as tags. `<{Loading} fallback=...>` in a template is the same as calling `Loading(...)`, and it reads better around a block of markup.
+Components can be written as tags. `<{Reading} spot={spot} />` in a template is the same as calling `Reading(spot=spot)`, and a tag such as `<{Loading} fallback=...>` reads better around a block of markup.
 
 ## Try it
 

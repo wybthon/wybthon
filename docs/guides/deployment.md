@@ -144,7 +144,7 @@ wheels = ["humanize==4.9.0"]
 
 ## Configuration
 
-Every key in `wybthon.toml` is optional:
+Every key in `wybthon.toml` is optional. Keep every key above the `[chunks]` line that starter projects end with. TOML reads whatever comes after it as a chunk.
 
 | Key | Default | Meaning |
 | --- | --- | --- |

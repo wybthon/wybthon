@@ -367,7 +367,7 @@ The `wyb` command creates a project, serves it, and builds it. Saved edits show 
 wyb init my-app      # create a project
 cd my-app
 wyb dev --open       # edit and see it live
-wyb check            # type-check, component tags included
+wyb check            # type-check with mypy, component tags included
 wyb build            # write dist/, ready for a static host
 ```
 

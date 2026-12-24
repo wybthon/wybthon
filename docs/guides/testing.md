@@ -278,7 +278,7 @@ def test_sum():
     asyncio.run(main())
 ```
 
-To request whole pages, form posts, and HTTP handlers from a full-stack app, use [`Client`][wybthon.testing.Client] on the app from `create_app`. See [Full-stack apps](../concepts/full-stack.md).
+To request whole pages, form posts, and HTTP handlers from a full-stack app, use [`Client`][wybthon.testing.Client] on the app from `create_app`. It asks for HTML, as a browser does; to reach a handler that a page also matches, such as a `[...404].py` page, pass `headers={"accept": "application/json"}`. See [Full-stack apps](../concepts/full-stack.md).
 
 ## Errors and warnings
 
