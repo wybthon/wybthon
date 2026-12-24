@@ -20,7 +20,10 @@ def Home():
 
 @component
 def Break(params: dict[str, str]):
-    return html(t"<h1>{BREAKS.get(params['id'], 'Unknown break')}</h1><p>Break number {params['id']}.</p>")
+    return html(t"""
+      <h1>{BREAKS.get(params["id"], "Unknown break")}</h1>
+      <p>Break number {params["id"]}.</p>
+    """)
 
 
 @component
@@ -31,12 +34,21 @@ def NotFound():
 @component
 def Shell(children: Children = None):
     return html(t"""
-      <nav><a href="/">Home</a> <a href="/breaks/1">Malibu</a> <a href="/breaks/2">Pipeline</a></nav>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/breaks/1">Malibu</a>
+        <a href="/breaks/2">Pipeline</a>
+      </nav>
       <main>{children}</main>
     """)
 
 
-router = create_router([Route("/", Home), Route("/breaks/:id", Break), Route("*404", NotFound)])
+routes = [
+    Route("/", Home),
+    Route("/breaks/:id", Break),
+    Route("*404", NotFound),
+]
+router = create_router(routes)
 
 
 def app():
@@ -85,7 +97,11 @@ from wybthon.router import use_link_state
 def NavLink(href: str, children: Children = None):
     state = use_link_state(lambda: href)
     return html(t"""
-      <a href={href} class={"active" if state.active() else ""} aria-current={"page" if state.current() else None}>
+      <a
+        href={href}
+        class={"active" if state.active() else ""}
+        aria-current={"page" if state.current() else None}
+      >
         {children}
       </a>
     """)
@@ -183,7 +199,10 @@ def Account(params: dict[str, str], children: Children = None):
     return html(t"""
       <div class="card">
         <h2>{params["name"].title()}</h2>
-        <nav><a href="/users/{params["name"]}">Profile</a> <a href="/users/{params["name"]}/plan">Plan</a></nav>
+        <nav>
+          <a href="/users/{params["name"]}">Profile</a>
+          <a href="/users/{params["name"]}/plan">Plan</a>
+        </nav>
         {children}
       </div>
     """)

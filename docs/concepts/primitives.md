@@ -150,7 +150,8 @@ from wybthon import create_deferred, create_memo
 
 
 async def load_user():
-    return await fetch_json(f"/api/users/{user_id()}")  # tracked: reloads when user_id changes
+    # The read is tracked, so the memo reloads when user_id changes.
+    return await fetch_json(f"/api/users/{user_id()}")
 
 
 user = create_memo(load_user)

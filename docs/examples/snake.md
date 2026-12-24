@@ -13,14 +13,19 @@ import random
 from wybthon import component, create_effect, create_signal, html, render
 
 SIZE = 12
-MOVES = {"ArrowUp": (0, -1), "ArrowDown": (0, 1), "ArrowLeft": (-1, 0), "ArrowRight": (1, 0)}
+MOVES = {
+    "ArrowUp": (0, -1),
+    "ArrowDown": (0, 1),
+    "ArrowLeft": (-1, 0),
+    "ArrowRight": (1, 0),
+}
 CELLS = [(x, y) for y in range(SIZE) for x in range(SIZE)]
 
 
 @component
 def Snake():
-    body, set_body = create_signal([(4, 6), (3, 6), (2, 6)])  # head first
-    food, set_food = create_signal((8, 6))
+    body, set_body = create_signal([(5, 2), (4, 2), (3, 2)])  # head first
+    food, set_food = create_signal((9, 2))
     move, set_move = create_signal((1, 0))
     playing, set_playing = create_signal(False)
 
@@ -44,13 +49,14 @@ def Snake():
     create_effect(playing, lambda on: asyncio.ensure_future(loop()).cancel if on else None)
 
     def start():
-        set_body([(4, 6), (3, 6), (2, 6)])
+        set_body([(5, 2), (4, 2), (3, 2)])
         set_move((1, 0))
         set_playing(True)
 
     def steer(dx, dy):
         (x, y), (neck_x, neck_y) = body()[:2]
-        if ((x + dx) % SIZE, (y + dy) % SIZE) != (neck_x, neck_y):  # no turning back on itself
+        # The snake can't turn back on itself.
+        if ((x + dx) % SIZE, (y + dy) % SIZE) != (neck_x, neck_y):
             set_move((dx, dy))
 
     def press(event):
@@ -72,7 +78,8 @@ def Snake():
         return "#8881"
 
     def square(cell):
-        return html(t"<rect x={cell[0]} y={cell[1]} width='.92' height='.92' rx='.25' fill={color(cell)}></rect>")
+        x, y = cell
+        return html(t'<rect x={x} y={y} width=".9" height=".9" rx=".2" fill={color(cell)} />')
 
     return html(t"""
       <div tabindex="0" onkeydown={press} aria-label="Snake: steer with the arrow keys">
@@ -80,7 +87,9 @@ def Snake():
           <button onclick={start}>{"Restart" if playing() else "Play"}</button>
           Length: {len(body())}
         </p>
-        <svg viewBox={f"0 0 {SIZE} {SIZE}"} width="300" style="max-width: 100%">{[square(cell) for cell in CELLS]}</svg>
+        <svg viewBox={f"0 0 {SIZE} {SIZE}"} width="300" style="max-width: 100%">
+          {[square(cell) for cell in CELLS]}
+        </svg>
         <p>
           {arrow("←", "Left", "ArrowLeft")}
           {arrow("↑", "Up", "ArrowUp")}

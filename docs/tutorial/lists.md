@@ -61,7 +61,9 @@ def App():
       <h1>Surf log</h1>
       <form onsubmit={add}>
         <label>Spot <input value={spot()} oninput={edit_spot} required></label>
-        <label>Waves <input type="number" min="0" value={waves()} oninput={edit_waves} required></label>
+        <label>Waves
+          <input type="number" min="0" value={waves()} oninput={edit_waves} required>
+        </label>
         <button>Add</button>
       </form>
       <ul>{For(log.sessions, row)}</ul>

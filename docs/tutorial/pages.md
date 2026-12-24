@@ -23,7 +23,9 @@ log, set_log = create_store({"sessions": SESSIONS})
 def Home():
     def row(session, index):
         return html(t"""
-          <li><a href={f"/spots/{session['spot']}"}>{session["spot"]}</a>, {session["waves"]} waves</li>
+          <li>
+            <a href={f"/spots/{session['spot']}"}>{session["spot"]}</a>, {session["waves"]} waves
+          </li>
         """)
 
     return html(t"<h1>Surf log</h1><ul>{For(log['sessions'], row)}</ul>")
@@ -31,7 +33,10 @@ def Home():
 
 @component
 def Spot(params: dict[str, str]):
-    counts = create_memo(lambda: [s["waves"] for s in log["sessions"] if s["spot"] == params["name"]])
+    def waves_here():
+        return [s["waves"] for s in log["sessions"] if s["spot"] == params["name"]]
+
+    counts = create_memo(waves_here)
     return html(t"""
       <h1>{params["name"]}</h1>
       <p>Sessions: {len(counts())}. Waves: {sum(counts())}.</p>

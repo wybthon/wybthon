@@ -117,7 +117,8 @@ Each of these is a complete program. Run it here, or open it in the playground a
 
     @component
     def App():
-        quiver, set_quiver = create_store(Quiver([Board("Longboard"), Board("Fish"), Board("Foamie")]))
+        boards = [Board("Longboard"), Board("Fish"), Board("Foamie")]
+        quiver, set_quiver = create_store(Quiver(boards))
 
         def row(board, index):
             def toggle():
@@ -126,7 +127,10 @@ Each of these is a complete program. Run it here, or open it in the playground a
 
             return html(t"""
               <li>
-                <label><input type="checkbox" checked={board.waxed} onchange={toggle}> {board.name}</label>
+                <label>
+                  <input type="checkbox" checked={board.waxed} onchange={toggle}>
+                  {board.name}
+                </label>
               </li>
             """)
 
@@ -185,7 +189,12 @@ Each of these is a complete program. Run it here, or open it in the playground a
     @component
     def Signup():
         fields = form_state({"email": ""})
-        rules = {"email": [required("We need an email address"), email("That doesn't look like an email address")]}
+        rules = {
+            "email": [
+                required("We need an email address"),
+                email("That doesn't look like an email address"),
+            ]
+        }
         joined, set_joined = create_signal("")
         address = fields["email"]
 
@@ -212,7 +221,10 @@ Each of these is a complete program. Run it here, or open it in the playground a
     from wybthon import Children, component, html
     from wybthon.router import Route, create_router
 
-    SPOTS = {"malibu": "A long, forgiving right-hander.", "pipeline": "A short, unforgiving left-hander."}
+    SPOTS = {
+        "malibu": "A long, forgiving right-hander.",
+        "pipeline": "A short, unforgiving left-hander.",
+    }
 
 
     @component

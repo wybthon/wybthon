@@ -102,7 +102,12 @@ Destructured props become parameters. Defaults, types, and rest props carry over
 
 
     @component
-    def Greet(name: str, excited: bool = False, on_wave: Callable[[], None] | None = None, **rest: Any):
+    def Greet(
+        name: str,
+        excited: bool = False,
+        on_wave: Callable[[], None] | None = None,
+        **rest: Any,
+    ):
         return html(t"""
           <p onclick={on_wave} {rest}>
             Hello, {name}{"!" if excited else "."}

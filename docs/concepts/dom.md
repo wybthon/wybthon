@@ -69,7 +69,9 @@ def Log():
 
     return html(t"""
       <button onclick={add}>Add a line</button>
-      <div class="card" style="height: 5rem; overflow-y: auto" ref={box}>{For(lines(), line)}</div>
+      <div class="card" style="height: 5rem; overflow-y: auto" ref={box}>
+        {For(lines(), line)}
+      </div>
     """)
 
 

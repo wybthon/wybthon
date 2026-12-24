@@ -19,7 +19,8 @@ def Share(total: int, friends: int):
 
 def failed(err, reset):
     return html(t"""
-      <p class="error">Can't split the bill: {err()} <button onclick={reset}>Try again</button></p>
+      <p class="error">Can't split the bill: {err()}</p>
+      <button onclick={reset}>Try again</button>
     """)
 
 
@@ -31,7 +32,9 @@ def App():
         set_friends(int(event.target.value or 0))
 
     return html(t"""
-      <label>Friends <input type="number" min="0" value={friends()} oninput={change}></label>
+      <label>Friends
+        <input type="number" min="0" value={friends()} oninput={change}>
+      </label>
       <{Errored} fallback={failed}>
         <{Share} total={120} friends={friends()} />
       </{Errored}>
@@ -64,7 +67,11 @@ def failed(err, reset):
 Write the fallback for the person using the page. To log the error for yourself, pass `on_error`, which receives the exception:
 
 ```python
-html(t"<{Errored} fallback={failed} on_error={report_to_monitoring}><{Dashboard} /></{Errored}>")
+html(t"""
+  <{Errored} fallback={failed} on_error={report_to_monitoring}>
+    <{Dashboard} />
+  </{Errored}>
+""")
 ```
 
 ## Recovering

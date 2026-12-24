@@ -139,9 +139,12 @@ nav:
     - examples.md
     - Start small:
       - Counter: examples/counter.md
-      - To-do list: examples/todos.md
+      - Bill splitter: examples/bill.md
       - Stopwatch: examples/stopwatch.md
+    - Work with data:
+      - To-do list: examples/todos.md
       - Sortable table: examples/table.md
+      - Chart: examples/chart.md
     - Handle the real world:
       - Async fetch: examples/fetch.md
       - Forms: examples/forms.md
@@ -292,11 +295,7 @@ markdown_extensions:
   - pymdownx.snippets:
       base_path: ["."]
       check_paths: true
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
       slugify: !!python/object/apply:pymdownx.slugs.slugify

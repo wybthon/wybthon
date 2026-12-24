@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -29,23 +30,38 @@ SAMPLE_ORDER = [
     "Routing",
 ]
 
+# On a card: `<span class="wyb-thumb" data-preview-of="examples/counter.md"></span>`.
+THUMB = re.compile(r'(<span class="wyb-thumb" data-preview-of="([^"]+)")></span>')
 RUNNER = Path(__file__).resolve().parents[2] / "docs" / "_live"
 LIVE = "live"
 
 
 def on_config(config: Any, **kwargs: Any) -> Any:
     """Teach the Markdown fences about `python live` blocks."""
-    fences = config.mdx_configs["pymdownx.superfences"]["custom_fences"]
-    fences.append({"name": "python", "class": "wyb-live", "format": live.format_live, "validator": live.validate_live})
+    fence = {"name": "python", "class": "wyb-live", "format": live.format_live, "validator": live.validate_live}
+    config.mdx_configs.setdefault("pymdownx.superfences", {})["custom_fences"] = [fence]
     return config
 
 
+def on_page_markdown(markdown: str, page: Any, **kwargs: Any) -> None:
+    """Tell the live fences which page they're on."""
+    live.PAGE[0] = page.file.src_uri
+
+
+def _thumb(match: re.Match[str]) -> str:
+    if match[2] not in live.PREVIEWS:
+        raise PluginError(f"{match[2]} has no live example to show on a card")
+    return f'{match[1]} aria-hidden="true"><template data-live-preview>{live.PREVIEWS[match[2]]}</template></span>'
+
+
 def on_post_build(config: Any, **kwargs: Any) -> None:
-    """Write the playground's samples, and build the runner (an ordinary Wybthon app) into the site.
+    """Fill the example cards, write the playground's samples, and build the runner app.
 
     `WYB_DOCS_PYODIDE_URL` points the runner at a copy of Pyodide other than the
     CDN's, for working offline and for testing.
     """
+    examples = Path(config.site_dir) / "examples" / "index.html"
+    examples.write_text(THUMB.sub(_thumb, examples.read_text(encoding="utf-8")), encoding="utf-8")
     if set(live.SAMPLES) != set(SAMPLE_ORDER):
         raise PluginError(f"SAMPLE_ORDER doesn't match the docs' samples: {sorted(live.SAMPLES)}")
     samples = [{"name": name, "code": live.SAMPLES[name]} for name in SAMPLE_ORDER]

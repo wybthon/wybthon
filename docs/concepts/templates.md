@@ -264,10 +264,15 @@ def Gauge():
         set_level(lambda n: (n + 1) % 6)
 
     def dot(i):
-        return html(t"<circle cx={12 + i * 22} cy='12' r='8' fill={'#3776ab' if i < level() else '#c8ccd4'} />")
+        def color():
+            return "#3776ab" if i < level() else "#c8ccd4"
+
+        return html(t'<circle cx={12 + i * 22} cy="12" r="8" fill={color()} />')
 
     return html(t"""
-      <svg width="120" height="24" role="img" aria-label="{level()} of 5">{Repeat(5, dot)}</svg>
+      <svg width="120" height="24" role="img" aria-label="{level()} of 5">
+        {Repeat(5, dot)}
+      </svg>
       <p><button onclick={more}>Turn it up</button></p>
     """)
 

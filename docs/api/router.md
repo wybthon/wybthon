@@ -30,12 +30,20 @@ def NotFound():
 def Shell(children: Children = None):
     users = use_link_state("/users")
     return html(t"""
-      <nav><a href="/">Home</a> <a href="/users/1?tab=posts" class={"active" if users.active() else ""}>Ada</a></nav>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/users/1?tab=posts" class={"active" if users.active() else ""}>Ada</a>
+      </nav>
       {children}
     """)
 
 
-router = create_router([Route("/", Home), Route("/users/:id", User), Route("*404", NotFound)])
+routes = [
+    Route("/", Home),
+    Route("/users/:id", User),
+    Route("*404", NotFound),
+]
+router = create_router(routes)
 
 
 def app():

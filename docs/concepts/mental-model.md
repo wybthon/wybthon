@@ -95,13 +95,15 @@ The rule from the last section applies to parameters as well: `first` was read i
 
 Setting a signal doesn't update the page on the spot. Wybthon collects every change an event handler makes, then applies them in one pass called a *flush*:
 
-```mermaid
-flowchart TD
-    A["An event handler<br>sets some signals"] --> B["The handler returns<br>and the flush starts"]
-    B --> C["Memos and markup that<br>read those signals run again"]
-    C --> D["The page changes,<br>all at once"]
-    D --> E["Effects run"]
-```
+<div class="wyb-flow" markdown>
+
+1. An event handler sets some signals.
+2. The handler returns, and the flush starts.
+3. Memos and markup that read those signals run again.
+4. The page changes, all at once.
+5. Effects run.
+
+</div>
 
 Two things follow:
 

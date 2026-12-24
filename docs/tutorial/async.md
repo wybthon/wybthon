@@ -17,7 +17,8 @@ async def fetch_forecast(spot: str) -> dict:
     await asyncio.sleep(0.8)  # stands in for a real request
     if spot == "Mavericks":
         raise ConnectionError("the buoy at Mavericks isn't answering")
-    return {"height": round(random.uniform(0.5, 3), 1), "wind": random.choice(["offshore", "onshore"])}
+    height = round(random.uniform(0.5, 3), 1)
+    return {"height": height, "wind": random.choice(["offshore", "onshore"])}
 
 
 @component

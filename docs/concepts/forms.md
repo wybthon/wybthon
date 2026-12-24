@@ -63,10 +63,11 @@ def Signup():
 
     def text_field(name, label):
         field = fields[name]
-        control = bind_text(field, validators=rules[name]) | a11y_control_attrs(field, described_by_id=f"{name}-err")
+        control = bind_text(field, validators=rules[name])
+        described = a11y_control_attrs(field, described_by_id=f"{name}-err")
         return html(t"""
           <p>
-            <label for={name}>{label}</label> <input id={name} {control}>
+            <label for={name}>{label}</label> <input id={name} {control} {described}>
             <span class="error" {error_message_attrs(id=f"{name}-err")}>{field.error()}</span>
           </p>
         """)
@@ -222,7 +223,9 @@ def Reserve():
     return html(t"""
       <form onsubmit={submit}>
         <label>Username <input {bind_text(form["name"])}></label>
-        <button disabled={form.submitting()}>{"Checking..." if form.submitting() else "Reserve"}</button>
+        <button disabled={form.submitting()}>
+          {"Checking..." if form.submitting() else "Reserve"}
+        </button>
       </form>
       <p class="error">{form["name"].error() or form.submit_error()}</p>
       <p class="success">{"It's yours!" if done() else None}</p>

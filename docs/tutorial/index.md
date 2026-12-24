@@ -25,7 +25,8 @@ class Log:
     sessions: list[Session] = field(default_factory=list)
 
 
-log, set_log = create_store(Log([Session(1, "Malibu", 12), Session(2, "Trestles", 7), Session(3, "Malibu", 19)]))
+first = [Session(1, "Malibu", 12), Session(2, "Trestles", 7), Session(3, "Malibu", 19)]
+log, set_log = create_store(Log(first))
 
 
 @component
@@ -55,7 +56,9 @@ def Home():
       <h1>Surf log</h1>
       <form onsubmit={add}>
         <label>Spot <input value={spot()} oninput={edit_spot} required></label>
-        <label>Waves <input type="number" min="0" value={waves()} oninput={edit_waves} required></label>
+        <label>Waves
+          <input type="number" min="0" value={waves()} oninput={edit_waves} required>
+        </label>
         <button>Add</button>
       </form>
       <ul>{For(log.sessions, row)}</ul>
@@ -64,17 +67,16 @@ def Home():
 
 @component
 def Spot(params: dict[str, str]):
-    counts = create_memo(lambda: [session.waves for session in log.sessions if session.spot == params["name"]])
+    counts = create_memo(lambda: [s.waves for s in log.sessions if s.spot == params["name"]])
+
+    def totals():
+        return html(t"""
+          <p>Sessions: {len(counts())}. Waves: {sum(counts())}. Best: {max(counts())}.</p>
+        """)
 
     return html(t"""
       <h1>{params["name"]}</h1>
-      {
-        Show(
-            counts(),
-            html(t"<p>Sessions: {len(counts())}. Waves: {sum(counts())}. Best day: {max(counts())}.</p>"),
-            fallback=html(t"<p>No sessions yet.</p>"),
-        )
-    }
+      {Show(counts(), totals, fallback=html(t"<p>No sessions yet.</p>"))}
     """)
 
 

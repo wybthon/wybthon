@@ -48,7 +48,9 @@ def Crew():
       <ul>{For(crew["names"], row)}</ul>
       <form onsubmit={submit}>
         <label>Name <input value={name()} oninput={edit} required></label>
-        <button disabled={invite.pending()}>{"Inviting..." if invite.pending() else "Invite"}</button>
+        <button disabled={invite.pending()}>
+          {"Inviting..." if invite.pending() else "Invite"}
+        </button>
       </form>
     """)
 

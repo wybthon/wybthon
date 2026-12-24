@@ -205,3 +205,61 @@
     display: none;
   }
 }
+
+/* The examples page: a card per example, with its prerendered result on top. */
+
+.md-typeset .grid.cards.wyb-gallery > ul > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 0 18px;
+}
+
+.md-typeset .grid.cards.wyb-gallery > ul > li > p {
+  margin: 0;
+  padding-inline: 20px;
+}
+
+.md-typeset .grid.cards.wyb-gallery > ul > li > p:first-child {
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset .grid.cards.wyb-gallery > ul > li > p:last-child {
+  margin-top: 4px;
+  color: var(--wyb-muted);
+}
+
+/* The whole card is the link. */
+.md-typeset .wyb-gallery strong a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.md-typeset .wyb-gallery strong a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.wyb-thumb {
+  display: block;
+  height: 168px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--wyb-line);
+  background: var(--wyb-tint);
+  mask: linear-gradient(#000 76%, transparent);
+}
+
+.wyb-thumb .wyb-live__preview {
+  width: 125%;
+  transform: scale(0.8);
+  transform-origin: 0 0;
+}
+
+[dir="rtl"] .wyb-thumb .wyb-live__preview {
+  transform-origin: 100% 0;
+}

@@ -99,6 +99,7 @@ let leavePlayground = null;
 
 function mount() {
   for (const example of document.querySelectorAll("[data-live]")) enhance(example);
+  for (const thumb of document.querySelectorAll(".wyb-thumb")) preview(thumb);
   leavePlayground?.();
   leavePlayground = null;
   const playground = document.getElementById("wyb-playground");

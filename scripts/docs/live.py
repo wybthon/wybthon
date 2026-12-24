@@ -31,7 +31,7 @@ from wybthon import reconciler
 from wybthon.compiler import compile_source
 from wybthon.server import render_to_string
 
-__all__ = ["SAMPLES", "format_live", "prerender", "validate_live"]
+__all__ = ["PAGE", "PREVIEWS", "SAMPLES", "format_live", "prerender", "validate_live"]
 
 _STATE = re.compile(r"<script\b[^>]*data-wyb-state[^>]*>.*?</script>", re.S)
 _LONG = 34
@@ -39,6 +39,10 @@ _OPTIONS = {"live", "title", "collapsed", "address", "hl_lines", "sample"}
 
 # The examples in the playground's menu, by name.
 SAMPLES: dict[str, str] = {}
+# Each page's first example, prerendered, for the cards that show it.
+PREVIEWS: dict[str, str] = {}
+# The page being rendered (its path in docs/), which a fence isn't told.
+PAGE = [""]
 _ICONS = {
     "run": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.1v13.8a1 1 0 0 0 1.5.86l11-6.9a1 1 0 0 0 0-1.72l-11-6.9A1 1 0 0 0 8 5.1Z"/></svg>',  # noqa: E501
     "edit": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.1 5.6 4.3 4.3L8.3 20H4v-4.3L14.1 5.6Zm1.4-1.4 1.8-1.8a1 1 0 0 1 1.4 0l2.9 2.9a1 1 0 0 1 0 1.4l-1.8 1.8-4.3-4.3Z"/></svg>',  # noqa: E501
@@ -84,6 +88,7 @@ def validate_live(language: str, inputs: dict[str, Any], options: dict[str, Any]
 
 def format_live(source: str, language: str, class_name: str, options: dict[str, Any], md: Any, **kwargs: Any) -> str:
     """Render a live fence: the highlighted code, the prerendered preview, and the controls."""
+    page = PAGE[0]
     if "sample" in options:
         SAMPLES[options["sample"]] = source
     highlight = {key: options[key] for key in ("title", "hl_lines") if key in options}
@@ -95,6 +100,7 @@ def format_live(source: str, language: str, class_name: str, options: dict[str, 
         code = f'<details class="wyb-live__source"><summary>Show the code</summary>{code}</details>'
     address = '<span class="wyb-live__address" data-live-address>/</span>' if options.get("address") else ""
     preview = prerender(source, str(options.get("title", "example.py")))
+    PREVIEWS.setdefault(page, preview)
     stage = (
         f'<div class="wyb-live__stage" data-search-exclude>'
         f'<div class="wyb-live__bar">'

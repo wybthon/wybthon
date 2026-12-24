@@ -119,7 +119,8 @@ async def page(request: Request):
     path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
     event = RequestEvent(url=path, request=request, locals={"user": request.user})
     body = await render_to_stream(app(), event=event)
-    response = HTMLResponse(TEMPLATE.replace("<!-- app -->", body), status_code=event.response.status)
+    page = TEMPLATE.replace("<!-- app -->", body)
+    response = HTMLResponse(page, status_code=event.response.status)
     for name, value in event.response.header_items():
         response.headers.append(name, value)
     return response

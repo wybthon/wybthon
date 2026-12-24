@@ -76,7 +76,8 @@ def Cart():
 
     def report():
         price(), cached_price()
-        return f"{len(note())} characters. Function runs: {runs['function']}. Memo runs: {runs['memo']}."
+        counts = f"Function runs: {runs['function']}. Memo runs: {runs['memo']}."
+        return f"{len(note())} characters. {counts}"
 
     def add():
         set_boards(lambda n: n + 1)
@@ -85,7 +86,8 @@ def Cart():
         set_note(event.target.value)
 
     return html(t"""
-      <p>{boards()} boards for {cached_price()} dollars <button onclick={add}>Add a board</button></p>
+      <p>{boards()} boards for {cached_price()} dollars</p>
+      <button onclick={add}>Add a board</button>
       <label>Note <input value={note()} oninput={write}></label>
       <p class="muted">{report()}</p>
     """)
@@ -169,7 +171,8 @@ To read something inside a tracking scope without depending on it, use [`untrack
 ```python
 from wybthon import create_memo, untrack
 
-label = create_memo(lambda: f"{name()} (saved at {untrack(clock)})")  # depends on name only
+# Depends on name only.
+label = create_memo(lambda: f"{name()} (saved at {untrack(clock)})")
 count.peek()  # one untracked read
 
 with untrack():  # several reads in a row

@@ -17,7 +17,11 @@ from wybthon import Node, component, create_signal, html
 
 
 @component
-def Greeting(name: str, copies: int = 1, on_wave: Callable[[], None] | None = None) -> Node:
+def Greeting(
+    name: str,
+    copies: int = 1,
+    on_wave: Callable[[], None] | None = None,
+) -> Node:
     return html(t"<p onclick={on_wave}>{name * copies}</p>")
 
 

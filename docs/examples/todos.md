@@ -29,7 +29,8 @@ FILTERS = ["All", "Active", "Done"]
 
 @component
 def App():
-    state, set_state = create_store(State([Todo(1, "Check the tide", done=True), Todo(2, "Wax the board")]))
+    first = [Todo(1, "Check the tide", done=True), Todo(2, "Wax the board")]
+    state, set_state = create_store(State(first))
     title, set_title = create_signal("")
     chosen, set_chosen = create_signal("All")
 
@@ -77,8 +78,13 @@ def App():
             set_chosen(name)
 
         return html(t"""
-          <button onclick={choose} aria-pressed={"true" if chosen() == name else "false"}>{name}</button>
+          <button onclick={choose} aria-pressed={"true" if chosen() == name else "false"}>
+            {name}
+          </button>
         """)
+
+    def clear_button():
+        return html(t"<button onclick={clear_done}>Clear done</button>")
 
     return html(t"""
       <form onsubmit={add}>
@@ -88,7 +94,7 @@ def App():
       <p>{[filter_button(name) for name in FILTERS]}</p>
       <ul style="list-style: none; padding: 0">{For(visible(), row)}</ul>
       <p class="muted">{left()} left to do</p>
-      {Show(left() < len(state.todos), html(t"<button onclick={clear_done}>Clear done</button>"))}
+      {Show(left() < len(state.todos), clear_button)}
     """)
 
 

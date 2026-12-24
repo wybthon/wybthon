@@ -35,7 +35,9 @@ def Report():
       <{Loading} fallback={html(t"<p>Loading the first report...</p>")}>
         <p>Waves: {waves()}</p>
       </{Loading}>
-      <p class="muted">{f"Loading {latest(spot)}..." if is_pending(waves) else "Up to date"}</p>
+      <p class="muted">
+        {f"Loading {latest(spot)}..." if is_pending(waves) else "Up to date"}
+      </p>
     """)
 
 
@@ -169,7 +171,10 @@ def panels(choice):
     plan = [("Swell", 0.8), ("Wind", 2.4), ("Tide", 1.6)]
     return Reveal(
         [
-            Loading(Panel(name=name, seconds=seconds), fallback=html(t'<p class="card muted">Loading {name}...</p>'))
+            Loading(
+                Panel(name=name, seconds=seconds),
+                fallback=html(t'<p class="card muted">Loading {name}...</p>'),
+            )
             for name, seconds in plan
         ],
         order=order,
@@ -187,7 +192,8 @@ def App():
     def again():
         set_run(lambda n: n + 1)
 
-    options = [html(t"<option>{name}</option>") for name in ("sequential", "together", "natural")]
+    orders = ("sequential", "together", "natural")
+    options = [html(t"<option>{name}</option>") for name in orders]
     return html(t"""
       <label>Order <select onchange={choose}>{options}</select></label>
       <button onclick={again}>Load again</button>
@@ -260,7 +266,9 @@ def Rides(title: str, make: Callable):
       <div class="card">
         <label>{title} <select onchange={choose}>{options}</select></label>
         <{Loading} fallback={html(t"<p>Loading...</p>")}>
-          <p class={"muted" if is_pending(rides) else ""}>This {period()}: {rides()} waves</p>
+          <p class={"muted" if is_pending(rides) else ""}>
+            This {period()}: {rides()} waves
+          </p>
         </{Loading}>
       </div>
     """)

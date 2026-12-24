@@ -54,7 +54,7 @@ def SignupForm():
           </select>
           {Show(plan.value() == "pro", html(t"<small>Billed monthly.</small>"))}
         </p>
-        <p><label><input type="checkbox" {bind_checkbox(news)}> Send me the newsletter</label></p>
+        <p><label><input type="checkbox" {bind_checkbox(news)}> Send me news</label></p>
         <button>Sign up</button>
       </form>
       <p class="success" role="status">{saved()}</p>

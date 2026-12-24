@@ -21,7 +21,12 @@ def Stepper(label: str, value: int, on_change: Callable[[int], None], step: int 
     def increase():
         on_change(value + step)
 
-    return html(t'<p>{label}: {value} <button onclick={increase} aria-label="Increase {label}">+{step}</button></p>')
+    return html(t"""
+      <p>
+        {label}: {value}{" "}
+        <button onclick={increase} aria-label="Increase {label}">+{step}</button>
+      </p>
+    """)
 
 
 @component
@@ -129,7 +134,13 @@ def Upvote():
         set_votes(lambda n: n + 1)
 
     return html(t"""
-      <{Button} label="Upvote" icon="▲" onclick={vote} disabled={votes() == 3} title="Three votes each" />
+      <{Button}
+        label="Upvote"
+        icon="▲"
+        onclick={vote}
+        disabled={votes() == 3}
+        title="Three votes each"
+      />
       <p>{votes()} of 3 votes used</p>
     """)
 
@@ -157,7 +168,9 @@ def Note(person: str, mode: str):
     def typed(event):
         set_text(event.target.value)
 
-    return html(t"<p><label>{mode} note about {person} <input value={text()} oninput={typed}></label></p>")
+    return html(t"""
+      <label>{mode} note about {person} <input value={text()} oninput={typed}></label>
+    """)
 
 
 @component

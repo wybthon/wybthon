@@ -30,7 +30,8 @@ def Table():
         with profile() as result:
             set_rows(change)
             flush()
-        set_report(f"Commands sent: {result.counts['dom_ops']}. Bridge crossings: {result.counts['commits']}.")
+        sent, crossings = result.counts["dom_ops"], result.counts["commits"]
+        set_report(f"Commands sent: {sent}. Bridge crossings: {crossings}.")
 
     def fill():
         measure([f"Row {n}" for n in range(200)])
@@ -138,7 +139,10 @@ DOCS = {"Learn": {"Tutorial": {}, "Concepts": {"Signals": {}, "Templates": {}}},
 
 
 def outline(items):
-    entries = [h("li", {}, name, outline(children) if children else None) for name, children in items.items()]
+    entries = []
+    for name, children in items.items():
+        nested = outline(children) if children else None
+        entries.append(h("li", {}, name, nested))
     return h("ul", {"class": "outline"}, *entries)
 
 

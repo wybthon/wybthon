@@ -8,39 +8,71 @@ Each example is one complete program. Run it on its page, or open it in the [pla
 
 ## Start small
 
-<div class="grid cards" markdown>
+<div class="grid cards wyb-gallery" markdown>
 
-- [**Counter**](examples/counter.md)
+- <span class="wyb-thumb" data-preview-of="examples/counter.md"></span>
+
+    [**Counter**](examples/counter.md)
 
     Signals, a memo, and props with defaults.
 
-- [**To-do list**](examples/todos.md)
+- <span class="wyb-thumb" data-preview-of="examples/bill.md"></span>
 
-    A store of dataclasses, a form, and filters.
+    [**Bill splitter**](examples/bill.md)
 
-- [**Stopwatch**](examples/stopwatch.md)
+    Totals worked out from three inputs.
+
+- <span class="wyb-thumb" data-preview-of="examples/stopwatch.md"></span>
+
+    [**Stopwatch**](examples/stopwatch.md)
 
     An effect that starts an `asyncio` task and cleans it up.
 
-- [**Sortable table**](examples/table.md)
+</div>
+
+## Work with data
+
+<div class="grid cards wyb-gallery" markdown>
+
+- <span class="wyb-thumb" data-preview-of="examples/todos.md"></span>
+
+    [**To-do list**](examples/todos.md)
+
+    A store of dataclasses, a form, and filters.
+
+- <span class="wyb-thumb" data-preview-of="examples/table.md"></span>
+
+    [**Sortable table**](examples/table.md)
 
     Search and sort with memos and keyed rows.
+
+- <span class="wyb-thumb" data-preview-of="examples/chart.md"></span>
+
+    [**Chart**](examples/chart.md)
+
+    An interactive line chart, drawn with SVG.
 
 </div>
 
 ## Handle the real world
 
-<div class="grid cards" markdown>
+<div class="grid cards wyb-gallery" markdown>
 
-- [**Async fetch**](examples/fetch.md)
+- <span class="wyb-thumb" data-preview-of="examples/fetch.md"></span>
+
+    [**Async fetch**](examples/fetch.md)
 
     Loading messages, retries, and reloads that keep the old data.
 
-- [**Forms**](examples/forms.md)
+- <span class="wyb-thumb" data-preview-of="examples/forms.md"></span>
+
+    [**Forms**](examples/forms.md)
 
     Validation with accessible error messages.
 
-- [**Error handling**](examples/errors.md)
+- <span class="wyb-thumb" data-preview-of="examples/errors.md"></span>
+
+    [**Error handling**](examples/errors.md)
 
     Contain a failure, report it, and recover.
 
@@ -48,19 +80,25 @@ Each example is one complete program. Run it on its page, or open it in the [pla
 
 ## Put it together
 
-<div class="grid cards" markdown>
+<div class="grid cards wyb-gallery" markdown>
 
-- [**Router**](examples/router.md)
+- <span class="wyb-thumb" data-preview-of="examples/router.md"></span>
+
+    [**Router**](examples/router.md)
 
     Nested pages, parameters, and active links.
 
-- [**Composition**](examples/authoring-patterns.md)
+- <span class="wyb-thumb" data-preview-of="examples/authoring-patterns.md"></span>
+
+    [**Composition**](examples/authoring-patterns.md)
 
     Children, forwarded attributes, actions, and cleanup.
 
-- [**Snake**](examples/snake.md)
+- <span class="wyb-thumb" data-preview-of="examples/snake.md"></span>
 
-    The whole game in one component, drawn with SVG.
+    [**Snake**](examples/snake.md)
+
+    The whole game in one component, steered with the arrow keys.
 
 </div>
 

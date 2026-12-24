@@ -244,7 +244,7 @@
   padding: 1.1em 1.25em;
   border: 1px solid var(--wyb-line);
   border-radius: var(--wyb-radius);
-  font-size: 13.8px;
+  font-size: 13px;
 }
 
 .md-typeset .highlight :is(.nc, .ne) {
@@ -685,7 +685,7 @@
 /* Cards: `<div class="grid cards" markdown>` */
 
 .md-typeset .grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5em), 1fr));
   gap: 14px;
 }
 
@@ -715,6 +715,106 @@
   font-family: var(--wyb-heading-font);
   font-size: 1.08em;
   font-weight: 800;
+}
+
+/* A sequence of steps: a numbered list inside `<div class="wyb-flow" markdown>`. */
+
+.md-typeset .wyb-flow > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.4em, 1fr));
+  gap: 12px 26px;
+  margin: 1.4em 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+
+.md-typeset .wyb-flow ol > li {
+  position: relative;
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1.5px solid var(--wyb-line);
+  border-radius: var(--wyb-radius);
+  counter-increment: step;
+  font-size: 0.92em;
+  line-height: 1.45;
+}
+
+.md-typeset .wyb-flow ol > li::before {
+  display: block;
+  color: var(--wyb-link);
+  content: counter(step);
+  font-family: var(--wyb-heading-font);
+  font-size: 1.3em;
+  font-weight: 900;
+}
+
+.md-typeset .wyb-flow ol > li:not(:last-child)::after {
+  position: absolute;
+  top: calc(50% - 5px);
+  right: -20px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--wyb-muted);
+  border-width: 2px 2px 0 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+/* A tree: nested lists inside `<div class="wyb-tree" markdown>`. */
+
+.md-typeset .wyb-tree {
+  margin: 1.4em 0;
+  padding: 16px 20px;
+  border: 1.5px solid var(--wyb-line);
+  border-radius: var(--wyb-radius);
+}
+
+.md-typeset .wyb-tree > ul {
+  margin: -6px 0;
+}
+
+.md-typeset .wyb-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .wyb-tree ul ul {
+  margin-inline-start: 14px;
+}
+
+.md-typeset .wyb-tree ul li {
+  position: relative;
+  margin: 0;
+  padding: 3px 0;
+}
+
+.md-typeset .wyb-tree ul ul > li {
+  padding-inline-start: 22px;
+}
+
+.md-typeset .wyb-tree ul ul > li::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  border-inline-start: 1.5px solid var(--wyb-line);
+  content: "";
+}
+
+.md-typeset .wyb-tree ul ul > li:last-child::before {
+  bottom: auto;
+  height: 18px;
+}
+
+.md-typeset .wyb-tree ul ul > li::after {
+  position: absolute;
+  top: 17px;
+  inset-inline-start: 0;
+  width: 14px;
+  border-top: 1.5px solid var(--wyb-line);
+  content: "";
 }
 
 /* API reference (mkdocstrings) */

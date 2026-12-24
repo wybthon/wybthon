@@ -12,7 +12,11 @@ import asyncio
 from wybthon import Children, Loading, component, create_memo, html
 from wybthon.router import Route, SearchParams, create_router, use_link_state, use_location
 
-SPOTS = {"malibu": "A long right-hander.", "trestles": "High-performance peaks.", "rincon": "The queen of the coast."}
+SPOTS = {
+    "malibu": "A long right-hander.",
+    "trestles": "High-performance peaks.",
+    "rincon": "The queen of the coast.",
+}
 
 
 @component
@@ -44,9 +48,16 @@ def Spot(params: dict[str, str], search: SearchParams):
     height = create_memo(lambda: load_height(params["name"]))
 
     def size():
-        return f"{height() * 3.28:.0f} ft" if search.get("units") == "ft" else f"{height():.1f} m"
+        if search.get("units") == "ft":
+            return f"{height() * 3.28:.0f} ft"
+        return f"{height():.1f} m"
 
-    return html(t"<div class='card'><p>{SPOTS.get(params['name'], 'Unknown spot.')}</p><p>Today: {size()}</p></div>")
+    return html(t"""
+      <div class="card">
+        <p>{SPOTS.get(params["name"], "Unknown spot.")}</p>
+        <p>Today: {size()}</p>
+      </div>
+    """)
 
 
 @component

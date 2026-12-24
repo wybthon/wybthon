@@ -38,15 +38,18 @@ def Lineup():
     def row(name, index):
         return html(t"<li>{index() + 1}. {name}</li>")
 
+    def count():
+        return len(surfers())
+
     crowded = html(t"<p>Try another beach.</p>")
     busy = html(t"<p>Getting busy.</p>")
     return html(t"""
       <button onclick={join}>Paddle out</button>
       <button onclick={leave} disabled={not surfers()}>First one goes in</button>
       <ul>{For(surfers(), row, fallback=html(t"<li>Nobody's out.</li>"))}</ul>
-      {Switch(Match(len(surfers()) > 5, crowded), Match(len(surfers()) > 3, busy), fallback="Plenty of room.")}
-      <p>Crowd: {Repeat(len(surfers()), lambda i: html(t"<span>*</span>"))}</p>
-      {Show(len(surfers()) == 1, html(t"<p>Only {surfers()[0]} is left.</p>"))}
+      {Switch(Match(count() > 5, crowded), Match(count() > 3, busy), fallback="Plenty of room.")}
+      <p>Crowd: {Repeat(count(), lambda i: html(t"<span>*</span>"))}</p>
+      {Show(count() == 1, html(t"<p>Only {surfers()[0]} is left.</p>"))}
     """)
 
 

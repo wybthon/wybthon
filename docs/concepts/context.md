@@ -17,13 +17,17 @@ Theme: Context[Accessor[str]] = create_context(name="Theme")
 @component
 def Preview():
     theme = use_context(Theme)
-    colors = {"light": "background: #fff; color: #222", "dark": "background: #222; color: #fff"}
+    colors = {
+        "light": "background: #fff; color: #222",
+        "dark": "background: #222; color: #fff",
+    }
     return html(t'<p class="card" style={colors[theme()]}>This card is {theme()}.</p>')
 
 
 @component
 def Page():
-    return html(t"<section><h3>Page</h3>{Preview()}</section>")  # knows nothing about the theme
+    # This component knows nothing about the theme.
+    return html(t"<section><h3>Page</h3>{Preview()}</section>")
 
 
 @component

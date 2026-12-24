@@ -31,10 +31,14 @@ def App():
 
     def matching():
         text = search().lower()
-        return [spot for spot in SPOTS if text in f"{spot['name']} {spot['country']}".lower()]
+        return [s for s in SPOTS if text in f"{s['name']} {s['country']}".lower()]
 
     matches = create_memo(matching)
-    rows = create_memo(lambda: sorted(matches(), key=lambda spot: spot[column()], reverse=descending()))
+
+    def in_order():
+        return sorted(matches(), key=lambda spot: spot[column()], reverse=descending())
+
+    rows = create_memo(in_order)
 
     def header(key, label):
         def sort():
@@ -56,7 +60,13 @@ def App():
         """)
 
     def row(spot, index):
-        return html(t"<tr><td>{spot['name']}</td><td>{spot['country']}</td><td>{spot['height']}</td></tr>")
+        return html(t"""
+          <tr>
+            <td>{spot["name"]}</td>
+            <td>{spot["country"]}</td>
+            <td>{spot["height"]}</td>
+          </tr>
+        """)
 
     return html(t"""
       <label>Search <input type="search" value={search()} oninput={edit_search}></label>

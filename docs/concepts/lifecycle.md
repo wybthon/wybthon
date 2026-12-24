@@ -124,7 +124,8 @@ def Stopwatch():
         set_running(lambda r: not r)
 
     return html(t"""
-      <p>{tenths() / 10:.1f} seconds <button onclick={toggle}>{"Pause" if running() else "Resume"}</button></p>
+      <p>{tenths() / 10:.1f} seconds</p>
+      <button onclick={toggle}>{"Pause" if running() else "Resume"}</button>
     """)
 
 
@@ -160,17 +161,19 @@ The last two rows differ while [async data is loading](async-loading.md#transiti
 
 Each component, effect, memo, template expression, list row, and `Show` branch is an **owner**. Owners form a tree that follows the component tree:
 
-```mermaid
-flowchart TD
-    Root[render] --> App[App]
-    App --> Header[Header]
-    App --> Main[Main]
-    Main --> Counter[Counter]
-    Counter --> CountEffect((effect))
-    Counter --> Hole((expression))
-    Main --> Row[For row]
-    Row --> RowMemo((memo))
-```
+<div class="wyb-tree" markdown>
+
+- `render`
+    - `App`
+        - `Header`
+        - `Main`
+            - `Counter`
+                - an effect
+                - an expression, such as `{count()}`
+            - a `For` row
+                - a memo
+
+</div>
 
 New nodes attach to the owner that's active when they're created, and disposal follows the tree:
 

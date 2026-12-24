@@ -20,7 +20,11 @@ from wybthon import Children, component, create_signal, html, untrack
 
 
 @component
-def Counter(label: str = "Count", initial: int = 0, on_change: Callable[[int], None] | None = None):
+def Counter(
+    label: str = "Count",
+    initial: int = 0,
+    on_change: Callable[[int], None] | None = None,
+):
     count, set_count = create_signal(untrack(lambda: initial))
 
     def increment():

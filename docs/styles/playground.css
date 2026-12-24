@@ -181,7 +181,7 @@
 .wyb-ide .cm-editor {
   height: 100%;
   color: var(--wyb-code-text);
-  font-size: 13.8px;
+  font-size: 13px;
 }
 
 .wyb-ide .cm-editor.cm-focused {

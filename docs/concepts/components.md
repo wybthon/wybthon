@@ -248,14 +248,17 @@ def Todos():
         def finish():
             set_todos(lambda items: [item for item in items if item != todo])
 
-        return html(t"<li>{index() + 1}. {todo} <button onclick={finish}>Done</button></li>")
+        return html(t"""
+          <li>{index() + 1}. {todo} <button onclick={finish}>Done</button></li>
+        """)
 
     return html(t"""
       <form onsubmit={add}>
         <label>New task <input value={draft()} oninput={edit}></label>
         <button>Add</button>
       </form>
-      {Show(todos(), html(t"<ul>{For(todos(), row)}</ul>"), fallback=html(t"<p>All done. Go surf.</p>"))}
+      <ul>{For(todos(), row, fallback=html(t"<li>All done. Go surf.</li>"))}</ul>
+      {Show(len(todos()) > 1, html(t"<p>{len(todos())} to go.</p>"))}
     """)
 
 
@@ -336,7 +339,7 @@ from collections.abc import Callable
 
 from wybthon import Portal, Show, component, create_signal, html, render
 
-CORNER = "position: fixed; right: 1rem; bottom: 1rem; font-family: system-ui; background: canvas; color: canvastext"
+CORNER = "position: fixed; right: 1rem; bottom: 1rem; font-family: system-ui"
 
 
 @component

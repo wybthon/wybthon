@@ -27,7 +27,8 @@ class Quiver:
 
 @component
 def App():
-    quiver, set_quiver = create_store(Quiver([Board("Longboard"), Board("Fish"), Board("Foamie")]))
+    boards = [Board("Longboard"), Board("Fish"), Board("Foamie")]
+    quiver, set_quiver = create_store(Quiver(boards))
 
     def add_mark():
         with set_quiver.edit() as draft:
