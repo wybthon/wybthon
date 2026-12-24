@@ -1,15 +1,10 @@
+---
+description: "Reference for wybthon.server: render components to an HTML string or a stream, with async data and response headers."
+---
+
 # `wybthon.server` { #wybthon.server }
 
-Server rendering: the same components that run in the browser render to HTML in CPython. A server render expands each `html` template into the same element nodes `h()` would build, so the output and hydration keys don't depend on which style you used. See [Server rendering](../concepts/server-rendering.md) for the full guide.
-
-| Name | Description |
-| --- | --- |
-| [`render_to_string`][wybthon.server.render_to_string] | `render_to_string(view, *, url=None, event=None)`: render synchronously. Async data isn't loaded; `Loading` boundaries render their fallbacks. |
-| [`render_to_stream`][wybthon.server.render_to_stream] | `render_to_stream(view, *, url=None, event=None, timeout=30)`: returns a `RenderStream`. |
-| [`RenderStream`][wybthon.server.RenderStream] | Iterate it (`async for chunk in stream`) for the page with fallbacks, then each `Loading` boundary as its data arrives, then the state. Await it (`html = await stream`) for the complete HTML once every async memo has resolved. Use one or the other, once. |
-
-Awaiting `render_to_stream` replaces the removed `render_to_string_async`.
-The browser side, [`hydrate`][wybthon.hydrate], [`is_server`][wybthon.is_server], [`is_hydrating`][wybthon.is_hydrating], [`client_only`][wybthon.client_only], [`NoHydration`][wybthon.NoHydration], and [`ServerError`][wybthon.ServerError], is exported from `wybthon`, as are the [request helpers](request.md) components use to set the status and headers.
+`wybthon.server` turns components into HTML in ordinary Python. You need it only when you render from your own server: `wyb build` and [`wybthon.asgi`](asgi.md) call it for you. [Concepts: Server rendering](../concepts/server-rendering.md) explains the whole process.
 
 ```python
 import asyncio
@@ -27,11 +22,24 @@ def App():
 async def main():
     event = RequestEvent(url="/")
     page = await render_to_stream(App(), event=event)
-    print(event.response.status, event.response.headers, page)
+    print(event.response.status, event.response.header_items(), page)
 
 
 asyncio.run(main())
 ```
+
+| Name | Description |
+| --- | --- |
+| [`render_to_string`][wybthon.server.render_to_string] | `render_to_string(view, *, url=None, event=None)`: the HTML, right away. Async data isn't loaded, so `Loading` boundaries show their fallbacks. |
+| [`render_to_stream`][wybthon.server.render_to_stream] | `render_to_stream(view, *, url=None, event=None, timeout=30.0)`: a [`RenderStream`][wybthon.server.RenderStream]. Await it for the complete HTML, or iterate it for chunks. |
+
+- `view` is a node such as `App()`, or a function that returns one.
+- `url` is the path and query string the router reads. If you pass both `url` and `event`, `url` wins.
+- `event` is a [`RequestEvent`][wybthon.RequestEvent]. Read the status and headers from `event.response` after the render, or after a stream's first chunk.
+- `timeout` is the longest wait for data, in seconds. Whatever isn't ready loads in the browser.
+- A stream can be used once. Using it again raises a `RuntimeError`.
+
+The output goes inside the mount element and ends with a `<script>` that carries the data. The browser's side is [`hydrate`][wybthon.hydrate].
 
 ## Reference
 
@@ -39,7 +47,6 @@ asyncio.run(main())
 
 ## Next steps
 
-- [Request](request.md): `RequestEvent`, `http_status`, and `http_header`
+- [Request](request.md): the event, status codes, headers, and cookies
+- [`wybthon.asgi`](asgi.md): a ready-made server built on these functions
 - [Concepts: Server rendering](../concepts/server-rendering.md)
-- [Guides: Deployment](../guides/deployment.md)
-- [RFC 0001](../rfcs/0001-server-rendering-and-hydration.md)

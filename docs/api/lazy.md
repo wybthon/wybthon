@@ -1,27 +1,48 @@
+---
+description: "API reference for wybthon.lazy: load components with lazy and other modules with lazy_module, only when they're needed."
+---
+
 # `wybthon.lazy` { #wybthon.lazy }
 
-[`lazy`][wybthon.lazy] defers loading a component until it first mounts, and
-[`lazy_module`][wybthon.lazy_module] defers any other import until it's first needed.
-A lazy component's load is backed by an async [`create_memo`][wybthon.create_memo], so
-it suspends into the nearest [`Loading`][wybthon.Loading] while in
-flight and raises into the nearest [`Errored`][wybthon.Errored] on
-failure, matching SolidJS's `lazy(() => import(...))` adapted to
-Python's import system.
+[`lazy`][wybthon.lazy] imports a component the first time it mounts, and [`lazy_module`][wybthon.lazy_module] imports any other module the first time you ask for it. On their own they delay the import; with a [`chunk`](#chunks), they also keep the code out of the first download. Import them from `wybthon`.
 
 | Name | Description |
 | --- | --- |
-| [`lazy`][wybthon.lazy] | `lazy(loader, *, chunk=None)`; the loader is a zero-arg callable, sync or async, returning a component, a module, a module-path string, or a `(module_path, attr)` tuple. `chunk` names a build chunk to fetch first. |
-| [`LazyComponent`][wybthon.lazy.LazyComponent] | What `lazy` returns: a `Component` with `.preload()` to start the load early and `.retry()` to retry a failed load. |
-| [`lazy_module`][wybthon.lazy_module] | `lazy_module(loader, *, chunk=None)`: a cached, on-demand import of a module that isn't a component, the counterpart of Solid 2.0's `lazyModule`. |
-| [`LazyModule`][wybthon.LazyModule] | What `lazy_module` returns: call it (or `.preload()`) for an awaitable of the module; `.peek()` returns the module once it has loaded, else `None`. |
+| [`lazy`][wybthon.lazy] | `lazy(loader, *, chunk=None)`: a component that loads on first mount. |
+| [`LazyComponent`][wybthon.lazy.LazyComponent] | What `lazy` returns. `.preload()` starts the load early, and `.retry()` tries again after a failure. |
+| [`lazy_module`][wybthon.lazy_module] | `lazy_module(loader, *, chunk=None)`: a module that loads on first use. |
+| [`LazyModule`][wybthon.LazyModule] | What `lazy_module` returns. Call it for an awaitable of the module; `.preload()` starts the load early, and `.peek()` returns the module, or `None` if it hasn't loaded. |
+
+## Lazy components
 
 ```python
 from wybthon import Loading, component, html, lazy
-from wybthon.router import Route, create_router
 
-About = lazy(lambda: ("app.about.page", "Page"))  # importlib, attribute "Page"
+Chart = lazy(lambda: ("app.chart", "Chart"))
 
 
+@component
+def Report():
+    return html(t"""
+      <{Loading} fallback={html(t"<p>Loading the chart...</p>")}>
+        <{Chart} data={points()} />
+      </{Loading}>
+    """)
+```
+
+While the import runs, the nearest [`Loading`][wybthon.Loading] shows its fallback. Props and children are passed on to the loaded component, which stays loaded for every later mount.
+
+The loader is a function without parameters, sync or async. It may return:
+
+| Loader result | Component used |
+| --- | --- |
+| `("app.chart", "Chart")` | `Chart` from the module `app.chart` |
+| `"app.chart"`, or an imported module | The module's `Page`, then `default`, then its first callable |
+| A component | That component |
+
+An async loader can prepare first, for example by installing a package in Pyodide:
+
+```python
 async def load_chart():
     import micropip
 
@@ -32,48 +53,41 @@ async def load_chart():
 
 
 Chart = lazy(load_chart)
-
-router = create_router([Route("/about", About), Route("/chart", Chart)])
-
-
-@component
-def App():
-    return Loading(
-        html(t'<nav><a href="/chart">Chart</a></nav>{router()}'),
-        fallback=html(t"<p>Loading...</p>"),
-    )
 ```
 
-- When the loader returns a module, the export is picked by convention:
-  `Page`, then `default`, then the first callable.
-- The loader runs at most once; the resolved component is cached across
-  unmounts.
-- Props and children passed to the lazy component are forwarded to the
-  loaded component unchanged. As a route's component, it gets only the
-  route props (`params`, `search`, `data`, `children`) that the loaded
-  component declares as parameters.
-- A lazy route component is preloaded when the pointer rests on (or
-  focus reaches) a link to its route, so `<a href="/chart">` above
-  starts the import before the click. Call `.preload()` yourself for
-  any other intent.
+If the load fails, the error goes to the nearest [`Errored`][wybthon.Errored] boundary and is kept. Resetting the boundary doesn't load again; `Chart.retry()` does, and the boundary recovers when it succeeds.
 
-`lazy_module` loads code that isn't a component: a route table, a
-parser, a charting library's helpers. The loader runs once, on the first
-call or `.preload()`, and every caller awaits the same import.
+### Routes
+
+Pass a lazy component to a [`Route`][wybthon.router.Route] to split the app by page. The import starts when the pointer rests on a link to the route, or when the link gets focus, so it's often done before the click. Call `.preload()` to start it at another moment.
+
+```python
+from wybthon import lazy
+from wybthon.router import Route, create_router
+
+router = create_router([Route("/about", lazy(lambda: "app.about"))])
+```
+
+The loaded component receives only the route props it declares: `params`, `search`, `data`, and `children`.
+
+## Lazy modules
 
 ```python
 from wybthon import lazy_module
 
-admin = lazy_module(lambda: "app.admin.routes", chunk="admin")
+parser = lazy_module(lambda: "app.parser")
 
 
-async def open_admin():
-    routes = await admin()  # imports on first use, then cached
-    routes.register()
-
-
-admin.peek()  # the module, or None until it has loaded
+async def import_file(text):
+    module = await parser()  # imports on the first call, then reuses it
+    return module.parse(text)
 ```
+
+The loader returns a module, a module path, or an awaitable of either.
+
+## Chunks
+
+`chunk` names a build chunk to download before the loader runs, so the module isn't part of the first download: `lazy(lambda: "app.admin", chunk="admin")`. The build configuration lists the files in each chunk; see [Deployment](../guides/deployment.md#explicit-lazy-chunks).
 
 ## Reference
 
@@ -81,7 +95,7 @@ admin.peek()  # the module, or None until it has loaded
 
 ## Next steps
 
-- [Loading](loading.md) and [Error boundary](error_boundary.md)
-- [Router](router.md): pair with `Route` for code-split pages, which `preload_route` and link hovers load early
-- [Concepts: Async and loading](../concepts/async-loading.md)
+- [Concepts: Async and loading](../concepts/async-loading.md#load-code-on-demand)
+- [`wybthon.loading`](loading.md) and [`wybthon.error_boundary`](error_boundary.md)
+- [Router](router.md): pages, links, and preloading
 - [Guides: Performance](../guides/performance.md)
