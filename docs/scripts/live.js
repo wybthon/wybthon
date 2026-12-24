@@ -95,14 +95,22 @@ new MutationObserver(() => {
   for (const host of document.querySelectorAll(".wyb-live__preview")) host.dataset.theme = currentTheme();
 }).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
 
+// Large tables and code scroll, so the keyboard has to reach them. Sizes change
+// with the window, and a tab's content has none until it's shown.
+const scrollers = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    const scrolls = target.scrollWidth > target.clientWidth || target.scrollHeight > target.clientHeight;
+    if (scrolls) target.tabIndex = 0;
+    else target.removeAttribute("tabindex");
+  }
+});
+
 let leavePlayground = null;
 
 function mount() {
   for (const example of document.querySelectorAll("[data-live]")) enhance(example);
-  // Wide tables and code scroll sideways, so the keyboard has to reach them.
-  for (const wide of document.querySelectorAll(".md-typeset__scrollwrap, .md-code__content")) {
-    if (wide.scrollWidth > wide.clientWidth) wide.tabIndex = 0;
-  }
+  scrollers.disconnect();
+  for (const box of document.querySelectorAll(".md-typeset__scrollwrap, .md-code__content")) scrollers.observe(box);
   for (const thumb of document.querySelectorAll(".wyb-thumb")) preview(thumb);
   leavePlayground?.();
   leavePlayground = null;

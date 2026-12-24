@@ -6,7 +6,7 @@ description: Install Wybthon, create a project, and write your first reactive co
 
 This page takes you from nothing to a tested, built app in about ten minutes. To try Wybthon without installing it, open the [playground](playground.md).
 
-## Create an app
+## Install Wybthon and create an app
 
 You need [Python 3.14](https://www.python.org/downloads/) or later. Node.js isn't involved.
 
