@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import re
@@ -28,11 +29,20 @@ SAMPLE_ORDER = [
     "Async data",
     "Forms",
     "Routing",
+    "To-do list",
+    "Bill splitter",
+    "Stopwatch",
+    "Sortable table",
+    "Chart",
+    "Snake",
 ]
 
 # On a card: `<span class="wyb-thumb" data-preview-of="examples/counter.md"></span>`.
 THUMB = re.compile(r'(<span class="wyb-thumb" data-preview-of="([^"]+)")></span>')
-RUNNER = Path(__file__).resolve().parents[2] / "docs" / "_live"
+ROOT = Path(__file__).resolve().parents[2]
+RUNNER = ROOT / "docs" / "_live"
+# The changelog sections shown on the site, and what introduces their entries.
+USER_SECTIONS = {"Features": "", "Bug Fixes": "Fix: ", "Performance Improvements": "Performance: "}
 LIVE = "live"
 
 
@@ -43,15 +53,57 @@ def on_config(config: Any, **kwargs: Any) -> Any:
     return config
 
 
-def on_page_markdown(markdown: str, page: Any, **kwargs: Any) -> None:
-    """Tell the live fences which page they're on."""
+def on_page_markdown(markdown: str, page: Any, **kwargs: Any) -> str:
+    """Tell the live fences which page they're on, and list the releases on the changelog."""
     live.PAGE[0] = page.file.src_uri
+    if "<!-- releases -->" in markdown:
+        markdown = markdown.replace("<!-- releases -->", releases((ROOT / "CHANGELOG.md").read_text(encoding="utf-8")))
+    return markdown
+
+
+def releases(changelog: str) -> str:
+    """Pick the entries that concern Wybthon's users out of CHANGELOG.md, as Markdown."""
+    out: list[str] = []
+    for release in re.split(r"^## v", changelog, flags=re.MULTILINE)[1:]:
+        heading, _, body = release.partition("\n")
+        version, date = re.fullmatch(r"(\S+) \((\S+)\)", heading.strip()).groups()  # type: ignore[union-attr]
+        entries: list[str] = []
+        for section in re.split(r"^### ", body, flags=re.MULTILINE)[1:]:
+            title, _, items = section.partition("\n")
+            if title not in USER_SECTIONS:
+                continue
+            # An entry ends at its commit link; the paragraphs under it are the commit's message.
+            for text in re.findall(r"^- (?:\*\*.+?\*\*: )?((?:(?!\n\n).)+?)\s\(?\[`\w{7}`\]", items, re.M | re.S):
+                text = re.sub(r"\s+", " ", text).rstrip(" (,")
+                text = re.sub(r"\(\[#(\d+)\]\((\S+?)\)$", r"([#\1](\2))", text)
+                text = re.sub(r"@\w+", r"`\g<0>`", text)
+                entries.append(f"- {USER_SECTIONS[title]}{text}")
+        date = f"{datetime.date.fromisoformat(date):%B %-d, %Y}"
+        heading = f'### {version} <small>{date}</small> {{ #v{version} data-toc-label="{version}" }}'
+        out += [heading, "", *(entries or ["No changes to the package."]), ""]
+    return "\n".join(out)
 
 
 def _thumb(match: re.Match[str]) -> str:
     if match[2] not in live.PREVIEWS:
         raise PluginError(f"{match[2]} has no live example to show on a card")
     return f'{match[1]} aria-hidden="true"><template data-live-preview>{live.PREVIEWS[match[2]]}</template></span>'
+
+
+# Names and roles that the theme's own markup leaves out for screen readers.
+ARIA = {
+    'data-md-component="progress" role="progressbar"': 'data-md-component="progress" aria-hidden="true"',
+    'data-md-component="search" role="dialog"': 'data-md-component="search" role="dialog" aria-label="Search"',
+    'class="md-search__options" aria-label="Search"': 'class="md-search__options" aria-label="Search options"',
+    '<nav class="md-path" aria-label="Navigation"': '<nav class="md-path" aria-label="Breadcrumbs"',
+}
+
+
+def on_post_page(output: str, **kwargs: Any) -> str:
+    """Fill the gaps in the theme's ARIA attributes."""
+    for before, after in ARIA.items():
+        output = output.replace(before, after)
+    return output
 
 
 def on_post_build(config: Any, **kwargs: Any) -> None:
