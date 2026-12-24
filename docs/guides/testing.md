@@ -360,7 +360,7 @@ def test_generated_view():
 
 ## What still needs a browser
 
-The in-memory document has no layout, no CSS, and no JavaScript APIs, so `from js import window` fails there. Import `js` inside the functions that use it, and test that code against `wyb dev` or a build with a browser tool such as [Playwright](https://playwright.dev/python/). Wait for `window.__WYB.status` to be `"ready"` before you interact with the page.
+The in-memory document has no layout, no CSS, and no JavaScript APIs, so `from js import window` fails there. A [`Portal`][wybthon.Portal] looks for its target in the page, so it needs a browser too. Import `js` inside the functions that use it, and test that code against `wyb dev` or a build with a browser tool such as [Playwright](https://playwright.dev/python/). Wait for `window.__WYB.status` to be `"ready"` before you interact with the page.
 
 ## Next steps
 
