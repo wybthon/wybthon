@@ -196,6 +196,10 @@ label {
   margin-inline-end: 6px;
 }
 
+label[for] {
+  min-width: 3.4em;
+}
+
 label > :is(input, select, textarea):first-child {
   margin-inline-end: 0.35em;
 }
@@ -204,8 +208,18 @@ label > :is(input, select, textarea):not(:first-child) {
   margin-inline: 0.35em 0;
 }
 
+button[aria-pressed="false"] {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+button[aria-pressed="false"]:hover:not(:disabled) {
+  background: var(--soft);
+}
+
 /* Buttons that repeat on every row stay quiet. */
-:is(li, td) button {
+:is(li, td, th) button {
   min-height: 30px;
   margin-inline: 0.5em 0;
   padding: 0.1em 0.7em;
@@ -215,7 +229,12 @@ label > :is(input, select, textarea):not(:first-child) {
   font-size: 0.92em;
 }
 
-:is(li, td) button:hover:not(:disabled) {
+th button {
+  margin-inline: 0;
+  font-weight: 700;
+}
+
+:is(li, td, th) button:hover:not(:disabled) {
   border-color: var(--muted);
   background: var(--soft);
 }

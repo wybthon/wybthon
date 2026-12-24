@@ -20,6 +20,7 @@ Options: `title="..."` names the file, `collapsed` starts with the code folded,
 
 from __future__ import annotations
 
+import ast
 import html
 import re
 import sys
@@ -55,6 +56,11 @@ def prerender(source: str, name: str = "example.py") -> str:
     import wybthon
 
     sys.modules["__main__"] = module
+    # Python shares one node for every `Load` or `Add`, and mkdocstrings hangs whole
+    # modules on them, which the compiler would then copy (100 times slower).
+    for node in ast.walk(ast.parse(source)):
+        if not node._fields:
+            node.__dict__.clear()
     wybthon.render = reconciler.render = lambda view, container: views.append(view)  # type: ignore[assignment]
     try:
         exec(compile_source(source, name), module.__dict__)

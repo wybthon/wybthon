@@ -1,75 +1,82 @@
+---
+description: Client-side routing in Wybthon with a nested layout, a path parameter, a search parameter, and active links.
+---
+
 # Router
 
-Routing with [`create_router`][wybthon.router.create_router] and [`Route`][wybthon.router.Route] from `wybthon.router`, including path parameters, search params, a nested layout, a root layout, link styling, and a lazily loaded page.
+Several pages in one app. Watch the address as you follow the links.
 
-```python
-from wybthon import Children, Errored, Loading, component, html, lazy
+```python live address title="router.py"
+import asyncio
+
+from wybthon import Children, Loading, component, create_memo, html
 from wybthon.router import Route, SearchParams, create_router, use_link_state, use_location
+
+SPOTS = {"malibu": "A long right-hander.", "trestles": "High-performance peaks.", "rincon": "The queen of the coast."}
 
 
 @component
 def Home():
-    return html(t"<div><h1>Home</h1><p>Welcome.</p></div>")
+    return html(t"<h2>Home</h2><p>Pick a spot from the menu.</p>")
 
 
 @component
-def About(children: Children):
-    # Child routes (here, /about/team) render as the layout's children.
-    return html(t"<div><h1>About</h1><p>A small routed app.</p>{children}</div>")
-
-
-@component
-def User(params: dict[str, str], search: SearchParams):
-    # Navigating from /users/1 to /users/2 updates `params` in place;
-    # the component isn't remounted, and only these two text nodes change.
+def Spots(children: Children = None):
+    # A layout: the child route's page appears where `children` stands.
     return html(t"""
-      <div>
-        <h1>User {params["user_id"]}</h1>
-        <p>Tab: {search.get("tab", "info")}</p>
-      </div>
+      <h2>Spots</h2>
+      <nav>
+        <a href="/spots/malibu">Malibu</a>
+        <a href="/spots/trestles?units=ft">Trestles, in feet</a>
+        <a href="/spots/rincon">Rincon</a>
+      </nav>
+      {children}
     """)
+
+
+async def load_height(name: str) -> float:
+    await asyncio.sleep(0.5)  # stands in for a request
+    return len(name) / 5
+
+
+@component
+def Spot(params: dict[str, str], search: SearchParams):
+    height = create_memo(lambda: load_height(params["name"]))
+
+    def size():
+        return f"{height() * 3.28:.0f} ft" if search.get("units") == "ft" else f"{height():.1f} m"
+
+    return html(t"<div class='card'><p>{SPOTS.get(params['name'], 'Unknown spot.')}</p><p>Today: {size()}</p></div>")
 
 
 @component
 def NotFound():
     location = use_location()
-    return html(t"<div><h1>Not found</h1><p>No page at {location.path}</p></div>")
-
-
-# Loaded on first visit, or as soon as the pointer rests on a link to it.
-Team = lazy(lambda: ("app.about.team", "Page"))
+    return html(t"<h2>Not found</h2><p>There's no page at {location.path}.</p>")
 
 
 @component
 def NavLink(href: str, end: bool = False, children: Children = None):
-    state = use_link_state(lambda: href, end=end)
-    return html(t"<a href={href} class={'active' if state.active() else ''}>{children}</a>")
-
-
-def page_failed(err, reset):
-    return html(t"<p>Page failed to load: {err()}</p>")
+    link = use_link_state(lambda: href, end=end)
+    return html(t"<a href={href} class={'active' if link.active() else ''}>{children}</a>")
 
 
 @component
 def Shell(children: Children = None):
     return html(t"""
-      <div>
-        <nav>
-          <{NavLink} href="/" end={True}>Home</{NavLink}>
-          <{NavLink} href="/about">About</{NavLink}>
-          <{NavLink} href="/about/team">Team</{NavLink}>
-          <{NavLink} href="/users/1?tab=posts">Ada</{NavLink}>
-        </nav>
-        {Errored(Loading(children, fallback=html(t"<p>Loading...</p>")), fallback=page_failed)}
-      </div>
+      <nav>
+        <{NavLink} href="/" end={True}>Home</{NavLink}>
+        <{NavLink} href="/spots">Spots</{NavLink}>
+        <{NavLink} href="/lost">Broken link</{NavLink}>
+      </nav>
+      {Loading(children, fallback=html(t"<p class='muted'>Loading...</p>"))}
     """)
 
 
 router = create_router(
     [
         Route("/", Home),
-        Route("/about", About, children=[Route("/"), Route("/team", Team)]),
-        Route("/users/:user_id", User),
+        Route("/spots", Spots, children=[Route("/"), Route("/:name", Spot)]),
         Route("*404", NotFound),
     ]
 )
@@ -79,10 +86,32 @@ def app():
     return router(root=Shell)
 ```
 
-- Each route's component declares the route props it uses as parameters: `User` takes `params` and `search`, the `About` layout takes `children`, and `Home` takes none. The router passes only what a component declares.
-- The links are plain anchors: the router navigates without reloading the page, and leaves modifier-key clicks and links with a `target` to the browser.
-- `Route("/about", About, children=[...])` is a layout: `/about` matches through the empty `Route("/")` child, and `/about/team` through the `Team` child. Child paths continue the parent's.
-- `router(root=Shell)` keeps `Shell` mounted on every page. The `Loading` boundary covers the lazy page's first load; later navigations are transitions that keep the old page on screen until the new one is ready.
-- `*404` matches anything no other route does.
+## How it works
 
-To render this on the server and add data, see [Full-stack apps](../concepts/full-stack.md).
+- [`create_router`][wybthon.router.create_router] matches the address to a [`Route`][wybthon.router.Route] and shows its component.
+- **Nested routes.** `Spots` is a layout. `/spots` shows it with nothing inside, through the empty `Route("/")`, and `/spots/malibu` puts `Spot` where `{children}` stands.
+- **Parameters.** `Spot` declares `params` and `search`, and the router fills them in. Going from one spot to another updates them in place, so the component isn't created again.
+- **Search parameters.** `/spots/trestles?units=ft` sets `search.get("units")`.
+- **Active links.** [`use_link_state`][wybthon.router.use_link_state] says whether a link points to the current page. `end=True` makes Home match `/` alone, since every address starts with `/`.
+- **Anything else** goes to `*404`.
+- `router(root=Shell)` keeps the menu on screen. While a page loads its data, the previous one stays until the new one is ready.
+
+The links are plain `<a>` tags. Clicks with a modifier key, and links with a `target`, go to the browser as usual.
+
+## Load a page's code when it's needed
+
+[`lazy`][wybthon.lazy] imports a page on the first visit, or as soon as the pointer rests on a link to it:
+
+```python
+from wybthon import lazy
+from wybthon.router import Route
+
+Team = lazy(lambda: ("app.pages.team", "Page"))
+
+Route("/team", Team)
+```
+
+## Next steps
+
+- Read [Router](../concepts/router.md) for navigation, preloading, and data.
+- Let your folders define the routes with [file routes](../concepts/full-stack.md#file-routes).

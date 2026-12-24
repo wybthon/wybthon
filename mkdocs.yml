@@ -137,12 +137,19 @@ nav:
       - Troubleshooting: meta/troubleshooting.md
   - Examples:
     - examples.md
-    - Counter: examples/counter.md
-    - Async fetch: examples/fetch.md
-    - Forms: examples/forms.md
-    - Error handling: examples/errors.md
-    - Router: examples/router.md
-    - Authoring patterns: examples/authoring-patterns.md
+    - Start small:
+      - Counter: examples/counter.md
+      - To-do list: examples/todos.md
+      - Stopwatch: examples/stopwatch.md
+      - Sortable table: examples/table.md
+    - Handle the real world:
+      - Async fetch: examples/fetch.md
+      - Forms: examples/forms.md
+      - Error handling: examples/errors.md
+    - Put it together:
+      - Router: examples/router.md
+      - Composition: examples/authoring-patterns.md
+      - Snake: examples/snake.md
     - Demo apps: guides/demo-app.md
   - Playground: playground.md
   - API:
