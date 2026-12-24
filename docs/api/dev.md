@@ -106,6 +106,8 @@ The functions behind `wyb init`, `wyb build`, and `wyb preview` are in [`wybthon
 ## Reference
 
 ::: wybthon.dev
+    options:
+      filters: ["!^_", "!^SSEHandler$"]
 
 ## Next steps
 

@@ -356,7 +356,7 @@ def Spots():
 
 ## From nothing to deployed
 
-The `wyb` command creates a project, serves it, and builds it. Edits show up in the open page without losing its state, and the result is a folder of static files that any host can serve.
+The `wyb` command creates a project, serves it, and builds it. Saved edits show up in the open page without a reload, and the result is a folder of static files that any host can serve.
 
 [Follow the tutorial](tutorial/index.md){ .md-button .md-button--primary }
 

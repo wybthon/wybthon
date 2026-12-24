@@ -221,6 +221,8 @@ plugins:
             - https://docs.python.org/3/objects.inv
           options:
             docstring_style: google
+            docstring_options:
+              returns_multiple_items: false
             docstring_section_style: table
             members_order: source
             merge_init_into_class: true
