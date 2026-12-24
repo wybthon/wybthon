@@ -208,7 +208,7 @@ The form works whether or not Python has started:
 - **Once Python is running**, the page submits it in the background. `add_todo.pending()` is true meanwhile, and the form has `aria-busy="true"`, which you can style. Queries refresh when it's done.
 - **Before that, or without JavaScript**, the browser posts it the usual way. The server runs the same function and sends the visitor back to the page, or wherever the function redirected.
 
-Without JavaScript, the submission travels to the next page in a cookie that lasts 30 seconds, so that page can show the result.
+Without JavaScript, the submission travels to the next page in a cookie that lasts 30 seconds, so that page can show the result. The cookie holds the text of every field, so [don't use a form action for a password](https://github.com/wybthon/wybthon/issues/97). Post that form to an [HTTP handler](#http-handlers) instead.
 
 More you can do with an action:
 
@@ -296,6 +296,8 @@ async def DELETE(event):
     await db.todos.delete(int(event.locals["params"]["id"]))
     return respond(status=204)
 ```
+
+Handlers accept requests from any site, which a webhook needs. If one acts on a visitor's cookies or handles a form, compare the `origin` header with your own address first. Server functions and form actions do that for you.
 
 `event.locals["params"]` holds the values from the path. `event.request` is the [`Request`][wybthon.asgi.Request], with `method`, `path`, `query`, `headers`, `body`, `json()`, and `form()`.
 
