@@ -31,7 +31,7 @@ view = h(
 | --- | --- |
 | [`h`][wybthon.vnode.h] | `h(tag, props, *children)`: an element, or a component if `tag` is one. |
 | [`Fragment`][wybthon.vnode.Fragment] | `Fragment(*children)`: several nodes with no element around them. |
-| [`hole`][wybthon.vnode.hole] | `hole(fn, key=None)`: a reactive expression, spelled out. A plain function in a child position means the same. |
+| [`hole`][wybthon.vnode.hole] | `hole(fn, *, key=None)`: a reactive expression, spelled out. A plain function in a child position means the same. |
 | [`VNode`][wybthon.vnode.VNode] | What all of these return, `html` included: `tag`, `props`, `children`, and `key`. |
 
 ## Staying reactive

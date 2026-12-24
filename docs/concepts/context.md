@@ -71,7 +71,7 @@ Theme(
 
 It also works inside a memo, an effect, an event handler, or a [`For`][wybthon.For] row, and through [`Show`][wybthon.Show], [`Loading`][wybthon.Loading], and [`Portal`][wybthon.Portal]. The lookup follows the tree of components, not the tree of DOM elements, so a dialog rendered into `<body>` still finds its context.
 
-A background task you start yourself, such as with `asyncio.create_task`, leaves the component tree at its first `await`. Read the context before that.
+A background task you start yourself, such as with `asyncio.create_task`, is outside the component tree. Read the context before you create the task.
 
 ## Values that change
 

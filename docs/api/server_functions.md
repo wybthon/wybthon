@@ -31,14 +31,14 @@ You can return or raise `redirect`, `reload`, and `respond`. `revalidate` takes 
 
 ## Over HTTP
 
-You rarely see the requests, but they help when you're reading a network log. A call posts its arguments as JSON to `/_wyb/fn/<id>`, under the app's base path. A GET function sends them in the query string.
+You rarely see the requests, but they help when you're reading a network log. A call posts `{"args": [...], "kwargs": {...}}` as JSON to `/_wyb/fn/<id>`, under the app's base path. A GET function sends its arguments in the query string. Every call has the header `x-wyb-fn: 1`, which other sites can't send. Only a form post works without it.
 
 | Status | When | Body |
 | --- | --- | --- |
 | 200 | It returned a value. `respond` can change the status. | `{"ok": value}` |
 | 200 | It redirected. | `{"redirect": url}` |
 | 400 | An argument is missing, extra, or of the wrong type. | `{"error": {"type": ..., "message": ...}}` |
-| 403 | The call came from another site. | The same shape |
+| 403 | The `x-wyb-fn` header is missing, or a form was posted from another site. | The same shape |
 | 404 | There's no such function. | The same shape |
 | 405 | The request used GET for a function called with POST, or the reverse. | The same shape |
 | 500 | It raised an exception. | The same shape. In production, `message` is generic unless you raised a [`ServerError`][wybthon.ServerError]. |

@@ -267,7 +267,7 @@ def App():
 There's no need for an effect, a `loading` flag, or a query library to show data. A memo can be async, and the nearest `Loading` waits for it:
 
 ```python
-from wybthon import Errored, Loading, component, create_memo, html
+from wybthon import Errored, Loading, component, create_memo, html, refresh
 
 
 @component
@@ -280,7 +280,11 @@ def Profile(user_id: str):
 
     user = create_memo(load)
 
-    def failed(error, retry):
+    def failed(error, reset):
+        def retry():
+            refresh(user)
+            reset()
+
         return html(t"""
           <p class="error">{error()}</p>
           <button onclick={retry}>Try again</button>

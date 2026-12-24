@@ -229,7 +229,7 @@ def Report():
 render(Report(), "#app")
 ```
 
-- `key` names another identifying field, or is a function such as `key=lambda row: (row["kind"], row["id"])`. With `key=None`, nothing in a list matches, and every nested record is replaced.
+- `key` names another identifying field, or is a function such as `key=lambda row: (row["kind"], row["id"])`. With `key=None`, nothing in a list matches, and every record in it is replaced.
 - A dataclass store accepts a mapping, so `set_state(reconcile({"filter": "all", "todos": rows}))` merges decoded JSON into a `State`.
 - Matched records keep their class. A *new* record in the data is stored as it arrives, so a new JSON object in a list of dataclasses stays a dict. Build the instances first, `[Todo(**row) for row in rows]`, when the list holds a dataclass.
 

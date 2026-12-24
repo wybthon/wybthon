@@ -86,7 +86,7 @@ A boundary leaves its fallback and renders its content again in three cases:
 from wybthon import Errored, html
 from wybthon.router import Outlet, url
 
-page = html(t"<{Errored} fallback={failed} reset_on={url}><{Outlet} /></{Errored}>")
+page = html(t"<{Errored} fallback={failed} reset_on={url}>{Outlet()}</{Errored}>")
 ```
 
 If the content fails again, the fallback comes back.

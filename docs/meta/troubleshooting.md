@@ -63,6 +63,20 @@ Wybthon compiles templates and components as their module is imported, and this 
 | Typed a template at a prompt, or passed it to `exec` or `runPython` | Move it to a module, or call [`compile_source`][wybthon.compiler.compile_source] on the code first |
 | Used `from wybthon import *` | Import the names you use. The compiler looks for them by name. |
 
+### `name '__wybthon__' is not defined` { #missing-runtime }
+
+A module that has no `@component` and no `html(t"...")` can hit [a compiler bug](https://github.com/wybthon/wybthon/issues/89) when it passes a component call to a control, as in `Loading(Home(), fallback="Loading...")`. Move that call into a component:
+
+```python
+@component
+def App():
+    return Loading(Home(), fallback="Loading...")
+
+
+def app():
+    return App()
+```
+
 ### `t-string: lambda expressions are not allowed without parentheses` { #bare-lambda }
 
 Python reads the colon in `{lambda: save()}` as the start of a format. Name the handler, or add parentheses:
@@ -225,7 +239,7 @@ The console has the reason. If it's a network error for `pyodide.mjs`, the brows
 
 ### `has no wybthon.toml` { #no-project }
 
-`wyb dev` and `wyb build` work on a project. Run them in its directory, pass `--dir`, or create one with `wyb init`.
+`wyb dev` and `wyb build` work on a project. Run them in its directory, pass `--dir`, or create one with `wyb init`. In the wrong directory, `wyb build` says `app-dir must name a directory inside the project`.
 
 ### `wyb dev` doesn't update the page { #no-updates }
 

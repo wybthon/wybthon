@@ -37,7 +37,7 @@ The loader is a function without parameters, sync or async. It may return:
 | Loader result | Component used |
 | --- | --- |
 | `("app.chart", "Chart")` | `Chart` from the module `app.chart` |
-| `"app.chart"`, or an imported module | The module's `Page`, then `default`, then its first callable |
+| `"app.chart"`, or an imported module | The module's `Page`, then `default`, then its first callable in alphabetical order, imports included. Name the component if it isn't called `Page`. |
 | A component | That component |
 
 An async loader can prepare first, for example by installing a package in Pyodide:

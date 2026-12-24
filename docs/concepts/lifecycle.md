@@ -191,7 +191,7 @@ New nodes attach to the owner that's active when they're created, and disposal f
 2. Within one owner, cleanups run in reverse order: the last one registered runs first.
 3. The owner's elements leave the page in the same update.
 
-An owner that runs again disposes its children first. An effect created inside a condition in a memo, for example, doesn't pile up.
+An owner that runs again also disposes what its last run created, so an effect created inside a memo doesn't pile up.
 
 A component returned from a template expression survives when the expression runs again and returns the same component in the same place. It's updated with the new props, and it's disposed when the expression stops returning it. To remount it on purpose, see [Starting over when an identity changes](components.md#starting-over-when-an-identity-changes).
 
@@ -222,7 +222,7 @@ A root created inside a component is disposed with that component. With `detache
 
 Async memos, async effects, and async event handlers keep their owner across an `await`, so you can create primitives and read context after one.
 
-In a task you start yourself, the owner is lost at the first `await`. Capture it before, and restore it with [`run_with_owner`][wybthon.run_with_owner]:
+A task you start yourself has no owner. Capture one before you create the task, and restore it with [`run_with_owner`][wybthon.run_with_owner]:
 
 ```python
 import asyncio

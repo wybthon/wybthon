@@ -120,7 +120,7 @@ A route's component declares the props it wants, and the router passes only thos
 
 A page can have parameters of its own, too, as long as they have defaults.
 
-These are ordinary props, so they stay up to date. Going from `/breaks/1` to `/breaks/2` in the example above doesn't create a new `Break`. The same one gets new `params`, and only the text that reads them changes. Read `params` in the markup, a memo, or an effect, not at the top of the body, which runs once.
+These are ordinary props, so they stay up to date (except [loaded `data`](#preloading)). Going from `/breaks/1` to `/breaks/2` in the example above doesn't create a new `Break`. The same one gets new `params`, and only the text that reads them changes. Read `params` in the markup, a memo, or an effect, not at the top of the body, which runs once.
 
 ## Search params
 
@@ -234,7 +234,7 @@ def app():
 
 ## Preloading
 
-A route's `preload` function starts loading its data early: when the user points at or focuses a link to the page, and again when the page opens. By the time they click, the data is often there.
+A route's `preload` function starts loading its data early: when the user points at or focuses a link to the page, or else when the page opens. By the time they click, the data is often there.
 
 ```python
 from wybthon import component, create_memo, html
@@ -247,7 +247,7 @@ async def get_user(user_id: str) -> dict[str, str]:
 
 
 def preload_user(args: PreloadArgs):
-    get_user(args.params["id"])
+    return get_user(args.params["id"])
 
 
 @component
@@ -259,24 +259,30 @@ def User(params: dict[str, str]):
 router = create_router([Route("/users/:id", User, preload=preload_user)])
 ```
 
-[`query`][wybthon.router.query] remembers the request, so the page's own `get_user` call reuses the one that `preload` started. See [Queries](full-stack.md#queries).
+Return the call, so that the router runs it. [`query`][wybthon.router.query] remembers the request, and the page's own `get_user` call reuses it. See [Queries](full-stack.md#queries).
 
 - [`PreloadArgs`][wybthon.router.PreloadArgs] has the `params`, the `location`, and the `intent`, which is `"preload"` for a link, `"initial"` for the first page, or `"navigate"`.
-- If `preload` returns something, the page can take it as its `data` prop. When it's awaitable, the router waits for it before showing the page. If it fails, `data` is `None`, so load anything that needs error handling in the page itself, as above.
+- When `preload` returns an awaitable, the router waits for it before showing the page. The first wait shows the [`Loading`](#while-a-page-loads) fallback, and later ones keep the current page.
+- `preload` runs once for each address, and the router keeps the result.
+- The page can take the result as its `data` prop. Use that for a value `preload` returns directly. For data that has to load, read a query in the page, as above: it follows the parameters when they change, and its errors reach a boundary, while `data` is `None` in both cases.
 - A [`lazy`][wybthon.lazy] component's code is loaded at the same moments.
 - [`preload_route(href)`][wybthon.router.preload_route] preloads a page from your own code.
 - Add `preload="false"` to an anchor to leave that link out, or pass `preload_links=False` to `create_router` to leave out all of them.
 
 ## While a page loads
 
-If the next page's data or code isn't ready, the current page stays until it is. The first page has nothing to stay on, so wrap the router in [`Loading`][wybthon.Loading] to show something in the meantime:
+If the new page's data or code isn't ready, the nearest [`Loading`][wybthon.Loading] shows its fallback. Put one in the layout, around `{children}`, so the menu stays on screen:
 
 ```python
-def app():
-    return Loading(router(root=Shell), fallback=html(t"<p>Loading...</p>"))
+@component
+def Shell(children: Children = None):
+    return html(t"""
+      <nav><a href="/">Home</a> <a href="/users/ada">Ada</a></nav>
+      <{Loading} fallback={html(t"<p>Loading...</p>")}>{children}</{Loading}>
+    """)
 ```
 
-[Async and loading](async-loading.md) explains how this works.
+Going from `/users/ada` to `/users/grace` is different. Both are the same route, so its component stays, and the old content stays with it until the new data arrives. [Async and loading](async-loading.md) explains how this works.
 
 ## Serving from a subpath
 

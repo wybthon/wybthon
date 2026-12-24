@@ -37,7 +37,7 @@ render(Counter(initial=5, step=3), "#app")
 - `{count()}` and `{count() * 2}` update when `count` changes. Nothing else on the page is touched, and the component function doesn't run again.
 - `count() * 2` is written in place because it's cheap. `parity` is a [memo][wybthon.create_memo], which caches its result. Use one when a value is costly to compute or read in several places.
 - `increment` passes a function to `set_count`, which receives the current count. `reset` passes a plain value.
-- `initial` only seeds the signal, so it's read once with [`untrack`][wybthon.untrack]. That tells Wybthon, and your readers, that later changes to it don't matter.
+- `initial` seeds the signal, so the component reads it once with [`untrack`][wybthon.untrack]. That tells Wybthon, and your readers, that the count doesn't follow later changes to it. `reset` reads `initial` when it runs, so it goes back to the current value.
 
 ## Use it in a page
 

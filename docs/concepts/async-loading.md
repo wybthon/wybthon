@@ -233,7 +233,7 @@ When an input changes and an async memo has to load again, Wybthon **holds** tha
 
 ### Show progress during a hold
 
-- **[`is_pending(fn)`][wybthon.is_pending]** is `True` while a change to what `fn` reads is in flight. Pass the accessor, `is_pending(user)`, or a function for a store field. It stays `False` during the first load, which belongs to `Loading`, and during a quiet [`refresh`][wybthon.refresh].
+- **[`is_pending(fn)`][wybthon.is_pending]** is `True` while a change to what `fn` reads is in flight. Pass the accessor, `is_pending(user)`, or a function for a store field. It stays `False` during the first load, which belongs to `Loading`, and during a quiet [`refresh`][wybthon.refresh]. In an action, it turns `True` once refreshed data has arrived and is waiting for the action to end.
 - **[`latest(fn)`][wybthon.latest]** reads the newest state, ahead of the hold. It returns `None` for data that has never loaded, and never raises `NotReadyError`.
 
 ```python

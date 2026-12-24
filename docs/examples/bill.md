@@ -23,7 +23,7 @@ def App():
         set_tip(int(event.target.value))
 
     def edit_people(event):
-        set_people(max(1, int(event.target.value or 1)))
+        set_people(max(1, int(float(event.target.value or 1))))
 
     def total():
         return bill() * (1 + tip() / 100)

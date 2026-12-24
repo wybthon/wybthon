@@ -197,7 +197,7 @@ It runs your components once, as `render` does, but attaches to the elements tha
 
 **Early input isn't lost.** In a built page, clicks, typing, and form submissions that happen before hydration are recorded, and then replayed once handlers are attached.
 
-**A mismatch isn't fatal.** Where the server's HTML differs from what the browser expects, Wybthon fixes that spot, removes leftovers, and logs a console warning for the first few. Mismatches make hydration slower, so it's worth fixing the cause.
+**A mismatch isn't fatal.** Where the server's HTML differs from what the browser expects, Wybthon fixes that spot, removes leftovers, and logs a console warning for the first few. Mismatches make hydration slower, so it's worth fixing the cause. A `Loading` fallback that's still showing when hydration starts, as with `ssr_source="client"`, also logs these warnings, and is safe to ignore.
 
 To act at the right moment:
 

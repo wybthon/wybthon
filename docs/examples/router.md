@@ -104,7 +104,7 @@ def app():
 - **Search parameters.** `/spots/trestles?units=ft` sets `search.get("units")`.
 - **Active links.** [`use_link_state`][wybthon.router.use_link_state] says whether a link points to the current page. `end=True` makes Home match `/` alone, since every address starts with `/`.
 - **Anything else** goes to `*404`.
-- `router(root=Shell)` keeps the menu on screen. While a page loads its data, the previous one stays until the new one is ready.
+- `router(root=Shell)` keeps the menu on screen while the page beneath it changes.
 
 The links are plain `<a>` tags. Clicks with a modifier key, and links with a `target`, go to the browser as usual.
 

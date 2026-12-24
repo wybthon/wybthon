@@ -67,11 +67,11 @@ from wybthon.router import url
 Errored(children, fallback=broken, reset_on=url)
 ```
 
-## Errors outside a boundary's reach
+## Handlers, effects, and async memos
 
 - **Event handlers.** An exception in an `onclick` handler is logged to the console, and the page stays as it is. Use `try` and `except` in the handler to tell the reader about it.
-- **Effects.** Pass `error=` to [`create_effect`][wybthon.create_effect] to handle an exception from its first function on the spot.
-- **Async memos.** These do reach the boundary. To retry the request, refresh the memo before you call `reset`, as in [Async fetch](fetch.md).
+- **Effects.** An exception reaches the boundary, unless you pass `error=` to [`create_effect`][wybthon.create_effect] to handle it on the spot.
+- **Async memos.** A failed request reaches the boundary. To retry the request, refresh the memo before you call `reset`, as in [Async fetch](fetch.md).
 
 ## Next steps
 

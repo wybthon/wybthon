@@ -87,7 +87,7 @@ render(App(), "#app")
 
 ## Wait for the result elsewhere
 
-In an event handler or an action, [`resolve`][wybthon.resolve] waits for a memo's next value:
+In an event handler or an action, [`resolve`][wybthon.resolve] waits until a memo has its data, and returns it:
 
 ```python
 from wybthon import resolve
@@ -103,7 +103,7 @@ To read a value where a missing one is fine, use [`latest`][wybthon.latest]. It 
 ```python
 from wybthon import html, latest
 
-html(t"<h2>{latest(lambda: repo()['full_name']) or 'Loading'}</h2>")
+html(t"<h2>{(latest(repo) or {}).get('full_name', 'Loading')}</h2>")
 ```
 
 ## Next steps

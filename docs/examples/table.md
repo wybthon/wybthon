@@ -83,7 +83,7 @@ render(App(), "#app")
 
 ## How it works
 
-- `matches` and `rows` are [memos][wybthon.create_memo]. Typing in the search box runs both, and changing the sort order runs only `rows`, since `matches` doesn't read the column.
+- `matches` and `rows` are [memos][wybthon.create_memo]. Typing in the search box runs `matches`, and then `rows` if the list of matches changed. Changing the sort order runs only `rows`, since `matches` doesn't read the column.
 - [`For`][wybthon.For] moves the existing rows into their new order. It creates a row only when a spot comes back into the results.
 - `header` is a plain function that returns markup, called once per column.
 - `aria-sort` tells screen readers which column the table is sorted by.

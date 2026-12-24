@@ -55,7 +55,7 @@ def Demo():
 - **As a child**, a hole may produce text, a number, a template or component call, a list of these, or `None` for nothing. Booleans render nothing too.
 - **As an attribute**, the whole value is one unit. `class="badge badge-{status()}"` updates as a single string.
 - **Event handlers and refs are never reactive.** `onclick={increment}` passes the function itself.
-- **A hole is a scope.** What you create or register with [`on_cleanup`][wybthon.on_cleanup] in a function it calls is cleaned up before the hole runs again.
+- **A hole is a scope.** What you create or register with [`on_cleanup`][wybthon.on_cleanup] in a function it calls is cleaned up before the hole's next result is shown.
 
 In an [`h()`][wybthon.vnode.h] tree, which the compiler doesn't rewrite, pass an accessor or a zero-argument function yourself: `h("p", None, count)`.
 

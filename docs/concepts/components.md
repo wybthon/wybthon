@@ -271,7 +271,7 @@ render(Todos(), "#app")
 | [`Switch(Match(when, children), ..., fallback=...)`][wybthon.Switch] | The first of several conditions that's true |
 | [`For(each, row)`][wybthon.For] | A row for each item of a list |
 | [`Repeat(count, row)`][wybthon.Repeat] | A given number of rows |
-| [`dynamic(lambda: views[mode()])`][wybthon.dynamic] | A component or tag chosen at run time |
+| [`dynamic(lambda: views[mode()])(...)`][wybthon.dynamic] | A component or tag chosen at run time. `dynamic` returns a component, which you call with its props. |
 
 Three things are worth knowing:
 
@@ -410,7 +410,7 @@ Dev mode is on until you build for production. It reports the usual mistakes wit
 | An unknown or missing prop, or a `key` | `TypeError` at the call |
 | A component whose module wasn't compiled | `TypeError` at the call |
 | A live value read at the top level of the body | A warning, once per component and value |
-| A plain list passed to `For` | A warning |
+| A plain list passed to `For` | A warning, for the first one |
 | A signal written from a memo or the markup | [`WriteInScopeError`][wybthon.WriteInScopeError] |
 
 `wyb build` turns dev mode off. In tests, [`set_dev_mode`][wybthon.set_dev_mode] switches it. [Invalid markup](templates.md#markup-the-parser-would-rewrite-is-an-error) and assigning to a parameter are errors in every mode.

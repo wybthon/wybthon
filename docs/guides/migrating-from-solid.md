@@ -262,7 +262,7 @@ set_cart(lambda draft: draft.items.append("Surf wax"))
 
 ## Control flow
 
-Call these in an interpolation, or write them as tags:
+Call these in an interpolation, or write them as tags. `Match` is the exception, and is always a call:
 
 ```python
 from wybthon import For, Show, create_signal, html
