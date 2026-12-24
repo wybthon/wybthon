@@ -985,8 +985,21 @@
 }
 
 @media print {
-  .wyb-pager {
+  .wyb-pager,
+  .md-typeset .md-code__nav {
     display: none;
+  }
+
+  .md-typeset pre > code {
+    white-space: pre-wrap;
+  }
+
+  .md-typeset :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .md-typeset :is(tr, .admonition) {
+    break-inside: avoid;
   }
 }
 
