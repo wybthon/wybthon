@@ -1,0 +1,394 @@
+/* The landing page: the mascot's beach, by day or by night. */
+
+.md-main__inner:has(.wyb-home) {
+  max-width: none;
+  margin: 0;
+}
+
+.md-content:has(> .wyb-home) {
+  max-width: 100%;
+  overflow: clip;
+}
+
+.wyb-home > section {
+  padding: clamp(44px, 6vw, 84px) max(5vw, 18px);
+}
+
+.md-typeset.wyb-home > section > * {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.wyb-home h2 {
+  margin-top: 0;
+  font-size: clamp(27px, 3.3vw, 38px);
+  font-weight: 850;
+  line-height: 1.12;
+}
+
+.wyb-home h3 {
+  margin-top: 0;
+}
+
+.wyb-home .headerlink {
+  display: none;
+}
+
+.wyb-home p,
+.wyb-home li {
+  font-size: 17px;
+}
+
+.wyb-home .wyb-lead {
+  padding-inline-end: max(0px, 100% - 36em);
+  font-size: clamp(17.5px, 1.5vw, 20px);
+  line-height: 1.55;
+}
+
+.wyb-home .wyb-band > h2 + .wyb-lead {
+  margin-block: 0 1.6em;
+}
+
+/* Hero */
+
+[data-md-color-scheme="default"] {
+  --wyb-sky-top: #a9e2f6;
+  --wyb-sky-low: #e9f9fe;
+  --wyb-wave-far: #8bdbe6;
+  --wyb-wave-mid: #4cc3d6;
+  --wyb-wave-near: #18a0c4;
+  --wyb-foam: #fff;
+  --wyb-hero-text: #16294a;
+}
+
+[data-md-color-scheme="slate"] {
+  --wyb-sky-top: #071121;
+  --wyb-sky-low: #143353;
+  --wyb-wave-far: #1b4a6e;
+  --wyb-wave-mid: #17597f;
+  --wyb-wave-near: #0f3f60;
+  --wyb-foam: #9fd6ea;
+  --wyb-hero-text: #f2f7fc;
+}
+
+.wyb-home > .wyb-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(34px, 4.4vw, 62px) clamp(120px, 14vw, 190px);
+  background: linear-gradient(var(--wyb-sky-top), var(--wyb-sky-low) 78%);
+  color: var(--wyb-hero-text);
+}
+
+.md-typeset.wyb-home > .wyb-hero > .wyb-hero__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  max-width: none;
+  background: radial-gradient(circle at var(--sun-x, 45%) var(--sun-y, 104px), #fff3b0 0 40px, rgb(255 246 196 / 50%) 41px 62px, transparent 63px);
+}
+
+[data-md-color-scheme="slate"] .md-typeset.wyb-home > .wyb-hero > .wyb-hero__sky {
+  background:
+    radial-gradient(circle at calc(var(--sun-x, 45%) + 15px) calc(var(--sun-y, 104px) - 12px), var(--wyb-sky-top) 0 34px, transparent 35px),
+    radial-gradient(circle at var(--sun-x, 45%) var(--sun-y, 104px), #f3ecc4 0 40px, transparent 41px),
+    radial-gradient(circle at 12% 12%, #dcecff 0 1.4px, transparent 2px),
+    radial-gradient(circle at 27% 7%, #dcecff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 38% 19%, #dcecff 0 1.5px, transparent 2.1px),
+    radial-gradient(circle at 47% 8%, #dcecff 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 71% 9%, #dcecff 0 1.3px, transparent 1.9px),
+    radial-gradient(circle at 83% 15%, #dcecff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 94% 8%, #dcecff 0 1.5px, transparent 2.1px),
+    radial-gradient(circle at 4% 34%, #dcecff 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 55% 34%, #dcecff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 97% 37%, #dcecff 0 1.1px, transparent 1.8px);
+}
+
+.wyb-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: 40px clamp(32px, 5vw, 76px);
+}
+
+.md-typeset .wyb-hero h1 {
+  margin-bottom: 0.45em;
+  color: var(--wyb-hero-text);
+  font-size: clamp(38px, 5.3vw, 66px);
+  font-weight: 900;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+}
+
+.wyb-hero .wyb-lead {
+  margin-bottom: 1.5em;
+}
+
+.md-typeset .wyb-hero .wyb-lead a {
+  color: inherit;
+}
+
+.wyb-hero .md-button {
+  margin: 0 8px 8px 0;
+}
+
+.wyb-install {
+  max-width: 300px;
+  margin-top: 14px;
+}
+
+.md-typeset .wyb-install .highlight {
+  margin: 0;
+}
+
+.md-typeset .wyb-install pre > code {
+  padding: 0.75em 1.1em;
+  background: color-mix(in srgb, var(--wyb-raised) 72%, transparent);
+}
+
+.md-typeset .wyb-fine {
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+
+.wyb-hero__demo {
+  position: relative;
+  min-width: 0;
+}
+
+.md-typeset .wyb-hero__demo .wyb-live {
+  position: relative;
+  margin: 0;
+  border-width: 2.5px;
+  border-color: var(--wyb-navy);
+  border-radius: 18px;
+}
+
+.md-typeset .wyb-hero__demo .wyb-live pre > code {
+  font-size: 13.4px;
+  line-height: 1.52;
+}
+
+/* Clear of the mascot. */
+.md-typeset .wyb-hero .wyb-live__edit {
+  margin-inline-start: 0;
+}
+
+.wyb-hero__mascot {
+  position: absolute;
+  z-index: 1;
+  right: -34px;
+  bottom: -86px;
+  width: 178px;
+  height: auto;
+  pointer-events: none;
+}
+
+.md-typeset.wyb-home > section > .wyb-waves {
+  position: absolute;
+  inset: auto 0 -1px;
+  z-index: -1;
+  width: 100%;
+  max-width: none;
+  height: clamp(100px, 12vw, 180px);
+}
+
+.wyb-waves svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wyb-wave--far {
+  fill: var(--wyb-wave-far);
+}
+
+.wyb-wave--mid {
+  fill: var(--wyb-wave-mid);
+}
+
+.wyb-wave--foam {
+  fill: var(--wyb-foam);
+}
+
+.wyb-wave--near {
+  fill: var(--wyb-wave-near);
+}
+
+/* Bands */
+
+.wyb-band--tint {
+  background: var(--wyb-tint);
+}
+
+.wyb-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 28px clamp(32px, 5vw, 72px);
+}
+
+.wyb-split--start {
+  align-items: start;
+}
+
+.wyb-home :is(.wyb-split, .wyb-features) > div > :last-child {
+  margin-bottom: 0;
+}
+
+.wyb-home > .wyb-band--deep {
+  --wyb-link: #bfe9fb;
+  --wyb-link-hover: #fff;
+  --md-typeset-a-color: #bfe9fb;
+  background: #0f3a5c;
+  color: #e4f1fa;
+}
+
+.md-typeset .wyb-band--deep h2 {
+  color: #fff;
+}
+
+.md-typeset .wyb-band--deep p code {
+  background: rgb(255 255 255 / 12%);
+  color: inherit;
+}
+
+/* The samples share a height, so switching tabs doesn't move the page. */
+.md-typeset .wyb-band .tabbed-set .wyb-live pre > code {
+  max-height: 36em;
+}
+
+.wyb-shore .md-button {
+  margin: 0 6px 8px 0;
+}
+
+.wyb-trace {
+  padding: 8px 22px;
+  border: 2px solid var(--wyb-outline);
+  border-radius: 18px;
+  background: var(--wyb-raised);
+}
+
+.md-typeset .wyb-trace ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .wyb-trace ol li {
+  display: grid;
+  grid-template-columns: minmax(0, 12em) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--wyb-line);
+  color: var(--wyb-muted);
+  font-size: 15.5px;
+}
+
+.md-typeset .wyb-trace ol li:last-child {
+  border-bottom: 0;
+}
+
+.md-typeset .wyb-trace code {
+  justify-self: start;
+  padding: 0.35em 0.7em;
+  font-size: 14px;
+}
+
+.md-typeset .wyb-trace__run code {
+  background: var(--wyb-sun);
+  color: var(--wyb-sun-ink);
+  font-weight: 650;
+}
+
+.md-typeset .wyb-trace__run {
+  color: var(--wyb-ink);
+}
+
+.wyb-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 34px clamp(28px, 4vw, 56px);
+}
+
+.md-typeset .wyb-features h3 {
+  margin-bottom: 0.3em;
+  font-size: 21px;
+}
+
+.md-typeset .wyb-features p {
+  margin-top: 0;
+}
+
+.wyb-home > .wyb-shore {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+.md-typeset.wyb-home > section > .wyb-shore__text {
+  padding-inline: max(5vw, 18px);
+  text-align: center;
+}
+
+.md-typeset .wyb-shore h2 {
+  margin-bottom: 0.4em;
+  font-size: clamp(34px, 4.8vw, 58px);
+  font-weight: 900;
+}
+
+.wyb-shore .md-button {
+  margin: 0 3px 8px;
+}
+
+/* The beach, with the edge of a wave along the top. */
+.md-typeset.wyb-home > section > .wyb-shore__beach {
+  --wyb-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 46c130-32 250-24 370 2s230 24 350-4 240-34 360-4 240 26 360 0v40H0Z'/%3E%3C/svg%3E");
+
+  max-width: none;
+  height: clamp(270px, 39vw, 620px);
+  margin-top: clamp(14px, 2vw, 28px);
+  background: #a5dff0 url("../assets/banner.webp") 62% 30% / cover;
+  mask:
+    var(--wyb-edge) top / 100% clamp(36px, 5.6vw, 80px) no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - clamp(36px, 5.6vw, 80px) + 1px) no-repeat;
+}
+
+[data-md-color-scheme="slate"] .wyb-shore__beach {
+  filter: brightness(0.82) saturate(0.92);
+}
+
+@media (max-width: 960px) {
+  .wyb-hero__sky {
+    --sun-x: 88%;
+    --sun-y: 330px;
+  }
+
+  /* The text spans the whole sky here, so leave the stars out. */
+  [data-md-color-scheme="slate"] .md-typeset.wyb-home > .wyb-hero > .wyb-hero__sky {
+    background:
+      radial-gradient(circle at calc(var(--sun-x) + 15px) calc(var(--sun-y) - 12px), var(--wyb-sky-top) 0 34px, transparent 35px),
+      radial-gradient(circle at var(--sun-x) var(--sun-y), #f3ecc4 0 40px, transparent 41px);
+  }
+
+  .wyb-hero__grid,
+  .wyb-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wyb-hero__mascot {
+    right: -8px;
+    bottom: -98px;
+    width: 140px;
+  }
+}
+
+@media (max-width: 520px) {
+  .wyb-hero__mascot {
+    width: 112px;
+  }
+
+  .md-typeset .wyb-trace ol li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

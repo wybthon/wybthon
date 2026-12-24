@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "entry": "app.main:app",
+  "mount": "#runner",
+  "dev": false,
+  "base": "/live/",
+  "bytecode": true,
+  "server": false,
+  "prerendered": [],
+  "pyodide_url": "https://cdn.jsdelivr.net/pyodide/v314.0.6/full/",
+  "stdlib": null,
+  "stdlib_rest": null,
+  "stdlib_rest_modules": null,
+  "packages": [],
+  "wheels": [],
+  "runtime": "assets/runtime.3060e0f45829ccd9.zip",
+  "application": "assets/application.4c3d5b2b82f8e3e2.zip",
+  "chunks": {},
+  "snapshot": "d9573304f992b53a95aa"
+}

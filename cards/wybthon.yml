@@ -1,0 +1,50 @@
+# The image a link to the docs shows in a chat or on social media.
+definitions:
+  # A long module name loses its package, since a word can't break.
+  - &title >-
+    {% if page.is_homepage %}Reactive web apps in pure Python{% elif page.meta.heading | length > 18 and page.meta.heading.startswith("wybthon.") %}{{ page.meta.heading[8:] }}{% else %}{{ page.meta.heading | x }}{% endif %}
+  - &full_title >-
+    {% if page.is_homepage %}Wybthon: reactive web apps in pure Python{% else %}{{ page.meta.heading | x }} - {{ config.site_name }}{% endif %}
+  - &description >-
+    {{ page.meta.get("description", config.site_description) }}
+
+tags:
+  og:type: website
+  og:site_name: "{{ config.site_name }}"
+  og:title: *full_title
+  og:description: *description
+  og:image: "{{ image.url }}"
+  og:image:type: "{{ image.type }}"
+  og:image:width: "{{ image.width }}"
+  og:image:height: "{{ image.height }}"
+  og:url: "{{ page.canonical_url }}"
+  twitter:card: summary_large_image
+  twitter:title: *full_title
+  twitter:description: *description
+  twitter:image: "{{ image.url }}"
+
+size: { width: 1200, height: 630 }
+layers:
+  - background:
+      image: "{{ config.docs_dir }}/_theme/cards/background.png"
+  - size: { width: 700, height: 44 }
+    offset: { x: 72, y: 64 }
+    typography:
+      content: "{{ config.site_name }}"
+      color: "#0a6da3"
+      font: { family: Nunito, style: Bold }
+  - size: { width: 760, height: 190 }
+    offset: { x: 70, y: 150 }
+    typography:
+      content: *title
+      align: start bottom
+      color: "#16294a"
+      line: { amount: 2, height: 1.15 }
+      font: { family: Nunito, style: Black }
+  - size: { width: 720, height: 112 }
+    offset: { x: 72, y: 372 }
+    typography:
+      content: *description
+      color: "#28406a"
+      line: { amount: 3, height: 1.35 }
+      font: { family: Nunito, style: Medium }

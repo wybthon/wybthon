@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Client-side Python SPA framework via Pyodide">
+        <meta name="description" content="Fix common Wybthon errors. Find the message or symptom, see what causes it, and copy the fix.">
       
       
         <meta name="author" content="Owen Carey">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../faq/">
       
       
-        <link rel="next" href="../changelog/">
+        <link rel="next" href="../../examples/">
       
       
         
@@ -27,11 +27,7 @@
       <link rel="icon" href="../../assets/favicon.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
-    
-      
-        <title>Troubleshooting - Wybthon</title>
-      
-    
+    <title>Troubleshooting - Wybthon</title>
     
       <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
@@ -47,17 +43,19 @@
     
     
       
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
-      
     
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-      <link rel="stylesheet" href="../../styles/brand.css">
+      <link rel="stylesheet" href="../../styles/fonts.css">
+    
+      <link rel="stylesheet" href="../../styles/site.css">
+    
+      <link rel="stylesheet" href="../../styles/live.css">
+    
+      <link rel="stylesheet" href="../../styles/home.css">
+    
+      <link rel="stylesheet" href="../../styles/playground.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -65,10 +63,17 @@
 
     
     
+  <link rel="preload" href="../../assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b192c">
+
   
 <meta property="og:type" content="website" />
+<meta property="og:site_name" content="Wybthon" />
 <meta property="og:title" content="Troubleshooting - Wybthon" />
-<meta property="og:description" content="Client-side Python SPA framework via Pyodide" />
+<meta property="og:description" content="Fix common Wybthon errors. Find the message or symptom, see what causes it, and copy the fix." />
 <meta property="og:image" content="https://wybthon.com/assets/images/social/meta/troubleshooting.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -76,7 +81,7 @@
 <meta property="og:url" content="https://wybthon.com/meta/troubleshooting/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Troubleshooting - Wybthon" />
-<meta property="twitter:description" content="Client-side Python SPA framework via Pyodide" />
+<meta property="twitter:description" content="Fix common Wybthon errors. Find the message or symptom, see what causes it, and copy the fix." />
 <meta property="twitter:image" content="https://wybthon.com/assets/images/social/meta/troubleshooting.png" />
 </head>
   
@@ -88,7 +93,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -115,8 +120,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="Wybthon" class="md-header__button md-logo" aria-label="Wybthon" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+  <img src="../../assets/logo.svg" alt="logo">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -146,9 +150,19 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Theme: system. Switch to light"  type="radio" name="__palette" id="__palette_0">
     
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+      <label class="md-header__button md-icon" title="Theme: system. Switch to light" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.5 2c-1.79 1.15-3 3.18-3 5.5s1.21 4.35 3.03 5.5C4.46 13 2 10.54 2 7.5A5.5 5.5 0 0 1 7.5 2m11.57 1.5 1.43 1.43L4.93 20.5 3.5 19.07zm-6.18 2.43L11.41 5 9.97 6l.42-1.7L9 3.24l1.75-.12.58-1.65L12 3.1l1.73.03-1.35 1.13zm-3.3 3.61-1.16-.73-1.12.78.34-1.32-1.09-.83 1.36-.09.45-1.29.51 1.27 1.36.03-1.05.87zM19 13.5a5.5 5.5 0 0 1-5.5 5.5c-1.22 0-2.35-.4-3.26-1.07l7.69-7.69c.67.91 1.07 2.04 1.07 3.26m-4.4 6.58 2.77-1.15-.24 3.35zm4.33-2.7 1.15-2.77 2.2 2.54zm1.15-4.96-1.14-2.78 3.34.24zM9.63 18.93l2.77 1.15-2.53 2.19z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Theme: light. Switch to dark"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Theme: light. Switch to dark" for="__palette_2" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
       </label>
     
@@ -156,9 +170,9 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Theme: dark. Switch to system"  type="radio" name="__palette" id="__palette_2">
     
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+      <label class="md-header__button md-icon" title="Theme: dark. Switch to system" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
       </label>
     
@@ -177,7 +191,7 @@
           
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
         </label>
-        <div class="md-search" data-md-component="search" role="dialog">
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
@@ -188,7 +202,7 @@
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
       </label>
-      <nav class="md-search__options" aria-label="Search">
+      <nav class="md-search__options" aria-label="Search options">
         
           <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
             
@@ -263,21 +277,9 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../getting-started/" class="md-tabs__link">
-        
-  
-  
     
-  
-  Getting Started
-
-      </a>
-    </li>
-  
-
+    
       
-        
   
   
   
@@ -285,29 +287,43 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../concepts/mental-model/" class="md-tabs__link">
+        <a href="../../getting-started/" class="md-tabs__link">
           
   
   
     
   
-  Concepts
+  Learn
 
         </a>
       </li>
     
   
 
+    
+  
+
       
         
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
-        <a href="../../guides/dev-server/" class="md-tabs__link">
+      
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../guides/authoring-patterns/" class="md-tabs__link">
           
   
   
@@ -317,6 +333,9 @@
 
         </a>
       </li>
+    
+  
+
     
   
 
@@ -348,16 +367,35 @@
   
   
   
+    <li class="md-tabs__item">
+      <a href="../../playground/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Playground
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
     
     
       <li class="md-tabs__item">
-        <a href="../../api/wybthon/" class="md-tabs__link">
+        <a href="../../api/" class="md-tabs__link">
           
   
   
     
   
-  API Reference
+  API
 
         </a>
       </li>
@@ -373,37 +411,13 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../rfcs/" class="md-tabs__link">
+        <a href="../contributing/" class="md-tabs__link">
           
   
   
     
   
-  RFCs
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-    
-  
-  
-    
-    
-      <li class="md-tabs__item md-tabs__item--active">
-        <a href="../style-guide/" class="md-tabs__link">
-          
-  
-  
-    
-  
-  Meta
+  Project
 
         </a>
       </li>
@@ -441,8 +455,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Wybthon" class="md-nav__button md-logo" aria-label="Wybthon" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+  <img src="../../assets/logo.svg" alt="logo">
 
     </a>
     Wybthon
@@ -495,6 +508,130 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learn
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Learn
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start here
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start here
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../getting-started/" class="md-nav__link">
         
@@ -503,7 +640,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Getting started
   
 
     
@@ -515,38 +652,55 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/mental-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mental model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
     
       
-      
-  
-  
-  
-  
-    
-    
-      
         
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
+          
         
       
         
@@ -576,19 +730,18 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorial/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
     
   
-    Concepts
+    Tutorial
   
 
     
@@ -596,19 +749,27 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Concepts
+    Tutorial
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
             
               
                 
@@ -617,14 +778,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../concepts/mental-model/" class="md-nav__link">
+      <a href="../../tutorial/components/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Mental Model
+    1. Components
   
 
     
@@ -637,6 +798,246 @@
   
 
               
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. State and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/lists/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Lists and forms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/derived/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Derived values
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/async/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Async data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/ship/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Save, test, and ship
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building the page
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Building the page
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -673,34 +1074,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../concepts/compiler/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Compiler
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../concepts/components/" class="md-nav__link">
         
   
@@ -709,230 +1082,6 @@
     
   
     Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/primitives/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Primitives
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/reactivity/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reactivity
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/lifecycle/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Lifecycle and Ownership
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/runtime-contracts/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Runtime Contracts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/vdom/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Virtual DOM
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/router/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Router
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/context/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Context
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/stores/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Stores
   
 
     
@@ -1016,119 +1165,7 @@
   <span class="md-ellipsis">
     
   
-    DOM Interop
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/error-boundaries/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Boundaries
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/async-loading/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Async and Loading
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/server-rendering/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Server Rendering
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../concepts/full-stack/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Full-stack Apps
+    DOM interop
   
 
     
@@ -1148,21 +1185,16 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
   
     
     
-      
-        
-      
-        
-      
-        
       
         
       
@@ -1191,12 +1223,592 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State and data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    State and data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/reactivity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reactivity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/primitives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primitives
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/stores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lifecycle and ownership
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/async-loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Async and loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/error-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Whole apps
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Whole apps
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Router
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/server-rendering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server rendering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/full-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Full-stack apps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Under the hood
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Under the hood
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compiler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/vdom/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual DOM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/runtime-contracts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
             
   
   
@@ -1214,8 +1826,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1231,43 +1843,44 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../guides/dev-server/" class="md-nav__link">
+    
+    
+      
         
-  
-  
-  <span class="md-ellipsis">
+      
+        
+      
+        
+      
+        
+      
     
-  
-    Dev Server
-  
-
     
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="">
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guides/demo-app/" class="md-nav__link">
-        
   
   
   <span class="md-ellipsis">
     
   
-    Demo Apps
+    Building
   
 
     
@@ -1275,11 +1888,19 @@
   
   
 
-      </a>
-    </li>
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Building
   
 
-              
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1295,7 +1916,7 @@
   <span class="md-ellipsis">
     
   
-    Authoring Patterns
+    Authoring patterns
   
 
     
@@ -1316,42 +1937,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../guides/pyodide/" class="md-nav__link">
+      <a href="../../guides/typing/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Pyodide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guides/deployment/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Deployment
+    Typing
   
 
     
@@ -1421,6 +2014,77 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running and shipping
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Running and shipping
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -1428,14 +2092,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../guides/typing/" class="md-nav__link">
+      <a href="../../guides/dev-server/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Typing
+    Dev server
   
 
     
@@ -1456,6 +2120,131 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/pyodide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pyodide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrating
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Migrating
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/migrating-from-react/" class="md-nav__link">
         
   
@@ -1463,7 +2252,7 @@
   <span class="md-ellipsis">
     
   
-    Migrating from React
+    From React
   
 
     
@@ -1491,7 +2280,7 @@
   <span class="md-ellipsis">
     
   
-    Migrating from Solid
+    From SolidJS
   
 
     
@@ -1500,6 +2289,631 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Help
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#installing-and-importing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing and importing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installing and importing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pip can't install Wybthon, or a t"..." string is a syntax error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cannot-import-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cannot import name ... from 'wybthon'
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#templates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Templates
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Templates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#not-compiled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ... was evaluated once instead of becoming reactive, because this template wasn't compiled
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        name '__wybthon__' is not defined
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bare-lambda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        t-string: lambda expressions are not allowed without parentheses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#markup-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        &lt;tr&gt; can't be a child of &lt;table&gt;, and other markup errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#onclick" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Write the event handler 'onClick' as onclick-style HTML
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#python-attribute-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        class_ or html_for shows up in the page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boolean-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An attribute says disabled="false"
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#components-and-props" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Components and props
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Components and props">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#props" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        got unexpected prop(s), or is missing required prop(s)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-only-props" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        'title' is a component parameter, which is a read-only prop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#component-signature" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        can't take *args, or can't take positional-only parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The page doesn't update when a prop or signal changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#callback-props" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A callback prop is called too early
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signals-and-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signals and effects
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Signals and effects">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#staged-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A signal has its old value right after I set it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#write-in-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cannot write a signal inside a tracking scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#did-not-stabilize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reactive update did not stabilize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#effect-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An effect didn't run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plain-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For received a plain list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-ready" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Async computation has no value yet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-provider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        use_context(...) found no provider above the caller
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events-and-elements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events and elements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Events and elements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#handler-never-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A handler never runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ref-is-none" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ref.current is None
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-and-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building and serving
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building and serving">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stuck-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The page stays on "Loading..."
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        has no wybthon.toml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wyb dev doesn't update the page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prerender-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerendering fails with an ImportError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deep-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reloading a page returns 404 in production
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warnings disappeared after deploying
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#still-stuck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Still stuck?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1533,8 +2947,6 @@
       
         
       
-        
-      
     
     
     
@@ -1548,12 +2960,10 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
@@ -1571,8 +2981,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1596,7 +3006,7 @@
   <span class="md-ellipsis">
     
   
-    Overview
+    Examples
   
 
     
@@ -1609,6 +3019,66 @@
   
 
               
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start small
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start small
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1645,6 +3115,282 @@
   
   
     <li class="md-nav__item">
+      <a href="../../examples/bill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bill splitter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/stopwatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stopwatch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Work with data
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Work with data
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/todos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    To-do list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sortable table
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/chart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handle the real world
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Handle the real world
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../examples/fetch/" class="md-nav__link">
         
   
@@ -1652,7 +3398,7 @@
   <span class="md-ellipsis">
     
   
-    Async Fetch
+    Async fetch
   
 
     
@@ -1708,7 +3454,7 @@
   <span class="md-ellipsis">
     
   
-    Error Boundary
+    Error handling
   
 
     
@@ -1721,6 +3467,74 @@
   
 
               
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Put it together
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Put it together
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1764,7 +3578,71 @@
   <span class="md-ellipsis">
     
   
-    Authoring Patterns
+    Composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/snake/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snake
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/demo-app/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo apps
   
 
     
@@ -1791,11 +3669,38 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../playground/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Playground
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
       
         
-      
+          
         
       
         
@@ -1810,29 +3715,68 @@
       
         
       
-        
+    
+    
+    
+      
       
         
       
-        
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
       
         
-      
         
-      
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
-      
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
       
         
       
@@ -1861,19 +3805,17 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    API Reference
+    Core
   
 
     
@@ -1884,12 +3826,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Core
   
 
           </label>
@@ -1909,7 +3851,7 @@
   <span class="md-ellipsis">
     
   
-    Package
+    wybthon
   
 
     
@@ -1937,7 +3879,7 @@
   <span class="md-ellipsis">
     
   
-    Reactivity
+    reactivity
   
 
     
@@ -1965,119 +3907,7 @@
   <span class="md-ellipsis">
     
   
-    Component
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/vnode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    VNode
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/reconciler/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reconciler
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/kernel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Kernel
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/dom/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    DOM
+    component
   
 
     
@@ -2105,119 +3935,7 @@
   <span class="md-ellipsis">
     
   
-    Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/compiler/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Compiler
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/events/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Events
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/forms/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Forms
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/context/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Context
+    templates
   
 
     
@@ -2245,7 +3963,7 @@
   <span class="md-ellipsis">
     
   
-    Stores
+    store
   
 
     
@@ -2266,14 +3984,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/router/" class="md-nav__link">
+      <a href="../../api/context/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Router
+    context
   
 
     
@@ -2286,6 +4004,106 @@
   
 
               
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flow and boundaries
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Flow and boundaries
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -2301,63 +4119,7 @@
   <span class="md-ellipsis">
     
   
-    Flow control
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/lazy/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Lazy loading
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/error_boundary/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Boundary
+    flow
   
 
     
@@ -2385,7 +4147,63 @@
   <span class="md-ellipsis">
     
   
-    Loading
+    loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/error_boundary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    error_boundary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/lazy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    lazy
   
 
     
@@ -2413,7 +4231,105 @@
   <span class="md-ellipsis">
     
   
-    Portal
+    portal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Application
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    router
   
 
     
@@ -2434,98 +4350,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/server/" class="md-nav__link">
+      <a href="../../api/forms/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Server rendering
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/server_functions/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Server functions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/asgi/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ASGI
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/request/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Request
+    forms
   
 
     
@@ -2553,63 +4385,7 @@
   <span class="md-ellipsis">
     
   
-    Testing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/dev/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dev server (CLI)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/warnings/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Warnings
+    testing
   
 
     
@@ -2637,7 +4413,7 @@
   <span class="md-ellipsis">
     
   
-    Application Tools
+    Application tools
   
 
     
@@ -2657,9 +4433,679 @@
     </li>
   
 
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
     
       
       
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Server
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/server_functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    server_functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/request/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    request
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/asgi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    asgi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tooling
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dev (the wyb CLI)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    compiler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/warnings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    warnings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Internals
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Internals
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dom/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    dom
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/vnode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    vnode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reconciler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reconciler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/kernel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    kernel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../style-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -2708,9 +5154,7 @@
       
         
         
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2732,14 +5176,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2749,34 +5193,6 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../rfcs/0000-template/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Template
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
               
             
               
@@ -3087,352 +5503,37 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../rfcs/0000-template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0000: Template
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
-    </li>
-  
-
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-        
-        
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Meta
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Meta
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../style-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Style Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../contributing/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Contributing
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../faq/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FAQ
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Troubleshooting
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Troubleshooting
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#setup" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Setup
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#templates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Templates
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#components-and-props" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Components and props
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reactive-bugs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Reactive bugs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dom-and-events" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        DOM and events
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dev-server-and-builds" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dev server and builds
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#when-all-else-fails" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When all else fails
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next steps
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../changelog/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3472,13 +5573,41 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#setup" class="md-nav__link">
+  <a href="#installing-and-importing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Setup
+        Installing and importing
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Installing and importing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pip can't install Wybthon, or a t"..." string is a syntax error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cannot-import-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cannot import name ... from 'wybthon'
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3491,6 +5620,89 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Templates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#not-compiled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ... was evaluated once instead of becoming reactive, because this template wasn't compiled
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#missing-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        name '__wybthon__' is not defined
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bare-lambda" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        t-string: lambda expressions are not allowed without parentheses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#markup-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        &lt;tr&gt; can't be a child of &lt;table&gt;, and other markup errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#onclick" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Write the event handler 'onClick' as onclick-style HTML
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#python-attribute-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        class_ or html_for shows up in the page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#boolean-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An attribute says disabled="false"
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3502,46 +5714,290 @@
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reactive-bugs" class="md-nav__link">
+    <nav class="md-nav" aria-label="Components and props">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#props" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reactive bugs
+        got unexpected prop(s), or is missing required prop(s)
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#dom-and-events" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#read-only-props" class="md-nav__link">
     <span class="md-ellipsis">
       
-        DOM and events
+        'title' is a component parameter, which is a read-only prop
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#dev-server-and-builds" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#component-signature" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dev server and builds
+        can't take *args, or can't take positional-only parameters
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#when-all-else-fails" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#read-once" class="md-nav__link">
     <span class="md-ellipsis">
       
-        When all else fails
+        The page doesn't update when a prop or signal changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#callback-props" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A callback prop is called too early
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#signals-and-effects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Signals and effects
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Signals and effects">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#staged-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A signal has its old value right after I set it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#write-in-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cannot write a signal inside a tracking scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#did-not-stabilize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        reactive update did not stabilize
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#effect-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        An effect didn't run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plain-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For received a plain list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-ready" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Async computation has no value yet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-provider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        use_context(...) found no provider above the caller
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events-and-elements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events and elements
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Events and elements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#handler-never-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A handler never runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ref-is-none" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ref.current is None
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-and-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building and serving
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building and serving">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stuck-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The page stays on "Loading..."
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        has no wybthon.toml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wyb dev doesn't update the page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prerender-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prerendering fails with an ImportError
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deep-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reloading a page returns 404 in production
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Warnings disappeared after deploying
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#still-stuck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Still stuck?
       
     </span>
   </a>
@@ -3570,8 +6026,83 @@
           
             <div class="md-content" data-md-component="content">
               
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Breadcrumbs" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../guides/authoring-patterns/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Guides
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../faq/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Help
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
               <article class="md-content__inner md-typeset">
                 
+  
                   
 
 
@@ -3582,298 +6113,271 @@
     </a>
   
   
-    
-      
-    
-    <a href="https://github.com/wybthon/wybthon/raw/main/docs/meta/troubleshooting.md" title="View source of this page" class="md-content__button md-icon">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 8a5 5 0 0 1-5-5 5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5m0-12.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5"/></svg>
-    </a>
-  
 
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
-<p>If something isn't working as expected, scan this page for the symptom you're seeing. Each entry includes the most likely cause and a fix; expand for more detail.</p>
-<h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
-<details class="bug">
-<summary><code>SyntaxError</code> or <code>ImportError</code> on import under an older Python</summary>
-<p><strong>Symptoms:</strong> importing <code>wybthon</code> in CPython fails with a syntax error at a <code>t"..."</code> string, an <code>ImportError</code> for <code>string.templatelib</code> or <code>annotationlib</code>, or <code>pip</code> refuses to install.</p>
-<p><strong>Likely cause:</strong> Wybthon requires Python 3.14 (template strings and deferred annotations). In the browser that means Pyodide 314 or newer.</p>
-<p><strong>Fix:</strong> upgrade the interpreter (<code>uv python install 3.14</code> works well) and re-create your virtual environment. Set <code>pyodide-version</code> in <code>wybthon.toml</code> to a 314 release.</p>
-</details>
-<details class="bug">
-<summary><code>ImportError: cannot import name 'create_router' from 'wybthon'</code></summary>
-<p><strong>Symptoms:</strong> importing <code>create_router</code>, <code>Route</code>, <code>navigate</code>, <code>form_state</code>, <code>bind_text</code>, <code>VirtualFor</code>, or <code>map_cooperative</code> from <code>wybthon</code> fails.</p>
-<p><strong>Likely cause:</strong> the top-level package exports the core only. The router, forms, virtual lists, and scheduling helpers live in their own modules.</p>
-<p><strong>Fix:</strong> import them from <code>wybthon.router</code>, <code>wybthon.forms</code>, <code>wybthon.virtual</code>, and <code>wybthon.scheduling</code>, for example <code>from wybthon.router import Route, create_router</code>.</p>
-</details>
-<details class="bug">
-<summary><code>ImportError: cannot import name 'Link' from 'wybthon.router'</code></summary>
-<p><strong>Symptoms:</strong> importing <code>Link</code>, <code>current_path</code>, <code>use_query</code>, <code>use_hash</code>, <code>use_base_path</code>, <code>preload</code>, or <code>QueryParams</code> from <code>wybthon.router</code> fails, or <code>Router(routes, not_found=...)</code> raises a <code>TypeError</code>.</p>
-<p><strong>Likely cause:</strong> the router now follows Solid Router 2.0, and the older names were removed without a compatibility layer.</p>
-<p><strong>Fix:</strong> create the router once with <code>router = create_router(routes)</code> and render <code>router()</code> (or <code>router(root=Shell)</code>); add <code>Route("*404", NotFound)</code> in place of <code>not_found</code>. Write links as plain <code>&lt;a href="/path"&gt;</code> and style the active one with <code>use_link_state</code>. Read the URL with <code>use_location()</code> or the <code>url</code> accessor, the query string with <code>use_search_params()</code> (which returns <code>SearchParams</code>), and warm a route with <code>preload_route</code>. See <a href="../../concepts/router/">Routing</a>.</p>
-</details>
-<details class="bug">
-<summary><code>ImportError: cannot import name 'div' from 'wybthon'</code></summary>
-<p><strong>Symptoms:</strong> importing <code>div</code>, <code>p</code>, <code>button</code>, <code>input_</code>, <code>element</code>, or another element helper fails, or <code>import wybthon.elements</code> (or <code>wybthon.svg</code>, or the older <code>from wybthon.html import div</code>) raises <code>ModuleNotFoundError</code>.</p>
-<p><strong>Likely cause:</strong> <a href="../../rfcs/0004-engine-v4/">RFC 0004</a> removed the element helpers. A helper evaluates its arguments before Wybthon sees them, so it can't benefit from the compiler. <code>wybthon.html</code> is the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;html&lt;/span&gt;" href="../../api/wybthon/#wybthon.html"><code>html</code></a> template function, not a module.</p>
-<p><strong>Fix:</strong> write markup as templates, <code>html(t'&lt;div class="card"&gt;{title}&lt;/div&gt;')</code>; <code>&lt;svg&gt;</code> works in a template too. Where code builds the markup (a generated form, a recursive tree, a computed tag), use <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;h&lt;/span&gt;" href="../../api/vnode/#wybthon.vnode.h"><code>h(tag, props, *children)</code></a>. See <a href="../../concepts/templates/">Templates</a>.</p>
-</details>
-<details class="bug">
-<summary>Pyodide fails to load</summary>
-<p><strong>Symptoms:</strong> the page renders nothing; the browser console shows a network error or an <code>Importing pyodide failed</code> message.</p>
-<p><strong>Likely causes:</strong></p>
-<ul>
-<li>The CDN URL referenced from your <code>index.html</code> is unreachable (offline development, corporate firewall, ad blocker).</li>
-<li>You bumped the Pyodide version but the matching <code>pyodide.js</code> and <code>pyodide.asm.wasm</code> files weren't refreshed together.</li>
-</ul>
-<p><strong>Fix:</strong></p>
-<ol>
-<li>Check the network tab and confirm the Pyodide assets return <code>200</code>.</li>
-<li>Try loading from a local copy by self-hosting the Pyodide release that matches your <code>pyodide.js</code> URL.</li>
-<li>If using a corporate CDN, allowlist the Pyodide host(s) and the <code>*.wasm</code> content type.</li>
-</ol>
-</details>
-<details class="bug">
-<summary><code>mkdocs build --strict</code> fails after updating docs</summary>
-<p><strong>Symptoms:</strong> the docs site builds locally with <code>mkdocs serve</code> but <code>mkdocs build --strict</code> fails.</p>
-<p><strong>Likely cause:</strong> an unresolved cross-reference (for example a typo in a <code>[label][wybthon.symbol]</code> link, or a link to a name that was removed in the API overhaul) or an unused <code>nav</code> entry.</p>
-<p><strong>Fix:</strong> read the warning text. <code>mkdocstrings</code> reports the exact symbol it couldn't find, so update the page or the symbol's docstring accordingly. If the broken link is intentional (for example, while a feature is in flight), turn the link into plain text or remove it.</p>
-</details>
+<p>Find your error message or symptom below. Each entry gives the cause and the fix. If something fails with no message, look in the browser console first: errors from Python show there with a traceback.</p>
+<h2 id="installing-and-importing">Installing and importing<a class="headerlink" href="#installing-and-importing" title="Permanent link">&para;</a></h2>
+<h3 id="python-version"><code>pip</code> can't install Wybthon, or a <code>t"..."</code> string is a syntax error<a class="headerlink" href="#python-version" title="Permanent link">&para;</a></h3>
+<p>Wybthon needs <strong>Python 3.14</strong>. Install it (<code>uv python install 3.14</code>, for example), create a new virtual environment with it, and install again.</p>
+<h3 id="cannot-import-name"><code>cannot import name ... from 'wybthon'</code><a class="headerlink" href="#cannot-import-name" title="Permanent link">&para;</a></h3>
+<p>Some parts live in their own modules:</p>
+<table>
+<thead>
+<tr>
+<th>Import</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Route</code>, <code>create_router</code>, <code>navigate</code>, <code>use_params</code>, <code>query</code></td>
+<td><code>wybthon.router</code></td>
+</tr>
+<tr>
+<td><code>form_state</code>, <code>bind_text</code>, <code>on_submit</code></td>
+<td><code>wybthon.forms</code></td>
+</tr>
+<tr>
+<td><code>render_to_string</code>, <code>render_to_stream</code></td>
+<td><code>wybthon.server</code></td>
+</tr>
+<tr>
+<td><code>VirtualFor</code></td>
+<td><code>wybthon.virtual</code></td>
+</tr>
+<tr>
+<td><code>map_cooperative</code></td>
+<td><code>wybthon.scheduling</code></td>
+</tr>
+<tr>
+<td><code>h</code></td>
+<td><code>wybthon.vnode</code></td>
+</tr>
+</tbody>
+</table>
+<p>If the name is in an older tutorial, it may have been removed:</p>
+<table>
+<thead>
+<tr>
+<th>Removed</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>div</code>, <code>p</code>, <code>button</code>, and other element functions</td>
+<td>An <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;html&lt;/span&gt;" href="../../api/wybthon/#wybthon.html"><code>html</code></a> template</td>
+</tr>
+<tr>
+<td><code>Link</code></td>
+<td>A plain <code>&lt;a href="/path"&gt;</code>, with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;use_link_state&lt;/span&gt;" href="../../api/router/#wybthon.router.use_link_state"><code>use_link_state</code></a> to style the active one</td>
+</tr>
+<tr>
+<td><code>Router(routes)</code></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_router&lt;/span&gt;" href="../../api/router/#wybthon.router.create_router"><code>create_router(routes)</code></a>, and then <code>router()</code></td>
+</tr>
+<tr>
+<td><code>use_query</code>, <code>use_hash</code>, <code>current_path</code></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;use_search_params&lt;/span&gt;" href="../../api/router/#wybthon.router.use_search_params"><code>use_search_params</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;use_location&lt;/span&gt;" href="../../api/router/#wybthon.router.use_location"><code>use_location</code></a></td>
+</tr>
+<tr>
+<td><code>prop(0)</code>, <code>prop(default=0)</code></td>
+<td>An ordinary default, such as <code>count: int = 0</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../changelog/">changelog</a> says when each one changed.</p>
 <h2 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h2>
-<details class="bug">
-<summary><code>TemplateError: {count() * 2} was evaluated once instead of becoming reactive, because this template wasn't compiled</code></summary>
-<p><strong>Symptoms:</strong> in dev mode, calling <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;html&lt;/span&gt;" href="../../api/wybthon/#wybthon.html"><code>html</code></a> raises <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;TemplateError&lt;/span&gt;" href="../../api/wybthon/#wybthon.TemplateError"><code>TemplateError</code></a> naming an interpolation, followed by the template:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>{count() * 2} was evaluated once instead of becoming reactive, because this template wasn't compiled.
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>Templates compile automatically in modules imported after wybthon, in wyb build and wyb dev, and under
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pytest; run a script with `wyb run script.py`, or wrap the expression in a lambda.
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  in template: t'&lt;p&gt;{...}&lt;/p&gt;'
+<h3 id="not-compiled"><code>... was evaluated once instead of becoming reactive, because this template wasn't compiled</code><a class="headerlink" href="#not-compiled" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>TemplateError: {count() * 2} was evaluated once instead of becoming reactive, because this
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>template wasn't compiled.
 </span></code></pre></div>
-<p><strong>Likely cause:</strong> Wybthon's compiler turns each dynamic interpolation (one with a call, an attribute access, or a subscript) into a getter before the module runs. This template reached <code>html()</code> without being compiled, so Python had already evaluated <code>count() * 2</code> once, and the markup would silently stop updating. The import hook that <code>import wybthon</code> installs only compiles modules imported after it, so templates go uncompiled when they're written in a script run directly with <code>python script.py</code>, typed at a REPL, built with <code>exec</code>, or in a module that was already loading when <code>wybthon</code> was first imported (for example <code>python -c "import app"</code>, where <code>app.py</code> is the first module to import <code>wybthon</code>).</p>
-<p><strong>Fix:</strong> run scripts with <code>wyb run script.py</code> instead of <code>python script.py</code>; it compiles the script and everything it imports. Otherwise, import <code>wybthon</code> before the modules that contain templates. <code>wyb build</code> and <code>wyb dev</code> compile the whole application. Tests are compiled by the pytest plugin, and code that builds a module's source at run time can compile it with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;compile_source&lt;/span&gt;" href="../../api/compiler/#wybthon.compiler.compile_source"><code>compile_source</code></a> before <code>exec</code>. At a REPL, wrap the expression in a lambda, <code>{(lambda: count() * 2)}</code>, or pass the accessor itself, <code>{count}</code>. See <a href="../../concepts/compiler/">The compiler</a>.</p>
-</details>
-<details class="bug">
-<summary><code>SyntaxError: t-string: lambda expressions are not allowed without parentheses</code></summary>
-<p><strong>Symptoms:</strong> the module containing a template fails to import, pointing at a <code>lambda</code> inside <code>{...}</code>, such as <code>html(t"&lt;button onclick={lambda: set_open(False)}&gt;Close&lt;/button&gt;")</code>.</p>
-<p><strong>Likely cause:</strong> Python's grammar doesn't allow a bare <code>lambda</code> in a t-string (or f-string) interpolation, because its <code>:</code> would start a format spec. The error comes from Python itself, before Wybthon runs.</p>
-<p><strong>Fix:</strong> give the handler a name, or wrap the lambda in parentheses:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">wybthon</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_signal</span><span class="p">,</span> <span class="n">html</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">is_open</span><span class="p">,</span> <span class="n">set_open</span> <span class="o">=</span> <span class="n">create_signal</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">():</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="n">set_open</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"&lt;button onclick=</span><span class="si">{</span><span class="n">close</span><span class="si">}</span><span class="s2">&gt;Close&lt;/button&gt;"</span><span class="p">)</span>  <span class="c1"># a named handler</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"&lt;button onclick=</span><span class="si">{</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span><span class="w"> </span><span class="n">set_open</span><span class="p">(</span><span class="kc">False</span><span class="p">))</span><span class="si">}</span><span class="s2">&gt;Close&lt;/button&gt;"</span><span class="p">)</span>  <span class="c1"># parentheses</span>
+<p>Components fail in the same way:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>TypeError: Component Counter takes props as parameters, which only Wybthon's compiler makes
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>reactive, and its module wasn't compiled.
 </span></code></pre></div>
-<p>Values don't need a lambda at all: the compiler keeps <code>{count() * 2}</code> and <code>class={"on" if active() else ""}</code> reactive as written. A lambda passed as an argument inside the interpolation is fine, because it's already inside parentheses: <code>{For(todos(), lambda todo, i: row(todo))}</code>.</p>
-</details>
-<details class="bug">
-<summary><code>TemplateError: &lt;tr&gt; can't be a child of &lt;table&gt; (add a &lt;tbody&gt;)</code></summary>
-<p><strong>Symptoms:</strong> importing a module fails with a <code>SyntaxError</code> at a template's file and line, or (for a template that wasn't compiled) calling <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;html&lt;/span&gt;" href="../../api/wybthon/#wybthon.html"><code>html</code></a> raises <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;TemplateError&lt;/span&gt;" href="../../api/wybthon/#wybthon.TemplateError"><code>TemplateError</code></a> the first time it runs. The message names the problem and quotes the template:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>&lt;tr&gt; can't be a child of &lt;table&gt; (add a &lt;tbody&gt;)
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  in template: t'&lt;table&gt;&lt;tr&gt;&lt;td&gt;{...}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;' (views.py, line 3)
+<p>Wybthon compiles templates and components as their module is imported, and this module was loaded some other way. Find your case:</p>
+<table>
+<thead>
+<tr>
+<th>What you did</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ran <code>python script.py</code></td>
+<td>Run <code>wyb run script.py</code></td>
+</tr>
+<tr>
+<td>Imported your module before anything imported <code>wybthon</code></td>
+<td>Import <code>wybthon</code> first</td>
+</tr>
+<tr>
+<td>Imported an application module at the top of a test</td>
+<td>Add <code>import wybthon</code> to <code>conftest.py</code>. See <a href="../../guides/testing/#set-up-the-project">Testing</a>.</td>
+</tr>
+<tr>
+<td>Typed a template at a prompt, or passed it to <code>exec</code> or <code>runPython</code></td>
+<td>Move it to a module, or call <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;compile_source&lt;/span&gt;" href="../../api/compiler/#wybthon.compiler.compile_source"><code>compile_source</code></a> on the code first</td>
+</tr>
+<tr>
+<td>Used <code>from wybthon import *</code></td>
+<td>Import the names you use. The compiler looks for them by name.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="missing-runtime"><code>name '__wybthon__' is not defined</code><a class="headerlink" href="#missing-runtime" title="Permanent link">&para;</a></h3>
+<p>A module without any <code>html(t"...")</code> can hit <a href="https://github.com/wybthon/wybthon/issues/89">a compiler bug</a> when it passes a component call to a control, as in <code>Loading(Home(), fallback="Loading...")</code>. Put the call in a template:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">app</span><span class="p">():</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="k">return</span> <span class="nf">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"</span><span class="si">{</span><span class="nc">Loading</span><span class="p">(</span><span class="nc">Home</span><span class="p">(),</span><span class="w"> </span><span class="n">fallback</span><span class="o">=</span><span class="s1">'Loading...'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
-<p><strong>Likely cause:</strong> the markup is malformed, or the browser's HTML parser would silently rearrange it. The compiler checks each template when it compiles the module, so the error names the file and line. Wybthon clones exactly the nodes the template describes, so it rejects markup that wouldn't parse back to the same tree. Other messages you may see:</p>
-<ul>
-<li><code>&lt;div&gt; can't be inside &lt;p&gt;; the HTML parser would close the &lt;p&gt;</code>: block content inside a paragraph. Use a <code>&lt;div&gt;</code> for the outer element, or an inline element inside.</li>
-<li><code>&lt;a&gt; can't be nested inside another &lt;a&gt;</code>: links, buttons, and forms can't contain themselves, even through other elements.</li>
-<li><code>Closing tag &lt;/div&gt; doesn't match &lt;span&gt;</code>: a missing or misordered closing tag.</li>
-<li>Text directly inside <code>&lt;tbody&gt;</code> or another table section, a <code>&lt;li&gt;</code> directly inside a <code>&lt;li&gt;</code>, and an interpolation inside <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, or <code>&lt;textarea&gt;</code> are rejected too.</li>
-</ul>
-<p><strong>Fix:</strong> write the markup the parser expects, for example <code>&lt;table&gt;&lt;tbody&gt;&lt;tr&gt;...&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;</code>. Give a <code>&lt;textarea&gt;</code> its value with <code>value={...}</code>. See <a href="../../concepts/templates/#markup-the-parser-would-rewrite-is-an-error">Templates</a>.</p>
-</details>
-<details class="bug">
-<summary>A template attribute such as <code>class_</code> shows up literally in the DOM</summary>
-<p><strong>Symptoms:</strong> the rendered element has an attribute named <code>class_</code> or <code>html_for</code>, and no class or label association.</p>
-<p><strong>Likely cause:</strong> templates use HTML attribute names. The Python spellings (<code>class_</code>, <code>html_for</code>, <code>aria_label</code>) belong to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;h&lt;/span&gt;" href="../../api/vnode/#wybthon.vnode.h"><code>h()</code></a> props.</p>
-<p><strong>Fix:</strong> write <code>class</code>, <code>for</code>, and <code>aria-label</code> in templates. Event attributes accept <code>onclick</code>, <code>onClick</code>, and <code>on:click</code>. A spread (<code>&lt;input {attrs}&gt;</code>) is the exception: its mapping uses <code>h()</code>'s Python names, such as <code>on_input</code> and <code>aria_label</code>.</p>
-</details>
-<details class="bug">
-<summary>A component tag receives a dict, or its props aren't checked by my type checker</summary>
-<p><strong>Symptoms:</strong> a plain function used as <code>&lt;{fn} ...&gt;</code> gets one dictionary argument instead of keyword arguments, or pyright doesn't flag a misspelled prop in <code>&lt;{Card} titel="Hi" /&gt;</code>.</p>
-<p><strong>Likely cause:</strong> the tag form calls a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-module&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-module-name&quot;&gt;component&lt;/span&gt;" href="../../api/component/#wybthon.component"><code>@component</code></a> with keyword props. Any other callable is called the way its signature takes children: with a <code>children</code> keyword (<code>Show</code>, <code>Loading</code>), with positional children (<code>Errored</code>, context providers), or, for a function whose only parameter is the props, with the props dictionary. A type checker run on its own can't see inside the template string, so it doesn't check tag props; <code>wyb check</code> does, by checking each <code>&lt;{Card} title=...&gt;</code> as a <code>Card(title=...)</code> call, and dev mode checks them at run time.</p>
-<p><strong>Fix:</strong> decorate the function with <code>@component</code> and declare its props as parameters, run <code>wyb check</code> to type-check tags, or call the component inside an interpolation (<code>{Errored(Feed(), fallback=oops)}</code>), which is type-checked like any other call. The compiler still passes getters for the call's dynamic arguments, so <code>{Card(title=user().name)}</code> stays reactive.</p>
-</details>
-<h2 id="components-and-props">Components and props<a class="headerlink" href="#components-and-props" title="Permanent link">&para;</a></h2>
-<details class="bug">
-<summary><code>TypeError: Card() got unexpected prop(s): ...</code> or <code>is missing required prop(s): ...</code></summary>
-<p><strong>Symptoms:</strong> calling a component raises <code>TypeError</code> at the call site in dev mode.</p>
-<p><strong>Likely cause:</strong> the call passes a keyword the component has no parameter for (often a typo), or leaves out a parameter with no default. A component accepts only the parameters it declares, so it takes <code>children</code> only when it has a <code>children</code> parameter, and <code>key</code> is rejected like any other unknown name (components don't take <code>key=</code>). A <code>**rest</code> parameter collects every keyword the component doesn't declare.</p>
-<p><strong>Fix:</strong> fix the name, add the parameter, or give it a default (<code>body: str = ""</code>). To pass content, declare <code>children: Children = None</code>. To remount a component when a value changes, replace <code>key=</code> with a keyed <code>Show</code>: <code>{Show(doc_id(), lambda id: DocumentView(doc_id=id), keyed=True)}</code>. Pyright and mypy report unexpected and missing props before you run the code; see the <a href="../../guides/typing/">typing guide</a>.</p>
-</details>
-<details class="bug">
-<summary><code>SyntaxError: 'title' is a component parameter, which is a read-only prop; assign to a new name</code></summary>
-<p><strong>Symptoms:</strong> importing a module fails with a <code>SyntaxError</code> at a line inside an <code>@component</code> function, such as <code>title = title.strip()</code> or <code>count += 1</code>.</p>
-<p><strong>Likely cause:</strong> a component's parameters are its props, and props are read-only. The compiler rewrites every read of a parameter into a tracked read of the parent's current value, so it rejects anything that rebinds one: assignment, augmented assignment, <code>del</code>, a <code>for</code> target, an <code>import</code>, an <code>except ... as</code>, or a <code>nonlocal</code> declaration in a nested function (which gets the message <code>it can't be nonlocal</code>).</p>
-<p><strong>Fix:</strong> put the derived value in a new name, and compute it where it stays reactive:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">wybthon</span><span class="w"> </span><span class="kn">import</span> <span class="n">component</span><span class="p">,</span> <span class="n">create_memo</span><span class="p">,</span> <span class="n">create_signal</span><span class="p">,</span> <span class="n">html</span><span class="p">,</span> <span class="n">untrack</span>
+<h3 id="bare-lambda"><code>t-string: lambda expressions are not allowed without parentheses</code><a class="headerlink" href="#bare-lambda" title="Permanent link">&para;</a></h3>
+<p>Python reads the colon in <code>{lambda: save()}</code> as the start of a format. Name the handler, or add parentheses:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">wybthon</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_signal</span><span class="p">,</span> <span class="n">html</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nd">@component</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">Greeting</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">initial</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">):</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">clean</span> <span class="o">=</span> <span class="n">create_memo</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>  <span class="c1"># derived, stays reactive</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">count</span><span class="p">,</span> <span class="n">set_count</span> <span class="o">=</span> <span class="n">create_signal</span><span class="p">(</span><span class="n">untrack</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">initial</span><span class="p">))</span>  <span class="c1"># local state seeded once</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="k">return</span> <span class="n">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"&lt;p&gt;Hello, </span><span class="si">{</span><span class="n">clean</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">count</span><span class="p">()</span><span class="si">}</span><span class="s2">)&lt;/p&gt;"</span><span class="p">)</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">is_open</span><span class="p">,</span> <span class="n">set_open</span> <span class="o">=</span> <span class="nf">create_signal</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">():</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="nf">set_open</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nf">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"</span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">onclick</span><span class="o">=</span><span class="si">{</span><span class="n">close</span><span class="si">}</span><span class="p">&gt;</span>Close<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nf">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"</span><span class="p">&lt;</span><span class="nt">button</span><span class="w"> </span><span class="na">onclick</span><span class="o">=</span><span class="si">{</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span><span class="w"> </span><span class="nf">set_open</span><span class="p">(</span><span class="kc">False</span><span class="p">))</span><span class="si">}</span><span class="p">&gt;</span>Close<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
-<p>A nested function, lambda, comprehension, or class that binds the same name has its own variable, which shadows the parameter as normal Python scoping does.</p>
-</details>
-<details class="bug">
-<summary><code>SyntaxError: Component Card can't take *args</code></summary>
-<p><strong>Symptoms:</strong> importing a module fails with a <code>SyntaxError</code> that ends <code>declare a `children` parameter for its content</code>.</p>
-<p><strong>Likely cause:</strong> the component declares a <code>*args</code> parameter. Positional arguments bind to parameters as in an ordinary call (<code>Greeting("Ada")</code> is <code>Greeting(name="Ada")</code>), so they can't collect children.</p>
-<p><strong>Fix:</strong> declare <code>children: Children = None</code> (from <code>wybthon</code>) and place <code>{children}</code> in the markup. Callers pass children as nested markup in the tag form, with the <code>children=</code> keyword, or with item syntax: <code>Card(title="Hi")[html(t"&lt;p&gt;a&lt;/p&gt;"), html(t"&lt;p&gt;b&lt;/p&gt;")]</code>. To accept arbitrary keyword props, use <code>**rest</code> instead.</p>
-</details>
-<details class="bug">
-<summary><code>SyntaxError: Component Badge can't take positional-only parameters</code></summary>
-<p><strong>Symptoms:</strong> importing a module fails with a <code>SyntaxError</code> that ends <code>so remove the `/`</code>.</p>
-<p><strong>Likely cause:</strong> the component's signature has a <code>/</code>. A component tag passes every prop by name (<code>&lt;{Badge} text="New" /&gt;</code>), so a prop can't be positional-only.</p>
-<p><strong>Fix:</strong> remove the <code>/</code>. Callers can still pass the parameter positionally (<code>Badge("New")</code>).</p>
-</details>
-<details class="bug">
-<summary><code>TypeError: Component X takes props as parameters, which only Wybthon's compiler makes reactive, and its module wasn't compiled</code></summary>
-<p><strong>Symptoms:</strong> in dev mode, calling a component that has parameters raises this <code>TypeError</code>.</p>
-<p><strong>Likely cause:</strong> Wybthon's compiler turns a component's parameters into tracked reads of its props, and this component's module wasn't compiled. The causes are the same as for an uncompiled template: a script run directly with <code>python script.py</code>, code typed at a REPL or built with <code>exec</code>, or a module that was already loading when <code>wybthon</code> was first imported. Outside dev mode, an uncompiled component runs with its props' current values, which never update.</p>
-<p><strong>Fix:</strong> run scripts with <code>wyb run script.py</code>, or import <code>wybthon</code> before the modules that define components. <code>wyb build</code>, <code>wyb dev</code>, and the pytest plugin compile everything. Code that builds a module's source at run time can compile it with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;compile_source&lt;/span&gt;" href="../../api/compiler/#wybthon.compiler.compile_source"><code>compile_source</code></a> before <code>exec</code>. See <a href="../../concepts/compiler/">The compiler</a>.</p>
-</details>
-<details class="bug">
-<summary><code>TypeError: prop() takes 0 positional arguments</code> or <code>prop() got an unexpected keyword argument 'default'</code></summary>
-<p><strong>Likely cause:</strong> <code>prop(0)</code> passes a default positionally, or <code>prop(default=0)</code> uses a keyword that no longer exists. <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;prop&lt;/span&gt;" href="../../api/wybthon/#wybthon.prop"><code>prop</code></a> takes only <code>default_factory=</code>.</p>
-<p><strong>Fix:</strong> most parameters don't need <code>prop()</code>: write an ordinary default (<code>step: int = 1</code>). Use <code>prop(default_factory=list)</code> for a mutable default, which runs once per component instance: <code>def TagList(tags: list[str] = prop(default_factory=list))</code>.</p>
-</details>
-<details class="bug">
-<summary>A callback prop runs when it's read, or returns <code>None</code></summary>
-<p><strong>Symptoms:</strong> reading the <code>on_save</code> parameter calls the function (and returns its result), or <code>render_row</code> returns a value instead of the function the parent passed.</p>
-<p><strong>Likely cause:</strong> reading a parameter unwraps an accessor or zero-argument function, so a prop the parent passes as <code>{user().name}</code> or as a signal reads as the value. A parameter whose annotation is callable (<code>Callable[...]</code> or <code>Accessor[...]</code>, alone or in a union with <code>None</code>) is exempt, and returns what the parent passed. A callback parameter annotated <code>Any</code> or <code>object</code>, or not annotated at all, isn't.</p>
-<p><strong>Fix:</strong> annotate callback parameters as callables: <code>on_save: Callable[[], None] | None = None</code>. See the <a href="../../guides/typing/">typing guide</a>.</p>
-</details>
-<details class="bug">
-<summary>The error fallback shows an accessor instead of the message</summary>
-<p><strong>Symptoms:</strong> an <code>Errored</code> fallback renders something like <code>&lt;wybthon.error_boundary._ErrorAccessor object at 0x...&gt;</code> where the error message should be.</p>
-<p><strong>Likely cause:</strong> the fallback's <code>err</code> argument is an accessor, as in Solid 2.0, and <code>str(err)</code> formats the accessor itself.</p>
-<p><strong>Fix:</strong> call it inside the template, <code>html(t"&lt;p&gt;Error: {err()}&lt;/p&gt;")</code>, which the compiler keeps reactive, or call it in code that needs the exception itself.</p>
-</details>
-<h2 id="reactive-bugs">Reactive bugs<a class="headerlink" href="#reactive-bugs" title="Permanent link">&para;</a></h2>
-<details class="bug">
-<summary><code>WriteInScopeError: Cannot write a signal inside a tracking scope</code></summary>
-<p><strong>Symptoms:</strong> a <code>WriteInScopeError</code> is raised from a <code>set_*</code> call made inside a memo body, a <code>create_tracked_effect</code>, a reactive hole (an expression in a template), or a store setter called from one of those.</p>
-<p><strong>Likely cause:</strong> writing a signal from a tracking scope is almost always a bug: it either creates a feedback loop or hides a value that should be derived.</p>
-<p><strong>Fix:</strong> derive the value with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_memo&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_memo"><code>create_memo</code></a> (or <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_projection&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_projection"><code>create_projection</code></a> for stores) instead of writing it, or move the write into the untracked <code>apply</code> stage of a split effect, <code>create_effect(compute, apply)</code>, an event handler, or an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;action&lt;/span&gt;" href="../../api/wybthon/#wybthon.action"><code>action</code></a>. The check only runs in dev mode, but leaving the write in place means the bug ships silently; fix it rather than calling <code>set_dev_mode(False)</code>.</p>
-</details>
-<details class="bug">
-<summary>A component reads a prop or signal but doesn't update</summary>
-<p><strong>Symptoms:</strong> the console shows <code>[wybthon] Warning: Component &lt;X&gt; read reactive value prop '&lt;name&gt;' at the top level of its body.</code> during the first render, and the value never changes afterwards.</p>
-<p><strong>Likely cause:</strong> you read a parameter or a signal in the component body before returning the tree, for example <code>label = title.upper()</code> or <code>total = count() * 2</code>. Components run once, so that read isn't tracked and its value is frozen. A parameter is reactive everywhere else (in the markup, a handler, a memo, an effect, or a nested function); only a read at the top level of the body is a one-time read.</p>
-<p><strong>Fix:</strong> move the read into the template, where the compiler keeps it reactive (<code>&lt;span&gt;{title.upper()}&lt;/span&gt;</code>), or derive it with <code>create_memo(lambda: title.upper())</code>. If a one-time read is what you want (seeding local state, for example), make it explicit with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;untrack&lt;/span&gt;" href="../../api/wybthon/#wybthon.untrack"><code>untrack</code></a>, <code>create_signal(untrack(lambda: initial))</code>, or <code>count.peek()</code> for a signal; both silence the warning. Reading a prop the parent passed as a constant doesn't warn.</p>
-</details>
-<details class="bug">
-<summary>My signal read shows the old value right after I set it</summary>
-<p><strong>Symptoms:</strong> <code>set_count(1); assert count() == 1</code> fails; <code>count()</code> still returns <code>0</code>.</p>
-<p><strong>Likely cause:</strong> writes are <strong>staged</strong>. The setter records the new value, and reads return the committed value until the next flush. In the browser that happens automatically (a microtask, and at the end of every event handler), but synchronous test code observes the state before the flush.</p>
-<p><strong>Fix:</strong> call <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flush&lt;/span&gt;" href="../../api/wybthon/#wybthon.flush"><code>flush</code></a> after your writes in tests and scripts. Inside a handler, use a functional update (<code>set_count(lambda n: n + 1)</code>) when the next write depends on the previous one; updaters see the staged value.</p>
-</details>
-<details class="bug">
-<summary>My effect didn't run when I created it</summary>
-<p><strong>Symptoms:</strong> <code>create_tracked_effect(lambda: print(count()))</code> prints nothing until something changes (or until you call <code>flush()</code>).</p>
-<p><strong>Likely cause:</strong> the first run of <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_effect&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_effect"><code>create_effect</code></a> is deferred to the effect phase of the next flush, after the DOM commit, so effects created in a component body observe the mounted DOM.</p>
-<p><strong>Fix:</strong> in tests, call <code>flush()</code> after creating the effect. In components, this is the behavior you want; use <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;on_settled&lt;/span&gt;" href="../../api/wybthon/#wybthon.on_settled"><code>on_settled</code></a> for one-time post-mount work and <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;untrack&lt;/span&gt;" href="../../api/wybthon/#wybthon.untrack"><code>untrack</code></a> for a synchronous read during setup.</p>
-</details>
-<details class="bug">
-<summary><code>NotReadyError: Async computation has no value yet</code></summary>
-<p><strong>Symptoms:</strong> calling an async memo (one whose body is <code>async def</code>) from an event handler, a component body, or plain script code raises <code>NotReadyError</code>. Or, in the tree, a hole that reads the memo renders nothing and no loading indicator appears.</p>
-<p><strong>Likely cause:</strong> the read happened before the memo produced its first value. Inside a hole, memo, or effect the framework handles this: the reader stays pending and the nearest <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;Loading&lt;/span&gt;" href="../../api/wybthon/#wybthon.Loading"><code>Loading</code></a> boundary shows its fallback. Without a <code>Loading</code> above it, the hole simply stays empty until the value arrives; outside any tracking scope the exception surfaces to your code.</p>
-<p><strong>Fix:</strong> wrap the consuming subtree in <code>Loading(..., fallback=...)</code>. To read from imperative code, use <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;latest&lt;/span&gt;" href="../../api/wybthon/#wybthon.latest"><code>latest</code></a> (returns the stale value or <code>None</code>), guard with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;is_pending&lt;/span&gt;" href="../../api/wybthon/#wybthon.is_pending"><code>is_pending</code></a>, or <code>await resolve(memo)</code> in async code.</p>
-</details>
-<details class="bug">
-<summary><code>ContextNotFoundError</code> from <code>use_context</code></summary>
-<p><strong>Symptoms:</strong> <code>use_context(Theme)</code> raises <code>ContextNotFoundError: use_context(Context(Theme)) found no provider above the caller and the context has no default.</code></p>
-<p><strong>Likely causes:</strong></p>
+<p>Values don't need a lambda. <code>{count() * 2}</code> stays up to date as written.</p>
+<h3 id="markup-errors"><code>&lt;tr&gt; can't be a child of &lt;table&gt;</code>, and other markup errors<a class="headerlink" href="#markup-errors" title="Permanent link">&para;</a></h3>
+<p>A browser rearranges some invalid HTML without telling you. Wybthon rejects it, with the file and line:</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;tr&gt; can't be a child of &lt;table&gt; (add a &lt;tbody&gt;)</code></td>
+<td>Put the rows in a <code>&lt;tbody&gt;</code></td>
+</tr>
+<tr>
+<td><code>&lt;div&gt; can't be inside &lt;p&gt;</code></td>
+<td>Use a <code>&lt;div&gt;</code> outside, or a <code>&lt;span&gt;</code> inside</td>
+</tr>
+<tr>
+<td><code>&lt;a&gt; can't be nested inside another &lt;a&gt;</code></td>
+<td>Take one link out. The same goes for buttons and forms.</td>
+</tr>
+<tr>
+<td><code>Closing tag &lt;/div&gt; doesn't match &lt;span&gt;</code></td>
+<td>Close the inner element first</td>
+</tr>
+<tr>
+<td><code>&lt;textarea&gt; takes static text only</code></td>
+<td>Set its value with <code>value={text()}</code></td>
+</tr>
+</tbody>
+</table>
+<p><a href="../../concepts/templates/">Templates</a> has the complete rules.</p>
+<h3 id="onclick"><code>Write the event handler 'onClick' as onclick-style HTML</code><a class="headerlink" href="#onclick" title="Permanent link">&para;</a></h3>
+<p>Templates use HTML's names: <code>onclick</code>, <code>oninput</code>, <code>onkeydown</code>. <code>on:click</code> attaches a listener straight to the element.</p>
+<h3 id="python-attribute-names"><code>class_</code> or <code>html_for</code> shows up in the page<a class="headerlink" href="#python-attribute-names" title="Permanent link">&para;</a></h3>
+<p>In a template, write HTML's names: <code>class</code>, <code>for</code>, and <code>aria-label</code>. The Python spellings are for props you build in code, for <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;h&lt;/span&gt;" href="../../api/vnode/#wybthon.vnode.h"><code>h</code></a> or a spread such as <code>&lt;input {attrs}&gt;</code>.</p>
+<h3 id="boolean-attributes">An attribute says <code>disabled="false"</code><a class="headerlink" href="#boolean-attributes" title="Permanent link">&para;</a></h3>
+<p>The value is the string <code>"false"</code>, and any string turns a boolean attribute on. Pass <code>False</code> or <code>None</code> to remove the attribute.</p>
+<h2 id="components-and-props">Components and props<a class="headerlink" href="#components-and-props" title="Permanent link">&para;</a></h2>
+<h3 id="props"><code>got unexpected prop(s)</code>, or <code>is missing required prop(s)</code><a class="headerlink" href="#props" title="Permanent link">&para;</a></h3>
+<p>The call doesn't match the component's parameters. Check the spelling first. Then:</p>
 <ul>
-<li>The provider isn't an ancestor in the <em>reactive</em> tree: <code>Theme(value, *children)</code> must wrap the component that reads it.</li>
-<li><code>use_context</code> was called outside any reactive scope (module level, or after an <code>await</code> without restoring the owner).</li>
-<li>The context was created without a default.</li>
+<li>For content between tags, declare <code>children: Children = None</code>.</li>
+<li>To accept any other attribute, declare <code>**rest</code>.</li>
+<li>To make a prop optional, give it a default.</li>
+<li>If the unexpected prop is <code>key</code>, remove it. To start a component over when a value changes, use <code>{Show(doc_id(), lambda current: Editor(doc_id=current), keyed=True)}</code>.</li>
 </ul>
-<p><strong>Fix:</strong> move the provider above the reader; capture <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;get_owner&lt;/span&gt;" href="../../api/wybthon/#wybthon.get_owner"><code>get_owner</code></a> before an <code>await</code> and call <code>use_context</code> inside <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;run_with_owner&lt;/span&gt;" href="../../api/wybthon/#wybthon.run_with_owner"><code>run_with_owner</code></a>; or pass a <code>default=</code> to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_context&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_context"><code>create_context</code></a> when a missing provider is acceptable.</p>
-</details>
-<details class="bug">
-<summary><code>For</code> rendered once and never updated</summary>
-<p><strong>Symptoms:</strong> the list renders correctly the first time, then stops responding to updates. The console shows <code>[wybthon] Warning: For received a plain list for</code>each=<code>.</code></p>
-<p><strong>Likely cause:</strong> <code>For</code> was called in ordinary Python code with the list's current value, <code>For(items(), row)</code>, so it received a plain list. Inside a template the compiler passes a getter instead, which is why <code>{For(items(), row)}</code> works there.</p>
-<p><strong>Fix:</strong> write the call inside the template, <code>html(t"&lt;ul&gt;{For(items(), row)}&lt;/ul&gt;")</code>, or pass the accessor itself in Python code: <code>For(items, row)</code> (the getter from <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_signal&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_signal"><code>create_signal</code></a>, a memo, or a store list). If the row callback needs the item to be live, use <code>keyed=False</code> or a key function so it receives an item accessor.</p>
-</details>
-<details class="bug">
-<summary>An effect fires forever or <code>reactive update did not stabilize</code></summary>
-<p><strong>Symptoms:</strong> the browser freezes, or a <code>RuntimeError: Wybthon: reactive update did not stabilize</code> is raised from <code>flush()</code>.</p>
-<p><strong>Likely cause:</strong> an effect writes a signal it also reads, so every flush dirties it again.</p>
-<p><strong>Fix:</strong> split the effect into <code>create_effect(compute, apply)</code> so the write happens in the untracked <code>apply</code> stage against a value that doesn't feed back, or replace the effect with a memo.</p>
-</details>
-<h2 id="dom-and-events">DOM and events<a class="headerlink" href="#dom-and-events" title="Permanent link">&para;</a></h2>
-<details class="bug">
-<summary>Click handler never fires</summary>
-<p><strong>Symptoms:</strong> no console log, no state change.</p>
-<p><strong>Likely causes:</strong></p>
+<p><a href="../../guides/typing/#checking-tag-props-with-wyb-check"><code>wyb check</code></a> finds these mistakes before you run the app.</p>
+<h3 id="read-only-props"><code>'title' is a component parameter, which is a read-only prop</code><a class="headerlink" href="#read-only-props" title="Permanent link">&para;</a></h3>
+<p>A component can't assign to its props. Give the new value its own name, in a memo so that it stays up to date:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">wybthon</span><span class="w"> </span><span class="kn">import</span> <span class="n">component</span><span class="p">,</span> <span class="n">create_memo</span><span class="p">,</span> <span class="n">html</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nd">@component</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">Greeting</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">clean</span> <span class="o">=</span> <span class="nf">create_memo</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">name</span><span class="o">.</span><span class="nf">strip</span><span class="p">())</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="k">return</span> <span class="nf">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"</span><span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Hello, <span class="si">{</span><span class="nf">clean</span><span class="p">()</span><span class="si">}</span><span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span><span class="s2">"</span><span class="p">)</span>
+</span></code></pre></div>
+<h3 id="component-signature"><code>can't take *args</code>, or <code>can't take positional-only parameters</code><a class="headerlink" href="#component-signature" title="Permanent link">&para;</a></h3>
+<p>Tags pass props by name, so a component's parameters need names. Replace <code>*args</code> with <code>children: Children = None</code>, and remove a <code>/</code>.</p>
+<h3 id="read-once">The page doesn't update when a prop or signal changes<a class="headerlink" href="#read-once" title="Permanent link">&para;</a></h3>
+<p>A component's body runs once, so a value read there never changes. In dev mode, Wybthon warns about it:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>WybthonWarning: Component Card read reactive value prop 'title' at the top level of its body.
+</span></code></pre></div>
+<p>Move the read into the markup, or into a memo:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">wybthon</span><span class="w"> </span><span class="kn">import</span> <span class="n">component</span><span class="p">,</span> <span class="n">create_memo</span><span class="p">,</span> <span class="n">html</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nd">@component</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">Card</span><span class="p">(</span><span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">frozen</span> <span class="o">=</span> <span class="n">title</span><span class="o">.</span><span class="nf">upper</span><span class="p">()</span>  <span class="c1"># never updates</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">heading</span> <span class="o">=</span> <span class="nf">create_memo</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">title</span><span class="o">.</span><span class="nf">upper</span><span class="p">())</span>  <span class="c1"># updates</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="k">return</span> <span class="nf">html</span><span class="p">(</span><span class="sa">t</span><span class="s2">"</span><span class="p">&lt;</span><span class="nt">h2</span><span class="w"> </span><span class="na">title</span><span class="o">=</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="p">&gt;</span><span class="si">{</span><span class="nf">heading</span><span class="p">()</span><span class="si">}</span><span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># both update</span>
+</span></code></pre></div>
+<p>To read a value once on purpose, such as an initial value, say so: <code>create_signal(untrack(lambda: initial))</code>.</p>
+<h3 id="callback-props">A callback prop is called too early<a class="headerlink" href="#callback-props" title="Permanent link">&para;</a></h3>
+<p><code>onclick={save(id)}</code> calls <code>save</code> right away. Pass a function: <code>onclick={(lambda: save(id))}</code>, or a named one.</p>
+<p>If you pass a signal or a memo to a component and want the accessor itself, not its value, annotate the parameter as <code>Accessor[int]</code> or another callable type. See <a href="../../guides/typing/#callbacks-and-accessors">Typing</a>.</p>
+<h2 id="signals-and-effects">Signals and effects<a class="headerlink" href="#signals-and-effects" title="Permanent link">&para;</a></h2>
+<h3 id="staged-writes">A signal has its old value right after I set it<a class="headerlink" href="#staged-writes" title="Permanent link">&para;</a></h3>
+<p>Writes apply together when the event handler finishes. To build on a pending write, pass a function: <code>set_count(lambda n: n + 1)</code>. In a test or a script, call <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flush&lt;/span&gt;" href="../../api/wybthon/#wybthon.flush"><code>flush</code></a> after writing.</p>
+<h3 id="write-in-scope"><code>Cannot write a signal inside a tracking scope</code><a class="headerlink" href="#write-in-scope" title="Permanent link">&para;</a></h3>
+<p>A memo or an expression in markup set a signal. That can loop forever, so dev mode raises <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;WriteInScopeError&lt;/span&gt;" href="../../api/wybthon/#wybthon.WriteInScopeError"><code>WriteInScopeError</code></a>. Calculate the value with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_memo&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_memo"><code>create_memo</code></a> instead of storing it. If the write really is a side effect, do it in an event handler, an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;action&lt;/span&gt;" href="../../api/wybthon/#wybthon.action"><code>action</code></a>, or the second function of <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_effect&lt;/span&gt;" href="../../api/wybthon/#wybthon.create_effect"><code>create_effect</code></a>.</p>
+<h3 id="did-not-stabilize"><code>reactive update did not stabilize</code><a class="headerlink" href="#did-not-stabilize" title="Permanent link">&para;</a></h3>
+<p>An effect changes something that it depends on, so it keeps running. Usually, the value should be a memo and the effect shouldn't exist. If you need the effect, make sure that its first function doesn't read what its second function writes.</p>
+<h3 id="effect-timing">An effect didn't run<a class="headerlink" href="#effect-timing" title="Permanent link">&para;</a></h3>
+<p>Effects first run on the next flush, after the page has updated. In a test, call <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flush&lt;/span&gt;" href="../../api/wybthon/#wybthon.flush"><code>flush</code></a>. If an effect ran once and never again, check that its first function reads the signal: only those reads are tracked.</p>
+<h3 id="plain-list"><code>For received a plain list</code><a class="headerlink" href="#plain-list" title="Permanent link">&para;</a></h3>
+<p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;For&lt;/span&gt;" href="../../api/wybthon/#wybthon.For"><code>For</code></a> was called in Python code with a list, which can't tell it about changes. Pass the accessor, <code>For(items, row)</code>, or move the call into a template: <code>{For(items(), row)}</code>.</p>
+<h3 id="not-ready"><code>Async computation has no value yet</code><a class="headerlink" href="#not-ready" title="Permanent link">&para;</a></h3>
+<p>A handler, a script, or the body of a component read an async memo before its data arrived, which raises <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;NotReadyError&lt;/span&gt;" href="../../api/wybthon/#wybthon.NotReadyError"><code>NotReadyError</code></a>.</p>
 <ul>
-<li>The name is misspelled. Templates expect <code>onclick</code>, <code>oninput</code>, <code>onchange</code>, and so on (<code>on:click</code> attaches a native listener instead of a delegated one, and <code>onClick</code> is a compile error); <code>h()</code> props and spreads expect <code>on_click</code>, <code>on_input</code>, and <code>on_change</code>.</li>
-<li>The event type doesn't bubble (<code>focus</code>, <code>blur</code>, <code>mouseenter</code>, <code>scroll</code>); delegation only sees bubbling events.</li>
-<li>The element lives outside every container passed to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;render&lt;/span&gt;" href="../../api/wybthon/#wybthon.render"><code>render</code></a> (for example a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;Portal&lt;/span&gt;" href="../../api/wybthon/#wybthon.Portal"><code>Portal</code></a> mounted into <code>body</code>), so no delegation root receives the event.</li>
-<li>The handler returns a coroutine without scheduling it; nothing happens but no error is raised.</li>
+<li><strong>In markup,</strong> read it inside a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;Loading&lt;/span&gt;" href="../../api/wybthon/#wybthon.Loading"><code>Loading</code></a>. Without one, the spot stays empty until the data arrives.</li>
+<li><strong>In an async function,</strong> <code>await resolve(user)</code>.</li>
+<li><strong>In a handler,</strong> <code>latest(user)</code> returns <code>None</code> while there's no value.</li>
 </ul>
-<p><strong>Fix:</strong> confirm the name, switch to a bubbling type (<code>focusin</code>, <code>mouseover</code>) or attach a native listener through a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;Ref&lt;/span&gt;" href="../../api/wybthon/#wybthon.Ref"><code>Ref</code></a> in <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;on_settled&lt;/span&gt;" href="../../api/wybthon/#wybthon.on_settled"><code>on_settled</code></a>, keep portal targets inside a render container, and schedule async handlers with <code>asyncio.create_task(...)</code> or wrap them in an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;action&lt;/span&gt;" href="../../api/wybthon/#wybthon.action"><code>action</code></a>.</p>
-</details>
-<details class="bug">
-<summary><code>ref.current</code> is <code>None</code> when I read it</summary>
-<p><strong>Symptoms:</strong> <code>ref.current</code> is <code>None</code> inside the component body, but works inside a click handler.</p>
-<p><strong>Likely cause:</strong> you read the ref before the element mounted.</p>
-<p><strong>Fix:</strong> read the ref inside <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;on_settled&lt;/span&gt;" href="../../api/wybthon/#wybthon.on_settled"><code>on_settled</code></a>, an effect, or an event handler; all of them run after the first commit.</p>
-</details>
-<details class="bug">
-<summary>A boolean attribute renders as <code>disabled=\"false\"</code></summary>
-<p><strong>Symptoms:</strong> the element stays disabled even though you passed <code>False</code>.</p>
-<p><strong>Likely cause:</strong> you passed the string <code>"false"</code> rather than the boolean.</p>
-<p><strong>Fix:</strong> pass a real boolean or an accessor returning one. <code>True</code> sets the attribute, and <code>False</code> or <code>None</code> removes it.</p>
-</details>
-<h2 id="dev-server-and-builds">Dev server and builds<a class="headerlink" href="#dev-server-and-builds" title="Permanent link">&para;</a></h2>
-<details class="bug">
-<summary><code>wyb dev</code> says the directory has no <code>wybthon.toml</code></summary>
-<p><strong>Likely cause:</strong> the dev server only serves Wybthon projects; the static-directory mode, <code>--mount</code>, <code>--watch</code>, and <code>/__manifest</code> are gone.</p>
-<p><strong>Fix:</strong> run <code>wyb dev</code> from the project directory (or pass <code>--dir</code>), or create a project with <code>wyb init</code>. See the <a href="../../guides/dev-server/">dev server guide</a>.</p>
-</details>
-<details class="bug">
-<summary>SSE reloads not firing</summary>
-<p><strong>Symptoms:</strong> edits to source files don't trigger a browser refresh.</p>
-<p><strong>Likely causes:</strong></p>
+<h3 id="no-provider"><code>use_context(...) found no provider above the caller</code><a class="headerlink" href="#no-provider" title="Permanent link">&para;</a></h3>
+<p>The component isn't inside the provider, or the context was read outside a component. Wrap an ancestor in <code>Theme(value, ...)</code>, read the context in the component's body, or give the context a default: <code>create_context("light")</code>.</p>
+<h2 id="events-and-elements">Events and elements<a class="headerlink" href="#events-and-elements" title="Permanent link">&para;</a></h2>
+<h3 id="handler-never-runs">A handler never runs<a class="headerlink" href="#handler-never-runs" title="Permanent link">&para;</a></h3>
 <ul>
-<li>The edited file isn't watched. <code>wyb dev</code> watches the application directory, <code>public/</code>, <code>index.html</code>, and <code>wybthon.toml</code>.</li>
-<li>The rebuild failed. The terminal shows the build error, and the previous output keeps serving.</li>
-<li>A reverse proxy in front of the dev server buffers responses and breaks the persistent <code>/__sse</code> connection.</li>
+<li><strong>Check the name.</strong> <code>onclik={save}</code> listens for an event called <code>clik</code>.</li>
+<li><strong>Check whether the event reaches the element.</strong> <code>focus</code>, <code>blur</code>, <code>mouseenter</code>, and <code>scroll</code> go only to the element they happen on. To hear about a child's focus, use <code>onfocusin</code>.</li>
+<li><strong>Check the element.</strong> A disabled button doesn't send clicks.</li>
+<li><strong>Check the console.</strong> A handler that raises is logged there, and the page keeps working.</li>
 </ul>
-<p><strong>Fix:</strong> check the terminal output, ensure <code>/__sse</code> returns <code>text/event-stream</code>, and make sure any proxy supports HTTP/1.1 streaming.</p>
-</details>
-<details class="bug">
-<summary>Deep links return 404 in production</summary>
-<p><strong>Symptoms:</strong> the home page loads, but reloading <code>/users/1</code> on the deployed site returns 404.</p>
-<p><strong>Likely cause:</strong> the static host has no fallback for routes that weren't prerendered.</p>
-<p><strong>Fix:</strong> configure the host to serve <code>200.html</code> for missing extensionless routes, and serve the app beneath the <code>base</code> path it was built for. See the <a href="../../guides/deployment/">deployment guide</a>.</p>
-</details>
-<details class="bug">
-<summary>Dev warnings disappeared after deploying</summary>
-<p><strong>Likely cause:</strong> this is intended. <code>wyb build</code> turns dev mode off before the application imports, so production builds skip development checks (including prop validation) and warnings.</p>
-<p><strong>Fix:</strong> reproduce the problem with <code>wyb dev</code>, which keeps dev mode on.</p>
-</details>
-<h2 id="when-all-else-fails">When all else fails<a class="headerlink" href="#when-all-else-fails" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Reproduce the problem in a unit test with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-module&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-module-name&quot;&gt;testing&lt;/span&gt;" href="../../api/testing/#wybthon.testing"><code>wybthon.testing</code></a>; it renders components in plain CPython.</li>
-<li>Capture a minimal reproduction and <a href="https://github.com/wybthon/wybthon/issues/new">open an issue</a>.</li>
-<li>Turn dev mode off with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_dev_mode&lt;/span&gt;" href="../../api/wybthon/#wybthon.set_dev_mode"><code>set_dev_mode(False)</code></a> only after you've confirmed the warnings aren't pointing at a real bug. Production builds already do.</li>
-</ul>
+<h3 id="ref-is-none"><code>ref.current</code> is <code>None</code><a class="headerlink" href="#ref-is-none" title="Permanent link">&para;</a></h3>
+<p>The element doesn't exist until the component is on the page. Read the ref in <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;on_settled&lt;/span&gt;" href="../../api/wybthon/#wybthon.on_settled"><code>on_settled</code></a>, an effect, or an event handler, and not in the body.</p>
+<h2 id="building-and-serving">Building and serving<a class="headerlink" href="#building-and-serving" title="Permanent link">&para;</a></h2>
+<h3 id="stuck-loading">The page stays on "Loading..."<a class="headerlink" href="#stuck-loading" title="Permanent link">&para;</a></h3>
+<p>The console has the reason. If it's a network error for <code>pyodide.mjs</code>, the browser can't reach <code>cdn.jsdelivr.net</code>. Allow it, or host Pyodide yourself and set <code>pyodide-url</code> in <code>wybthon.toml</code>. If it's a Python traceback, your application raised an error as it started.</p>
+<h3 id="no-project"><code>has no wybthon.toml</code><a class="headerlink" href="#no-project" title="Permanent link">&para;</a></h3>
+<p><code>wyb dev</code> and <code>wyb build</code> work on a project. Run them in its directory, pass <code>--dir</code>, or create one with <code>wyb init</code>. In the wrong directory, <code>wyb build</code> says <code>app-dir must name a directory inside the project</code>.</p>
+<h3 id="no-updates"><code>wyb dev</code> doesn't update the page<a class="headerlink" href="#no-updates" title="Permanent link">&para;</a></h3>
+<p>Look for <code>Build failed</code> in the terminal. <a href="../../guides/dev-server/#when-something-goes-wrong">Dev server</a> lists the other causes.</p>
+<h3 id="prerender-import">Prerendering fails with an <code>ImportError</code><a class="headerlink" href="#prerender-import" title="Permanent link">&para;</a></h3>
+<p>The build runs your app in ordinary Python, where there's no <code>js</code> or <code>pyodide</code> module. Import them inside the functions that use them.</p>
+<h3 id="deep-links">Reloading a page returns 404 in production<a class="headerlink" href="#deep-links" title="Permanent link">&para;</a></h3>
+<p>The host looks for a file at that address. Tell it to serve <code>200.html</code> instead. See <a href="../../guides/deployment/#deploy-to-a-static-host">Deployment</a>.</p>
+<h3 id="no-warnings">Warnings disappeared after deploying<a class="headerlink" href="#no-warnings" title="Permanent link">&para;</a></h3>
+<p>Production builds skip the development checks. Reproduce the problem with <code>wyb dev</code>.</p>
+<h2 id="still-stuck">Still stuck?<a class="headerlink" href="#still-stuck" title="Permanent link">&para;</a></h2>
+<p>Write the smallest component that shows the problem. A <a href="../../guides/testing/">test</a> or the <a href="../../playground/">playground</a> works well for this. Then <a href="https://github.com/wybthon/wybthon/issues/new">open an issue</a> with that code, what you expected, and what happened.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Skim the <a href="../faq/">FAQ</a> for common questions.</li>
-<li>Read <a href="../../concepts/reactivity/">Reactivity</a> for a refresher on signals, effects, and reactive holes.</li>
-<li>See the <a href="../../guides/testing/">testing guide</a> for rendering components and firing events in CPython.</li>
+<li>Browse common questions: <a href="../faq/">FAQ</a>.</li>
+<li>Learn when expressions run: <a href="../../concepts/reactivity/">Reactivity</a>.</li>
+<li>Look up what each warning means: <a href="../../api/warnings/">Warnings</a>.</li>
 </ul>
 
 
@@ -3881,6 +6385,9 @@
 
 
 
+
+  
+  
 
 
 
@@ -3888,6 +6395,23 @@
 
 
                 
+  
+  <nav class="wyb-pager" aria-label="Previous and next pages" data-search-exclude>
+    
+      <a href="../faq/" rel="prev">
+        <span class="wyb-pager__label">Previous</span>
+        <span class="wyb-pager__title">FAQ</span>
+      </a>
+    
+    
+      <a class="wyb-pager__next" href="../../examples/" rel="next">
+        <span class="wyb-pager__label">Next</span>
+        <span class="wyb-pager__title">Examples</span>
+      </a>
+    
+  </nav>
+
+
               </article>
             </div>
           
@@ -3906,36 +6430,73 @@
       </main>
       
         <footer class="md-footer">
-  
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-copyright">
-  
-  
-</div>
-      
-        
-<div class="md-social">
-  
-    
-    
-    
-    
-    <a href="https://github.com/wybthon/wybthon" target="_blank" rel="noopener" title="Wybthon on GitHub" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
-    </a>
-  
-    
-    
-    
-    
-    <a href="https://pypi.org/project/wybthon/" target="_blank" rel="noopener" title="Wybthon on PyPI" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
-    </a>
-  
-</div>
-      
+  <div class="wyb-footer md-grid">
+    <div class="wyb-footer__brand">
+      <a class="wyb-footer__name" href="../..">
+        <img src="../../assets/logo.svg" alt="" width="34" height="34">Wybthon
+      </a>
+      <p>Reactive web apps written in Python, running in the browser.</p>
     </div>
+    
+      <nav aria-label="Learn">
+        <h2>Learn</h2>
+        <ul>
+          
+            <li><a href="../../getting-started/">Getting started</a></li>
+          
+            <li><a href="../../tutorial/">Tutorial</a></li>
+          
+            <li><a href="../../examples/">Examples</a></li>
+          
+            <li><a href="../../playground/">Playground</a></li>
+          
+        </ul>
+      </nav>
+    
+      <nav aria-label="Reference">
+        <h2>Reference</h2>
+        <ul>
+          
+            <li><a href="../../api/">API reference</a></li>
+          
+            <li><a href="../../concepts/runtime-contracts/">Runtime contracts</a></li>
+          
+            <li><a href="../changelog/">Changelog</a></li>
+          
+            <li><a href="../../rfcs/">RFCs</a></li>
+          
+        </ul>
+      </nav>
+    
+      <nav aria-label="Help">
+        <h2>Help</h2>
+        <ul>
+          
+            <li><a href="../faq/">FAQ</a></li>
+          
+            <li><a href="./">Troubleshooting</a></li>
+          
+            <li><a href="https://github.com/wybthon/wybthon/issues">Report an issue</a></li>
+          
+        </ul>
+      </nav>
+    
+      <nav aria-label="Project">
+        <h2>Project</h2>
+        <ul>
+          
+            <li><a href="https://github.com/wybthon/wybthon">GitHub</a></li>
+          
+            <li><a href="https://pypi.org/project/wybthon/">PyPI</a></li>
+          
+            <li><a href="../contributing/">Contributing</a></li>
+          
+        </ul>
+      </nav>
+    
+  </div>
+  <div class="wyb-footer__legal md-grid">
+    Released under the <a href="https://github.com/wybthon/wybthon/blob/main/LICENSE">MIT License</a>.
   </div>
 </footer>
       
@@ -3944,16 +6505,18 @@
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
-      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+      <div class="md-progress" data-md-component="progress" aria-hidden="true"></div>
     
     
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.expand", "navigation.indexes", "navigation.instant", "navigation.instant.progress", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "search.share", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.action.edit", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.indexes", "navigation.instant", "navigation.instant.progress", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "search.share", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../scripts/live.js" type="module"></script>
       
     
   </body>
