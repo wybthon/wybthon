@@ -65,16 +65,11 @@ Wybthon compiles templates and components as their module is imported, and this 
 
 ### `name '__wybthon__' is not defined` { #missing-runtime }
 
-A module that has no `@component` and no `html(t"...")` can hit [a compiler bug](https://github.com/wybthon/wybthon/issues/89) when it passes a component call to a control, as in `Loading(Home(), fallback="Loading...")`. Move that call into a component:
+A module without any `html(t"...")` can hit [a compiler bug](https://github.com/wybthon/wybthon/issues/89) when it passes a component call to a control, as in `Loading(Home(), fallback="Loading...")`. Put the call in a template:
 
 ```python
-@component
-def App():
-    return Loading(Home(), fallback="Loading...")
-
-
 def app():
-    return App()
+    return html(t"{Loading(Home(), fallback='Loading...')}")
 ```
 
 ### `t-string: lambda expressions are not allowed without parentheses` { #bare-lambda }
