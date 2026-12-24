@@ -1,5 +1,5 @@
 site_name: Wybthon
-site_description: Client-side Python SPA framework via Pyodide
+site_description: Build reactive web apps in pure Python. Wybthon brings SolidJS's fine-grained signals to the browser through Pyodide.
 site_author: Owen Carey
 site_url: https://wybthon.com/
 repo_url: https://github.com/wybthon/wybthon
@@ -8,19 +8,20 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
+  custom_dir: docs/_theme
+  logo: assets/logo.svg
   favicon: assets/favicon.png
+  font: false  # self-hosted in docs/styles/fonts.css
   features:
-    - announce.dismiss
     - content.action.edit
-    - content.action.view
     - content.code.annotate
     - content.code.copy
     - content.tabs.link
     - content.tooltips
-    - navigation.expand
     - navigation.indexes
     - navigation.instant
     - navigation.instant.progress
+    - navigation.path
     - navigation.sections
     - navigation.tabs
     - navigation.tabs.sticky
@@ -31,126 +32,165 @@ theme:
     - search.share
     - toc.follow
   palette:
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/theme-light-dark
+        name: "Theme: system. Switch to light"
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: white
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
-        name: Switch to dark mode
+        name: "Theme: light. Switch to dark"
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
-        name: Switch to light mode
-  font:
-    text: Inter
-    code: JetBrains Mono
+        name: "Theme: dark. Switch to system"
   icon:
     repo: fontawesome/brands/github
     edit: material/pencil
-    view: material/eye
 
 extra:
   generator: false
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/wybthon/wybthon
-      name: Wybthon on GitHub
-    - icon: fontawesome/brands/python
-      link: https://pypi.org/project/wybthon/
-      name: Wybthon on PyPI
+  footer:
+    - title: Learn
+      links:
+        - {text: Getting started, href: getting-started/}
+        - {text: Tutorial, href: tutorial/}
+        - {text: Examples, href: examples/}
+        - {text: Playground, href: playground/}
+    - title: Reference
+      links:
+        - {text: API reference, href: api/}
+        - {text: Runtime contracts, href: concepts/runtime-contracts/}
+        - {text: Changelog, href: meta/changelog/}
+        - {text: RFCs, href: rfcs/}
+    - title: Help
+      links:
+        - {text: FAQ, href: meta/faq/}
+        - {text: Troubleshooting, href: meta/troubleshooting/}
+        - {text: Report an issue, href: https://github.com/wybthon/wybthon/issues}
+    - title: Project
+      links:
+        - {text: GitHub, href: https://github.com/wybthon/wybthon}
+        - {text: PyPI, href: https://pypi.org/project/wybthon/}
+        - {text: Contributing, href: meta/contributing/}
 
 nav:
   - Home: index.md
-  - Getting Started: getting-started.md
-  - Concepts:
-    - Mental Model: concepts/mental-model.md
-    - Templates: concepts/templates.md
-    - Compiler: concepts/compiler.md
-    - Components: concepts/components.md
-    - Primitives: concepts/primitives.md
-    - Reactivity: concepts/reactivity.md
-    - Lifecycle and Ownership: concepts/lifecycle.md
-    - Runtime Contracts: concepts/runtime-contracts.md
-    - Virtual DOM: concepts/vdom.md
-    - Router: concepts/router.md
-    - Context: concepts/context.md
-    - Stores: concepts/stores.md
-    - Events: concepts/events.md
-    - Forms: concepts/forms.md
-    - DOM Interop: concepts/dom.md
-    - Error Boundaries: concepts/error-boundaries.md
-    - Async and Loading: concepts/async-loading.md
-    - Server Rendering: concepts/server-rendering.md
-    - Full-stack Apps: concepts/full-stack.md
+  - Learn:
+    - Start here:
+      - Getting started: getting-started.md
+      - Mental model: concepts/mental-model.md
+    - Tutorial:
+      - tutorial/index.md
+    - Building the page:
+      - Templates: concepts/templates.md
+      - Components: concepts/components.md
+      - Events: concepts/events.md
+      - Forms: concepts/forms.md
+      - DOM interop: concepts/dom.md
+    - State and data:
+      - Reactivity: concepts/reactivity.md
+      - Primitives: concepts/primitives.md
+      - Stores: concepts/stores.md
+      - Context: concepts/context.md
+      - Lifecycle and ownership: concepts/lifecycle.md
+      - Async and loading: concepts/async-loading.md
+      - Error boundaries: concepts/error-boundaries.md
+    - Whole apps:
+      - Router: concepts/router.md
+      - Server rendering: concepts/server-rendering.md
+      - Full-stack apps: concepts/full-stack.md
+    - Under the hood:
+      - Compiler: concepts/compiler.md
+      - Virtual DOM: concepts/vdom.md
+      - Runtime contracts: concepts/runtime-contracts.md
   - Guides:
-    - Dev Server: guides/dev-server.md
-    - Demo Apps: guides/demo-app.md
-    - Authoring Patterns: guides/authoring-patterns.md
-    - Pyodide: guides/pyodide.md
-    - Deployment: guides/deployment.md
-    - Testing: guides/testing.md
-    - Performance: guides/performance.md
-    - Typing: guides/typing.md
-    - Migrating from React: guides/migrating-from-react.md
-    - Migrating from Solid: guides/migrating-from-solid.md
+    - Building:
+      - Authoring patterns: guides/authoring-patterns.md
+      - Typing: guides/typing.md
+      - Testing: guides/testing.md
+      - Performance: guides/performance.md
+    - Running and shipping:
+      - Dev server: guides/dev-server.md
+      - Deployment: guides/deployment.md
+      - Pyodide: guides/pyodide.md
+    - Migrating:
+      - From React: guides/migrating-from-react.md
+      - From SolidJS: guides/migrating-from-solid.md
+    - Help:
+      - FAQ: meta/faq.md
+      - Troubleshooting: meta/troubleshooting.md
   - Examples:
-    - Overview: examples.md
+    - examples.md
     - Counter: examples/counter.md
-    - Async Fetch: examples/fetch.md
+    - Async fetch: examples/fetch.md
     - Forms: examples/forms.md
-    - Error Boundary: examples/errors.md
+    - Error handling: examples/errors.md
     - Router: examples/router.md
-    - Authoring Patterns: examples/authoring-patterns.md
-  - API Reference:
-    - Package: api/wybthon.md
-    - Reactivity: api/reactivity.md
-    - Component: api/component.md
-    - VNode: api/vnode.md
-    - Reconciler: api/reconciler.md
-    - Kernel: api/kernel.md
-    - DOM: api/dom.md
-    - Templates: api/templates.md
-    - Compiler: api/compiler.md
-    - Events: api/events.md
-    - Forms: api/forms.md
-    - Context: api/context.md
-    - Stores: api/store.md
-    - Router: api/router.md
-    - Flow control: api/flow.md
-    - Lazy loading: api/lazy.md
-    - Error Boundary: api/error_boundary.md
-    - Loading: api/loading.md
-    - Portal: api/portal.md
-    - Server rendering: api/server.md
-    - Server functions: api/server_functions.md
-    - ASGI: api/asgi.md
-    - Request: api/request.md
-    - Testing: api/testing.md
-    - Dev server (CLI): api/dev.md
-    - Warnings: api/warnings.md
-    - Application Tools: api/app-tools.md
-  - RFCs:
-    - Overview: rfcs/index.md
-    - Template: rfcs/0000-template.md
-    - "0001: Server rendering": rfcs/0001-server-rendering-and-hydration.md
-    - "0002: Engine v2": rfcs/0002-engine-v2.md
-    - "0003: Engine v3": rfcs/0003-engine-v3.md
-    - "0004: Engine v4": rfcs/0004-engine-v4.md
-    - "0005: Engine v5": rfcs/0005-engine-v5.md
-    - "0006: Engine v6": rfcs/0006-engine-v6.md
-    - "0007: Engine v7": rfcs/0007-engine-v7.md
-    - "0008: Full-stack apps": rfcs/0008-full-stack.md
-    - "0009: Engine v8": rfcs/0009-engine-v8.md
-    - "0010: Engine v9": rfcs/0010-engine-v9.md
-    - "0011: Engine v10": rfcs/0011-engine-v10.md
-  - Meta:
-    - Style Guide: meta/style-guide.md
+    - Authoring patterns: examples/authoring-patterns.md
+    - Demo apps: guides/demo-app.md
+  - Playground: playground.md
+  - API:
+    - api/index.md
+    - Core:
+      - wybthon: api/wybthon.md
+      - reactivity: api/reactivity.md
+      - component: api/component.md
+      - templates: api/templates.md
+      - store: api/store.md
+      - context: api/context.md
+      - events: api/events.md
+    - Flow and boundaries:
+      - flow: api/flow.md
+      - loading: api/loading.md
+      - error_boundary: api/error_boundary.md
+      - lazy: api/lazy.md
+      - portal: api/portal.md
+    - Application:
+      - router: api/router.md
+      - forms: api/forms.md
+      - testing: api/testing.md
+      - Application tools: api/app-tools.md
+    - Server:
+      - server: api/server.md
+      - server_functions: api/server_functions.md
+      - request: api/request.md
+      - asgi: api/asgi.md
+    - Tooling:
+      - "dev (the wyb CLI)": api/dev.md
+      - compiler: api/compiler.md
+      - warnings: api/warnings.md
+    - Internals:
+      - dom: api/dom.md
+      - vnode: api/vnode.md
+      - reconciler: api/reconciler.md
+      - kernel: api/kernel.md
+  - Project:
     - Contributing: meta/contributing.md
-    - FAQ: meta/faq.md
-    - Troubleshooting: meta/troubleshooting.md
+    - Style guide: meta/style-guide.md
     - Changelog: meta/changelog.md
+    - RFCs:
+      - rfcs/index.md
+      - "0001: Server rendering": rfcs/0001-server-rendering-and-hydration.md
+      - "0002: Engine v2": rfcs/0002-engine-v2.md
+      - "0003: Engine v3": rfcs/0003-engine-v3.md
+      - "0004: Engine v4": rfcs/0004-engine-v4.md
+      - "0005: Engine v5": rfcs/0005-engine-v5.md
+      - "0006: Engine v6": rfcs/0006-engine-v6.md
+      - "0007: Engine v7": rfcs/0007-engine-v7.md
+      - "0008: Full-stack apps": rfcs/0008-full-stack.md
+      - "0009: Engine v8": rfcs/0009-engine-v8.md
+      - "0010: Engine v9": rfcs/0010-engine-v9.md
+      - "0011: Engine v10": rfcs/0011-engine-v10.md
+      - "0000: Template": rfcs/0000-template.md
 
 plugins:
   - search:
@@ -169,28 +209,47 @@ plugins:
             merge_init_into_class: true
             separate_signature: true
             show_bases: true
-            show_root_heading: true
-            show_root_full_path: false
+            extensions:
+              - scripts/docs/reference.py
+            heading_level: 3
+            show_root_heading: false
+            show_root_toc_entry: false
             show_signature_annotations: true
             show_source: false
             show_symbol_type_heading: true
             show_symbol_type_toc: true
             signature_crossrefs: true
-            summary: true
             filters: ["!^_"]
   - social:
+      # The cards need fonts from Google Fonts: `SOCIAL_CARDS=false` skips them offline.
+      enabled: !ENV [SOCIAL_CARDS, true]
       cards_layout_options:
-        background_color: "#ffffff"
-        color: "#000000"
+        background_color: "#1aa5e2"
+        color: "#ffffff"
+        font_family: Nunito
+
+hooks:
+  - scripts/docs/hooks.py
+
+exclude_docs: |
+  /_live/
+  /_theme/
 
 extra_css:
-  - styles/brand.css
+  - styles/fonts.css
+  - styles/site.css
+  - styles/live.css
+  - styles/home.css
+  - styles/playground.css
+
+extra_javascript:
+  - path: scripts/live.js
+    type: module
 
 markdown_extensions:
   - abbr
   - admonition
   - attr_list
-  - codehilite
   - def_list
   - footnotes
   - md_in_html
@@ -234,4 +293,7 @@ markdown_extensions:
   - pymdownx.tilde
 
 watch:
+  - docs/_live
+  - docs/_theme
+  - scripts/docs
   - src/wybthon

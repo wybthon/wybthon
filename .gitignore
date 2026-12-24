@@ -171,3 +171,6 @@ benchmarks/results/*.json
 .DS_Store
 tests/e2e/dist/
 benchmarks/app/dist/
+
+# Playground editor dependencies (the bundle in docs/scripts/vendor is committed)
+node_modules/

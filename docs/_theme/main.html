@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  <link rel="preload" href="{{ 'assets/fonts/figtree-latin-wght-normal.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'assets/fonts/nunito-latin-wght-normal.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b192c">
+{% endblock %}
+
+{% block content %}
+  {{ super() }}
+  {% include "partials/pager.html" %}
+{% endblock %}

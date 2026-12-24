@@ -1,0 +1,18 @@
+{% extends "main.html" %}
+
+{% block site_nav %}{% endblock %}
+
+{% block content %}
+  <div class="wyb-lost">
+    <img src="{{ 'assets/mascot.svg' | url }}" alt="" width="150" height="253">
+    <div>
+      <h1>This page drifted out to sea</h1>
+      <p>There's nothing at this address. The page may have moved, or the link may have a typo in it.</p>
+      <p>
+        <a class="md-button md-button--primary" href="{{ 'getting-started/' | url }}">Getting started</a>
+        <a class="md-button" href="{{ nav.homepage.url | url }}">Home page</a>
+      </p>
+      <p>You can also search the docs from the top of the page.</p>
+    </div>
+  </div>
+{% endblock %}

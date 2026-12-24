@@ -1,0 +1,9 @@
+The fonts in this directory are licensed under the SIL Open Font License,
+version 1.1: https://openfontlicense.org
+
+Figtree: Copyright 2022 The Figtree Project Authors
+  https://github.com/erikdkennedy/figtree
+Nunito: Copyright 2014 The Nunito Project Authors
+  https://github.com/googlefonts/nunito
+JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors
+  https://github.com/JetBrains/JetBrainsMono

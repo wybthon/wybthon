@@ -1,0 +1,235 @@
+/* The look of a running example: a small classless stylesheet, so the examples
+   in the docs can stay plain HTML. The prerendered previews use it too, inside
+   a shadow root (docs/scripts/live.js), so nothing here may rely on <body>. */
+
+@import url("../styles/fonts.css");
+
+:root,
+:host {
+  --ink: #16294a;
+  --muted: #55657f;
+  --line: #cfdbe6;
+  --field: #fff;
+  --soft: #eef6fb;
+  --link: #0a6da3;
+  --sun: #f6da48;
+  --sun-ink: #16294a;
+  --bad: #b3261e;
+  --good: #1d7a3d;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:host([data-theme="dark"]) {
+  --ink: #e4edf7;
+  --muted: #9db0c7;
+  --line: #2b4463;
+  --field: #0c1c31;
+  --soft: #14294450;
+  --link: #6cc8f2;
+  --bad: #ff9d94;
+  --good: #86dba3;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+
+#app {
+  box-sizing: border-box;
+  display: flow-root;
+  padding: 20px 22px;
+  color: var(--ink);
+  font: 400 16px/1.5 Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: start;
+}
+
+#app *,
+#app *::before,
+#app *::after {
+  box-sizing: border-box;
+}
+
+#app > :first-child,
+#app > * > :first-child {
+  margin-top: 0;
+}
+
+#app > :last-child,
+#app > * > :last-child {
+  margin-bottom: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 1.1em 0 0.45em;
+  font-family: Nunito, Figtree, system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.6em;
+}
+
+h2 {
+  font-size: 1.3em;
+}
+
+h3,
+h4 {
+  font-size: 1.1em;
+}
+
+p,
+ul,
+ol,
+form,
+table,
+fieldset {
+  margin: 0.7em 0;
+}
+
+ul,
+ol {
+  padding-inline-start: 1.4em;
+}
+
+li {
+  margin: 0.3em 0;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.18em;
+}
+
+a.active,
+a[aria-current="page"] {
+  color: inherit;
+  font-weight: 700;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 3px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.1em;
+  margin-bottom: 1em;
+}
+
+button {
+  min-height: 38px;
+  margin: 2px 6px 2px 0;
+  padding: 0.35em 0.95em;
+  border: 2px solid #28406a;
+  border-radius: 10px;
+  background: var(--sun);
+  color: var(--sun-ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #ffe878;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #1aa5e2;
+  outline-offset: 2px;
+}
+
+input:not([type="checkbox"], [type="radio"], [type="range"]),
+select,
+textarea {
+  min-height: 38px;
+  max-width: 100%;
+  margin: 2px 6px 2px 0;
+  padding: 0.35em 0.7em;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: #1aa5e2;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+
+label {
+  margin-inline-end: 6px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.4em 0.9em 0.4em 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+code,
+output {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.92em;
+}
+
+small,
+.muted {
+  color: var(--muted);
+}
+
+.card {
+  margin: 0.8em 0;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.error,
+[role="alert"] {
+  color: var(--bad);
+}
+
+.success {
+  color: var(--good);
+}
+
+.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
