@@ -1,8 +1,4 @@
-### wybthon.router
-
-::: wybthon.router
-
-#### What's in this module
+# `wybthon.router` { #wybthon.router }
 
 Routing and the data layer, as in Solid Router 2.0. Import it from `wybthon.router`; these names aren't re-exported from `wybthon`. A route's component declares the route props it needs (`params`, `search`, `data`, and `children`) as parameters, and the router passes only those. Only a change in *which* route matches remounts a route; param and search changes flow into the mounted component as prop updates.
 
@@ -62,7 +58,11 @@ def app():
     return router(root=Shell)
 ```
 
-#### See also
+## Reference
+
+::: wybthon.router
+
+## Next steps
 
 - [Concepts: Router](../concepts/router.md)
 - [Concepts: Full-stack apps](../concepts/full-stack.md): queries, form actions, and file routes

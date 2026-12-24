@@ -1,8 +1,4 @@
-### wybthon.flow
-
-::: wybthon.flow
-
-#### What's in this module
+# `wybthon.flow` { #wybthon.flow }
 
 Control-flow primitives that create isolated reactive scopes, so only
 the relevant subtree updates when a condition or list changes.
@@ -37,7 +33,7 @@ selected survive.
 | [`is_hydrating`][wybthon.is_hydrating] | `True` only during the synchronous mount of [`hydrate`][wybthon.hydrate]. |
 | [`on_hydration_end`][wybthon.on_hydration_end] | `on_hydration_end(callback)`: run `callback` once the page has finished hydrating (on the next tick when nothing is hydrating; never during a server render). |
 
-#### `For` keying shapes
+## `For` keying shapes
 
 `keyed` selects how rows are matched between updates, and with it the
 callback shape:
@@ -57,7 +53,7 @@ when something reads `i()` in a tracking scope. Passing a plain list for
 expression) renders once and warns in dev mode. A store
 list can be passed as is.
 
-#### Typed callbacks
+## Typed callbacks
 
 `For` and `Show` have generic overloads, so type checkers infer the
 callback's parameters from the source (`Repeat`'s callback is typed as
@@ -143,7 +139,11 @@ view = html(t"""
   mounts or updates. In a page that wasn't server-rendered, its
   children render normally.
 
-#### See also
+## Reference
+
+::: wybthon.flow
+
+## Next steps
 
 - [`map_array`][wybthon.reactivity.map_array] and [`repeat`][wybthon.reactivity.repeat]: the reactive mapping behind `For` and `Repeat`
 - [`create_projection`][wybthon.create_projection]: per-row selection that notifies only the changed rows

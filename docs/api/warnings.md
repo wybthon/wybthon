@@ -1,8 +1,4 @@
-### wybthon._warnings
-
-::: wybthon._warnings
-
-#### What's in this module
+# `wybthon._warnings` { #wybthon._warnings }
 
 `_warnings` is Wybthon's lightweight development-mode diagnostics
 layer. It gives the framework a single place to surface actionable
@@ -49,7 +45,11 @@ Application code doesn't usually call into `_warnings` directly beyond
 the reactive system and flow-control primitives to flag common
 reactivity mistakes early.
 
-#### See also
+## Reference
+
+::: wybthon._warnings
+
+## Next steps
 
 - [Reactivity](../concepts/reactivity.md): explains tracked reads and
   the `WriteInScopeError` diagnostic.

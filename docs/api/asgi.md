@@ -1,8 +1,4 @@
-### wybthon.asgi
-
-::: wybthon.asgi
-
-#### What's in this module
+# `wybthon.asgi` { #wybthon.asgi }
 
 | Name | Description |
 | --- | --- |
@@ -16,7 +12,11 @@ wyb serve --build
 WYBTHON_PROJECT=. uvicorn --factory wybthon.asgi:create_app
 ```
 
-#### See also
+## Reference
+
+::: wybthon.asgi
+
+## Next steps
 
 - [Concepts: Full-stack apps](../concepts/full-stack.md)
 - [Guides: Deployment](../guides/deployment.md)

@@ -1,8 +1,4 @@
-### wybthon.component
-
-::: wybthon.component
-
-#### What's in this module
+# `wybthon.component` { #wybthon.component }
 
 The [`@component`][wybthon.component] decorator turns a function into a
 run-once [`Component`][wybthon.Component]. The body executes a single
@@ -20,7 +16,7 @@ a component returns a `VNode`, so trees compose like any other node.
 | [`Component`][wybthon.Component] | Callable wrapper; `Counter(label="Clicks")` returns a `VNode`. Type checkers see the decorated function itself, returning a `Node`, and check calls against its signature. |
 | [`builtin`][wybthon.component.builtin] | Internal: marks a built-in that renders markup (`Show`, `For`, `Loading`, ...) so a compiled template builds it with getters for its dynamic arguments, as it does a component. |
 
-#### Declaring props
+## Declaring props
 
 - **Parameters are props** (`title: str`). Reading `title` returns the
   value and tracks it; in a template, `{title}` is dynamic, unlike
@@ -102,7 +98,7 @@ Components don't take a `key`. To remount a component when an identity
 changes, show it through a keyed `Show`:
 `{Show(doc_id(), lambda current: DocumentView(doc_id=current), keyed=True)}`.
 
-#### Using components in templates
+## Using components in templates
 
 Call a component inside an interpolation, `{Counter(initial=5)}`, to
 keep full type checking of its props; the compiler still passes each
@@ -114,7 +110,7 @@ keyword props (a hyphen becomes an underscore) and nested markup as
 checks them at run time. See
 [Templates](../concepts/templates.md#components-in-templates).
 
-#### What a component costs
+## What a component costs
 
 A component is only patched with new props when a reactive hole
 re-renders a tree that contains it, or when `render` runs again into the
@@ -138,7 +134,11 @@ A plain, undecorated function used as a tag, as in `h(fn, props)`,
 receives the props dictionary and runs again when it's patched with
 changed props. Use `@component` when you want typed, reactive props.
 
-#### See also
+## Reference
+
+::: wybthon.component
+
+## Next steps
 
 - [Concepts: Components](../concepts/components.md)
 - [Concepts: Templates](../concepts/templates.md)

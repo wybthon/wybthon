@@ -1,8 +1,4 @@
-### wybthon.testing
-
-::: wybthon.testing
-
-#### What's in this module
+# `wybthon.testing` { #wybthon.testing }
 
 `wybthon.testing` renders components in plain CPython, through the real
 reconciler, kernel protocol, scheduler, and event delegation, into an
@@ -64,7 +60,11 @@ they behave exactly as they do in the application; see
 [Guides: Testing](../guides/testing.md). For a script outside pytest,
 use `wyb run script.py`.
 
-#### See also
+## Reference
+
+::: wybthon.testing
+
+## Next steps
 
 - [Guides: Testing](../guides/testing.md)
 - [Kernel](kernel.md): the `PythonBackend` the screen renders through

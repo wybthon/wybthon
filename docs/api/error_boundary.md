@@ -1,8 +1,4 @@
-### wybthon.error_boundary
-
-::: wybthon.error_boundary
-
-#### What's in this module
+# `wybthon.error_boundary` { #wybthon.error_boundary }
 
 [`Errored`][wybthon.Errored] installs an error handler on its owner
 scope. When a descendant component body, hole, prop binding, effect, or
@@ -58,7 +54,11 @@ read, so a failed fetch inside a `Loading` surfaces at the nearest
 `Errored` too. To handle an effect's error locally instead, pass
 `error=handler` to [`create_effect`][wybthon.create_effect].
 
-#### See also
+## Reference
+
+::: wybthon.error_boundary
+
+## Next steps
 
 - [Loading](loading.md): the pending side of async UI
 - [`action`][wybthon.action]: errors route to the boundary captured at call time

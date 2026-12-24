@@ -1,8 +1,4 @@
-### wybthon.kernel
-
-::: wybthon.kernel
-
-#### What's in this module
+# `wybthon.kernel` { #wybthon.kernel }
 
 `kernel` is the single point of contact between the renderer and the
 real DOM. The reconciler, the compiled template mounts, the prop
@@ -28,7 +24,7 @@ template in the same batch as its first clone. `html_templates` (`True`, `False`
 "ask the backend") gates template mounting; set it to `False` to force
 per-node commands.
 
-#### Wire protocol
+## Wire protocol
 
 Each op is a JSON array whose first element is the opcode. Node ids are
 allocated on the Python side, so no `JsProxy` objects flow through the
@@ -98,7 +94,11 @@ kernel.reset(kernel.PythonBackend(stub_document))
 kernel.html_templates = False  # optional: force per-node commands
 ```
 
-#### See also
+## Reference
+
+::: wybthon.kernel
+
+## Next steps
 
 - [Reconciler](reconciler.md): emits the ops
 - [Events](events.md): the Python half of delegation

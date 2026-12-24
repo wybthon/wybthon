@@ -1,8 +1,4 @@
-### wybthon.reconciler
-
-::: wybthon.reconciler
-
-#### What's in this module
+# `wybthon.reconciler` { #wybthon.reconciler }
 
 The reconciler turns VNode trees into batched DOM operations. It never
 touches the DOM directly: every mutation is an op against an integer
@@ -90,7 +86,11 @@ its rows, the new rows mount as one splice and the old ones are removed
 with a single `DISPOSE_RANGE`. Errors raised during mount or in a hole
 route to the nearest [`Errored`][wybthon.Errored] boundary.
 
-#### See also
+## Reference
+
+::: wybthon.reconciler
+
+## Next steps
 
 - [Kernel](kernel.md): the op protocol and backends
 - [VNode](vnode.md): the data structure being diffed

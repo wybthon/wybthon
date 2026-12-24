@@ -1,8 +1,4 @@
-### wybthon.compiler
-
-::: wybthon.compiler
-
-#### What's in this module
+# `wybthon.compiler` { #wybthon.compiler }
 
 `compiler` is Wybthon's compile step, the counterpart of Solid's JSX
 compiler, done on Python's syntax tree. It rewrites every
@@ -54,7 +50,11 @@ exec(compile_source(source, "generated.py"), namespace)  # {count() * 2} is a re
   `__wybthon_m0__`) are dunder names, which Python never mangles inside
   classes.
 
-#### See also
+## Reference
+
+::: wybthon.compiler
+
+## Next steps
 
 - [Concepts: Compiler](../concepts/compiler.md)
 - [Templates](templates.md): what `html()` does with a compiled literal

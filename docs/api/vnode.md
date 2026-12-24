@@ -1,8 +1,4 @@
-### wybthon.vnode
-
-::: wybthon.vnode
-
-#### What's in this module
+# `wybthon.vnode` { #wybthon.vnode }
 
 `vnode` defines the [`VNode`][wybthon.vnode.VNode] data structure and the pure
 helpers that build trees of them. It has no browser dependency, so
@@ -38,7 +34,7 @@ from `{count() * 2}` in a template or a function passed to `h()`.
 Reach for `hole()` when you need a stable `key` or want the hole
 visually explicit.
 
-#### Building nodes with `h()`
+## Building nodes with `h()`
 
 `h()` is the programmatic layer, the counterpart of Solid's `h`. Most
 markup is a template; use `h()` when code builds the markup: generated
@@ -84,7 +80,7 @@ t-string isn't markup outside `html()`; passing one to `h()` raises
 `h("section", {"class": "card"}, h("h1", {}, "Hello"))`. A component
 call supports the same syntax for its `children` prop.
 
-#### Prop names and values
+## Prop names and values
 
 `h()` stores props as written, and the prop applier maps the names when
 it writes attributes. Templates write HTML names (`class`, `for`,
@@ -120,7 +116,11 @@ The reconciler infers the SVG namespace from an `svg` root, so
 `h("svg", {"viewBox": "0 0 10 10"}, h("circle", {"r": 4}))` and a
 `<svg>` in a template both render SVG elements.
 
-#### See also
+## Reference
+
+::: wybthon.vnode
+
+## Next steps
 
 - [Templates](../concepts/templates.md): the `html` template function, the primary way to write markup
 - [Compiler](compiler.md): how templates get their getters

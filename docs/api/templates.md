@@ -1,4 +1,8 @@
-### wybthon.templates
+# `wybthon.templates` { #wybthon.templates }
+
+
+
+## Reference
 
 ::: wybthon.templates
     options:

@@ -1,8 +1,4 @@
-### wybthon.lazy
-
-::: wybthon.lazy
-
-#### What's in this module
+# `wybthon.lazy` { #wybthon.lazy }
 
 [`lazy`][wybthon.lazy] defers loading a component until it first mounts, and
 [`lazy_module`][wybthon.lazy_module] defers any other import until it's first needed.
@@ -79,7 +75,11 @@ async def open_admin():
 admin.peek()  # the module, or None until it has loaded
 ```
 
-#### See also
+## Reference
+
+::: wybthon.lazy
+
+## Next steps
 
 - [Loading](loading.md) and [Error boundary](error_boundary.md)
 - [Router](router.md): pair with `Route` for code-split pages, which `preload_route` and link hovers load early

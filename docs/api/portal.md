@@ -1,8 +1,4 @@
-### wybthon.portal
-
-::: wybthon.portal
-
-#### What's in this module
+# `wybthon.portal` { #wybthon.portal }
 
 [`Portal`][wybthon.Portal] renders its children into a different DOM
 container while keeping them inside the current reactive ownership
@@ -52,7 +48,11 @@ def Modal():
 - Context flows through the reactive tree, not the DOM tree, so
   `use_context` inside the portal sees the surrounding providers.
 
-#### See also
+## Reference
+
+::: wybthon.portal
+
+## Next steps
 
 - [DOM](dom.md): `Element` for resolving mount targets
 - [Concepts: DOM interop](../concepts/dom.md)

@@ -1,8 +1,4 @@
-### wybthon.dev
-
-::: wybthon.dev
-
-#### What's in this module
+# `wybthon.dev` { #wybthon.dev }
 
 `dev` is the `wyb` command. It works on projects: a directory with a
 `wybthon.toml`, created by `wyb init`. `wyb dev` builds the project in
@@ -75,7 +71,11 @@ behaves as it would inside an application.
 wyb run render_page.py --out page.html  # sys.argv[1:] == ["--out", "page.html"]
 ```
 
-#### See also
+## Reference
+
+::: wybthon.dev
+
+## Next steps
 
 - [Getting started](../getting-started.md)
 - [Guides: Dev server](../guides/dev-server.md)

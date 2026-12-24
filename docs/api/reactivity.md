@@ -1,8 +1,4 @@
-### wybthon.reactivity
-
-::: wybthon.reactivity
-
-#### What's in this module
+# `wybthon.reactivity` { #wybthon.reactivity }
 
 `wybthon.reactivity` is the pure-Python reactive graph: signals, memos,
 effects, ownership, the scheduler, async computations, actions, and the
@@ -21,7 +17,7 @@ change makes an async memo recompute, the UI that depends on the change
 holds on the old state until the new value lands, and an
 [`action`][wybthon.action]'s writes reveal together when it settles.
 
-#### Typed core
+## Typed core
 
 | Name | Description |
 | --- | --- |
@@ -39,7 +35,7 @@ holds on the old state until the new value lands, and an
 | [`ServerError`][wybthon.ServerError] | An async memo failed on the server; raised again on the client while hydrating. |
 | [`WriteInScopeError`][wybthon.WriteInScopeError] | Raised in dev mode when a signal or store is written inside a tracking scope. |
 
-#### Primitives
+## Primitives
 
 | Name | Description |
 | --- | --- |
@@ -80,7 +76,7 @@ holds on the old state until the new value lands, and an
 | [`is_equal`][wybthon.is_equal] | The default equality of signals, memos, and stores: identity, then `==`. |
 | [`is_server`][wybthon.is_server] | `True` while a server render is in progress. |
 
-#### Idioms
+## Idioms
 
 ```python
 from wybthon import create_effect, create_memo, create_signal, flush
@@ -137,7 +133,11 @@ Internally, two module globals (the active owner and the active
 observer) drive tracking and ownership; `get_owner()` and
 `get_observer()` expose them read-only.
 
-#### See also
+## Reference
+
+::: wybthon.reactivity
+
+## Next steps
 
 - [Concepts: Reactivity](../concepts/reactivity.md)
 - [Concepts: Primitives](../concepts/primitives.md)

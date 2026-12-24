@@ -1,8 +1,4 @@
-### wybthon.forms
-
-::: wybthon.forms
-
-#### What's in this module
+# `wybthon.forms` { #wybthon.forms }
 
 A small toolkit for controlled forms on top of signals: per-field state,
 binding helpers that return prop dicts to spread onto inputs, composable
@@ -79,7 +75,11 @@ def Signup():
   `fire.input(screen.get_by_label_text("Name"), "Ada")`, then
   `fire.submit(form_node)`.
 
-#### See also
+## Reference
+
+::: wybthon.forms
+
+## Next steps
 
 - [Events](events.md): the `DomEvent` these handlers receive
 - [VNode: prop names and values](vnode.md#prop-names-and-values): why `value` and `checked` are DOM properties

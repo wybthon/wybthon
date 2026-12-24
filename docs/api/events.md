@@ -1,8 +1,4 @@
-### wybthon.events
-
-::: wybthon.events
-
-#### What's in this module
+# `wybthon.events` { #wybthon.events }
 
 Event handling is **delegated at the render root**. The JS kernel
 installs one native listener per event type on each container passed to
@@ -25,7 +21,7 @@ command buffer as a batched `LISTEN` op.
 `set_handler`, `remove_handlers_for`, and `dispatch_event` are internal
 entry points used by the renderer and the kernel.
 
-#### Handler props
+## Handler props
 
 - In a template, an attribute named `on<type>` is a handler:
   `onclick={save}`, `oninput={edit}`. `onClick` and `on:click` work
@@ -84,7 +80,7 @@ view = html(t"""
 """)
 ```
 
-#### Delegation notes
+## Delegation notes
 
 - Delegation relies on bubbling, so non-bubbling types (`focus`, `blur`,
   `mouseenter`, `mouseleave`, `pointerenter`, `pointerleave`, `scroll`,
@@ -103,7 +99,11 @@ view = html(t"""
   through the real dispatcher: `fire.click(node)`,
   `fire.input(node, value)`, `fire.key_down(node, key)`.
 
-#### See also
+## Reference
+
+::: wybthon.events
+
+## Next steps
 
 - [Templates](../concepts/templates.md#interpolations): event attributes in templates
 - [VNode: prop names and values](vnode.md#prop-names-and-values): handler names in spreads and `h()` props

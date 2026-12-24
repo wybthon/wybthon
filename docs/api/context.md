@@ -1,8 +1,4 @@
-### wybthon.context
-
-::: wybthon.context
-
-#### What's in this module
+# `wybthon.context` { #wybthon.context }
 
 Context passes a value down the tree without threading props. A
 [`Context`][wybthon.Context] created by
@@ -57,7 +53,11 @@ Nested providers for the same context shadow outer ones. Outside a
 component, `use_context` still works inside any reactive scope
 (`create_root`, an effect, a memo).
 
-#### See also
+## Reference
+
+::: wybthon.context
+
+## Next steps
 
 - [Concepts: Context](../concepts/context.md)
 - [`Owner`][wybthon.reactivity.Owner]: where context values are stored

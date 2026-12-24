@@ -1,8 +1,4 @@
-### wybthon.server
-
-::: wybthon.server
-
-#### What's in this module
+# `wybthon.server` { #wybthon.server }
 
 Server rendering: the same components that run in the browser render to HTML in CPython. A server render expands each `html` template into the same element nodes `h()` would build, so the output and hydration keys don't depend on which style you used. See [Server rendering](../concepts/server-rendering.md) for the full guide.
 
@@ -37,7 +33,11 @@ async def main():
 asyncio.run(main())
 ```
 
-#### See also
+## Reference
+
+::: wybthon.server
+
+## Next steps
 
 - [Request](request.md): `RequestEvent`, `http_status`, and `http_header`
 - [Concepts: Server rendering](../concepts/server-rendering.md)

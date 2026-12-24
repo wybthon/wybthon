@@ -1,8 +1,6 @@
-### wybthon (package)
+# `wybthon` { #wybthon }
 
-::: wybthon
-
-#### Public API by area
+## Public API by area
 
 Everything below is importable with `from wybthon import ...`. Module
 pages linked in the left column carry the details.
@@ -63,7 +61,11 @@ root = render(Counter(initial=5), "#app")
     `Element` queries, `navigate` with history) needs Pyodide, or the
     in-memory DOM of [`wybthon.testing`](testing.md).
 
-#### See also
+## Reference
+
+::: wybthon
+
+## Next steps
 
 - [Getting started](../getting-started.md)
 - [Concepts: Mental model](../concepts/mental-model.md)

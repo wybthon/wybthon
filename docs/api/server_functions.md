@@ -1,8 +1,4 @@
-### wybthon.server_functions
-
-::: wybthon.server_functions
-
-#### What's in this module
+# `wybthon.server_functions` { #wybthon.server_functions }
 
 Server functions and the responses they return. Everything here is exported from `wybthon`, as are [`FormData`][wybthon.FormData] and [`UploadedFile`][wybthon.UploadedFile], what a form action receives.
 
@@ -14,7 +10,11 @@ Server functions and the responses they return. Everything here is exported from
 | [`reload`][wybthon.reload] | Revalidate queries without navigating. |
 | [`respond`][wybthon.respond] | Return a value with a status, headers, or the query keys a call changed. |
 
-#### See also
+## Reference
+
+::: wybthon.server_functions
+
+## Next steps
 
 - [Concepts: Full-stack apps](../concepts/full-stack.md)
 - [ASGI](asgi.md)

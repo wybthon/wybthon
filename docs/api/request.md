@@ -1,8 +1,4 @@
-### wybthon.request
-
-::: wybthon.request
-
-#### What's in this module
+# `wybthon.request` { #wybthon.request }
 
 The request a server render is answering, and the response head it
 declares. Components call these helpers while they render on the
@@ -49,7 +45,11 @@ event.response.status  # 404
 event.response.header_items()  # [] for NotFound; [("vary", "Cookie")] for Greeting
 ```
 
-#### See also
+## Reference
+
+::: wybthon.request
+
+## Next steps
 
 - [Server](server.md): `render_to_string` and `render_to_stream`
 - [Router](router.md): render `http_status(404)` from a `not_found` component

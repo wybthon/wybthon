@@ -1,8 +1,4 @@
-### wybthon.loading
-
-::: wybthon.loading
-
-#### What's in this module
+# `wybthon.loading` { #wybthon.loading }
 
 [`Loading`][wybthon.Loading] is the async boundary. Any read of an async
 computation under it that raises [`NotReadyError`][wybthon.NotReadyError]
@@ -76,7 +72,11 @@ def Dashboard(settings: dict[str, Any]):
   nested inside another is one slot in the parent's order; boundaries
   nested inside another boundary coordinate with that boundary.
 
-#### See also
+## Reference
+
+::: wybthon.loading
+
+## Next steps
 
 - [`create_memo`][wybthon.create_memo] (async memos), [`latest`][wybthon.latest], [`resolve`][wybthon.resolve], [`refresh`][wybthon.refresh]
 - [Error boundary](error_boundary.md): `Errored` for the failure side

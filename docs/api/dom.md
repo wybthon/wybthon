@@ -1,8 +1,4 @@
-### wybthon.dom
-
-::: wybthon.dom
-
-#### What's in this module
+# `wybthon.dom` { #wybthon.dom }
 
 `dom` is the imperative escape hatch. The renderer refers to nodes by
 integer id and batches every mutation through the kernel;
@@ -57,7 +53,11 @@ html(t"<div ref={(lambda el: el.element.focus())}>Inline</div>")  # an inline la
 pending batched ops first, so nodes created earlier in the same update
 are visible to the read.
 
-#### See also
+## Reference
+
+::: wybthon.dom
+
+## Next steps
 
 - [VNode: prop names and values](vnode.md#prop-names-and-values): the `ref` prop and DOM property rules
 - [Events](events.md): `DomEvent.target` and `current_target` are `Element`-backed
