@@ -315,6 +315,17 @@
   background: var(--wyb-tint);
 }
 
+.md-typeset kbd {
+  padding: 0.15em 0.5em;
+  border: 1px solid var(--wyb-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--wyb-tint);
+  box-shadow: none;
+  color: var(--wyb-ink);
+  font-size: 0.86em;
+}
+
 /* Tables */
 
 .md-typeset table:not([class]) {

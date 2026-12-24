@@ -67,7 +67,7 @@ Test components with plain `pytest`. ...
 - **Sections** go from common to rare. Put implementation details last, under "Under the hood," or leave them out.
 - **The end** is a `## Next steps` section with two to four links, each with a few words about why to follow it.
 
-API pages open with prose and tables, and then have a `## Reference` section, where `::: wybthon.module` renders the docstrings. Add a new page to `nav` in `mkdocs.yml`.
+API pages open with prose and tables, and then have a `## Reference` section, where `#!text ::: wybthon.module` renders the docstrings. Add a new page to `nav` in `mkdocs.yml`.
 
 ## Links
 
