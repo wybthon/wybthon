@@ -1,359 +1,254 @@
+---
+description: Fix common Wybthon errors. Find the message or symptom, see what causes it, and copy the fix.
+---
+
 # Troubleshooting
 
-If something isn't working as expected, scan this page for the symptom you're seeing. Each entry includes the most likely cause and a fix; expand for more detail.
+Find your error message or symptom below. Each entry gives the cause and the fix. If something fails with no message, look in the browser console first: errors from Python show there with a traceback.
 
-## Setup
+## Installing and importing
 
-??? bug "`SyntaxError` or `ImportError` on import under an older Python"
+### `pip` can't install Wybthon, or a `t"..."` string is a syntax error { #python-version }
 
-    **Symptoms:** importing `wybthon` in CPython fails with a syntax error at a `t"..."` string, an `ImportError` for `string.templatelib` or `annotationlib`, or `pip` refuses to install.
+Wybthon needs **Python 3.14**. Install it (`uv python install 3.14`, for example), create a new virtual environment with it, and install again.
 
-    **Likely cause:** Wybthon requires Python 3.14 (template strings and deferred annotations). In the browser that means Pyodide 314 or newer.
+### `cannot import name ... from 'wybthon'` { #cannot-import-name }
 
-    **Fix:** upgrade the interpreter (`uv python install 3.14` works well) and re-create your virtual environment. Set `pyodide-version` in `wybthon.toml` to a 314 release.
+Some parts live in their own modules:
 
-??? bug "`ImportError: cannot import name 'create_router' from 'wybthon'`"
+| Import | From |
+| --- | --- |
+| `Route`, `create_router`, `navigate`, `use_params`, `query` | `wybthon.router` |
+| `form_state`, `bind_text`, `on_submit` | `wybthon.forms` |
+| `render_to_string`, `render_to_stream` | `wybthon.server` |
+| `VirtualFor` | `wybthon.virtual` |
+| `map_cooperative` | `wybthon.scheduling` |
+| `h` | `wybthon.vnode` |
 
-    **Symptoms:** importing `create_router`, `Route`, `navigate`, `form_state`, `bind_text`, `VirtualFor`, or `map_cooperative` from `wybthon` fails.
+If the name is in an older tutorial, it may have been removed:
 
-    **Likely cause:** the top-level package exports the core only. The router, forms, virtual lists, and scheduling helpers live in their own modules.
+| Removed | Use |
+| --- | --- |
+| `div`, `p`, `button`, and other element functions | An [`html`][wybthon.html] template |
+| `Link` | A plain `<a href="/path">`, with [`use_link_state`][wybthon.router.use_link_state] to style the active one |
+| `Router(routes)` | [`create_router(routes)`][wybthon.router.create_router], and then `router()` |
+| `use_query`, `use_hash`, `current_path` | [`use_search_params`][wybthon.router.use_search_params], [`use_location`][wybthon.router.use_location] |
+| `prop(0)`, `prop(default=0)` | An ordinary default, such as `count: int = 0` |
 
-    **Fix:** import them from `wybthon.router`, `wybthon.forms`, `wybthon.virtual`, and `wybthon.scheduling`, for example `from wybthon.router import Route, create_router`.
-
-??? bug "`ImportError: cannot import name 'Link' from 'wybthon.router'`"
-
-    **Symptoms:** importing `Link`, `current_path`, `use_query`, `use_hash`, `use_base_path`, `preload`, or `QueryParams` from `wybthon.router` fails, or `Router(routes, not_found=...)` raises a `TypeError`.
-
-    **Likely cause:** the router now follows Solid Router 2.0, and the older names were removed without a compatibility layer.
-
-    **Fix:** create the router once with `router = create_router(routes)` and render `router()` (or `router(root=Shell)`); add `Route("*404", NotFound)` in place of `not_found`. Write links as plain `<a href="/path">` and style the active one with `use_link_state`. Read the URL with `use_location()` or the `url` accessor, the query string with `use_search_params()` (which returns `SearchParams`), and warm a route with `preload_route`. See [Routing](../concepts/router.md).
-
-??? bug "`ImportError: cannot import name 'div' from 'wybthon'`"
-
-    **Symptoms:** importing `div`, `p`, `button`, `input_`, `element`, or another element helper fails, or `import wybthon.elements` (or `wybthon.svg`, or the older `from wybthon.html import div`) raises `ModuleNotFoundError`.
-
-    **Likely cause:** [RFC 0004](../rfcs/0004-engine-v4.md) removed the element helpers. A helper evaluates its arguments before Wybthon sees them, so it can't benefit from the compiler. `wybthon.html` is the [`html`][wybthon.html] template function, not a module.
-
-    **Fix:** write markup as templates, `html(t'<div class="card">{title}</div>')`; `<svg>` works in a template too. Where code builds the markup (a generated form, a recursive tree, a computed tag), use [`h(tag, props, *children)`][wybthon.vnode.h]. See [Templates](../concepts/templates.md).
-
-??? bug "Pyodide fails to load"
-
-    **Symptoms:** the page renders nothing; the browser console shows a network error or an `Importing pyodide failed` message.
-
-    **Likely causes:**
-
-    - The CDN URL referenced from your `index.html` is unreachable (offline development, corporate firewall, ad blocker).
-    - You bumped the Pyodide version but the matching `pyodide.js` and `pyodide.asm.wasm` files weren't refreshed together.
-
-    **Fix:**
-
-    1. Check the network tab and confirm the Pyodide assets return `200`.
-    2. Try loading from a local copy by self-hosting the Pyodide release that matches your `pyodide.js` URL.
-    3. If using a corporate CDN, allowlist the Pyodide host(s) and the `*.wasm` content type.
-
-??? bug "`mkdocs build --strict` fails after updating docs"
-
-    **Symptoms:** the docs site builds locally with `mkdocs serve` but `mkdocs build --strict` fails.
-
-    **Likely cause:** an unresolved cross-reference (for example a typo in a `[label][wybthon.symbol]` link, or a link to a name that was removed in the API overhaul) or an unused `nav` entry.
-
-    **Fix:** read the warning text. `mkdocstrings` reports the exact symbol it couldn't find, so update the page or the symbol's docstring accordingly. If the broken link is intentional (for example, while a feature is in flight), turn the link into plain text or remove it.
+The [changelog](changelog.md) says when each one changed.
 
 ## Templates
 
-??? bug "`TemplateError: {count() * 2} was evaluated once instead of becoming reactive, because this template wasn't compiled`"
+### `... was evaluated once instead of becoming reactive, because this template wasn't compiled` { #not-compiled }
 
-    **Symptoms:** in dev mode, calling [`html`][wybthon.html] raises [`TemplateError`][wybthon.TemplateError] naming an interpolation, followed by the template:
+```text
+TemplateError: {count() * 2} was evaluated once instead of becoming reactive, because this
+template wasn't compiled.
+```
 
-    ```text
-    {count() * 2} was evaluated once instead of becoming reactive, because this template wasn't compiled.
-    Templates compile automatically in modules imported after wybthon, in wyb build and wyb dev, and under
-    pytest; run a script with `wyb run script.py`, or wrap the expression in a lambda.
-      in template: t'<p>{...}</p>'
-    ```
+Components fail in the same way:
 
-    **Likely cause:** Wybthon's compiler turns each dynamic interpolation (one with a call, an attribute access, or a subscript) into a getter before the module runs. This template reached `html()` without being compiled, so Python had already evaluated `count() * 2` once, and the markup would silently stop updating. The import hook that `import wybthon` installs only compiles modules imported after it, so templates go uncompiled when they're written in a script run directly with `python script.py`, typed at a REPL, built with `exec`, or in a module that was already loading when `wybthon` was first imported (for example `python -c "import app"`, where `app.py` is the first module to import `wybthon`).
+```text
+TypeError: Component Counter takes props as parameters, which only Wybthon's compiler makes
+reactive, and its module wasn't compiled.
+```
 
-    **Fix:** run scripts with `wyb run script.py` instead of `python script.py`; it compiles the script and everything it imports. Otherwise, import `wybthon` before the modules that contain templates. `wyb build` and `wyb dev` compile the whole application. Tests are compiled by the pytest plugin, and code that builds a module's source at run time can compile it with [`compile_source`][wybthon.compiler.compile_source] before `exec`. At a REPL, wrap the expression in a lambda, `{(lambda: count() * 2)}`, or pass the accessor itself, `{count}`. See [The compiler](../concepts/compiler.md).
+Wybthon compiles templates and components as their module is imported, and this module was loaded some other way. Find your case:
 
-??? bug "`SyntaxError: t-string: lambda expressions are not allowed without parentheses`"
+| What you did | What to do |
+| --- | --- |
+| Ran `python script.py` | Run `wyb run script.py` |
+| Imported your module before anything imported `wybthon` | Import `wybthon` first |
+| Imported an application module at the top of a test | Add `import wybthon` to `conftest.py`. See [Testing](../guides/testing.md#set-up-the-project). |
+| Typed a template at a prompt, or passed it to `exec` or `runPython` | Move it to a module, or call [`compile_source`][wybthon.compiler.compile_source] on the code first |
+| Used `from wybthon import *` | Import the names you use. The compiler looks for them by name. |
 
-    **Symptoms:** the module containing a template fails to import, pointing at a `lambda` inside `{...}`, such as `html(t"<button onclick={lambda: set_open(False)}>Close</button>")`.
+### `t-string: lambda expressions are not allowed without parentheses` { #bare-lambda }
 
-    **Likely cause:** Python's grammar doesn't allow a bare `lambda` in a t-string (or f-string) interpolation, because its `:` would start a format spec. The error comes from Python itself, before Wybthon runs.
+Python reads the colon in `{lambda: save()}` as the start of a format. Name the handler, or add parentheses:
 
-    **Fix:** give the handler a name, or wrap the lambda in parentheses:
+```python
+from wybthon import create_signal, html
 
-    ```python
-    from wybthon import create_signal, html
-
-    is_open, set_open = create_signal(True)
-
-
-    def close():
-        set_open(False)
+is_open, set_open = create_signal(True)
 
 
-    html(t"<button onclick={close}>Close</button>")  # a named handler
-    html(t"<button onclick={(lambda: set_open(False))}>Close</button>")  # parentheses
-    ```
+def close():
+    set_open(False)
 
-    Values don't need a lambda at all: the compiler keeps `{count() * 2}` and `class={"on" if active() else ""}` reactive as written. A lambda passed as an argument inside the interpolation is fine, because it's already inside parentheses: `{For(todos(), lambda todo, i: row(todo))}`.
 
-??? bug "`TemplateError: <tr> can't be a child of <table> (add a <tbody>)`"
+html(t"<button onclick={close}>Close</button>")
+html(t"<button onclick={(lambda: set_open(False))}>Close</button>")
+```
 
-    **Symptoms:** importing a module fails with a `SyntaxError` at a template's file and line, or (for a template that wasn't compiled) calling [`html`][wybthon.html] raises [`TemplateError`][wybthon.TemplateError] the first time it runs. The message names the problem and quotes the template:
+Values don't need a lambda. `{count() * 2}` stays up to date as written.
 
-    ```text
-    <tr> can't be a child of <table> (add a <tbody>)
-      in template: t'<table><tr><td>{...}</td></tr></table>' (views.py, line 3)
-    ```
+### `<tr> can't be a child of <table>`, and other markup errors { #markup-errors }
 
-    **Likely cause:** the markup is malformed, or the browser's HTML parser would silently rearrange it. The compiler checks each template when it compiles the module, so the error names the file and line. Wybthon clones exactly the nodes the template describes, so it rejects markup that wouldn't parse back to the same tree. Other messages you may see:
+A browser rearranges some invalid HTML without telling you. Wybthon rejects it, with the file and line:
 
-    - `<div> can't be inside <p>; the HTML parser would close the <p>`: block content inside a paragraph. Use a `<div>` for the outer element, or an inline element inside.
-    - `<a> can't be nested inside another <a>`: links, buttons, and forms can't contain themselves, even through other elements.
-    - `Closing tag </div> doesn't match <span>`: a missing or misordered closing tag.
-    - Text directly inside `<tbody>` or another table section, a `<li>` directly inside a `<li>`, and an interpolation inside `<script>`, `<style>`, or `<textarea>` are rejected too.
+| Message | Fix |
+| --- | --- |
+| `<tr> can't be a child of <table> (add a <tbody>)` | Put the rows in a `<tbody>` |
+| `<div> can't be inside <p>` | Use a `<div>` outside, or a `<span>` inside |
+| `<a> can't be nested inside another <a>` | Take one link out. The same goes for buttons and forms. |
+| `Closing tag </div> doesn't match <span>` | Close the inner element first |
+| `<textarea> takes static text only` | Set its value with `value={text()}` |
 
-    **Fix:** write the markup the parser expects, for example `<table><tbody><tr>...</tr></tbody></table>`. Give a `<textarea>` its value with `value={...}`. See [Templates](../concepts/templates.md#markup-the-parser-would-rewrite-is-an-error).
+[Templates](../concepts/templates.md) has the complete rules.
 
-??? bug "A template attribute such as `class_` shows up literally in the DOM"
+### `Write the event handler 'onClick' as onclick-style HTML` { #onclick }
 
-    **Symptoms:** the rendered element has an attribute named `class_` or `html_for`, and no class or label association.
+Templates use HTML's names: `onclick`, `oninput`, `onkeydown`. `on:click` attaches a listener straight to the element.
 
-    **Likely cause:** templates use HTML attribute names. The Python spellings (`class_`, `html_for`, `aria_label`) belong to [`h()`][wybthon.vnode.h] props.
+### `class_` or `html_for` shows up in the page { #python-attribute-names }
 
-    **Fix:** write `class`, `for`, and `aria-label` in templates. Event attributes accept `onclick`, `onClick`, and `on:click`. A spread (`<input {attrs}>`) is the exception: its mapping uses `h()`'s Python names, such as `on_input` and `aria_label`.
+In a template, write HTML's names: `class`, `for`, and `aria-label`. The Python spellings are for props you build in code, for [`h`][wybthon.vnode.h] or a spread such as `<input {attrs}>`.
 
-??? bug "A component tag receives a dict, or its props aren't checked by my type checker"
+### An attribute says `disabled="false"` { #boolean-attributes }
 
-    **Symptoms:** a plain function used as `<{fn} ...>` gets one dictionary argument instead of keyword arguments, or pyright doesn't flag a misspelled prop in `<{Card} titel="Hi" />`.
-
-    **Likely cause:** the tag form calls a [`@component`][wybthon.component] with keyword props. Any other callable is called the way its signature takes children: with a `children` keyword (`Show`, `Loading`), with positional children (`Errored`, context providers), or, for a function whose only parameter is the props, with the props dictionary. A type checker run on its own can't see inside the template string, so it doesn't check tag props; `wyb check` does, by checking each `<{Card} title=...>` as a `Card(title=...)` call, and dev mode checks them at run time.
-
-    **Fix:** decorate the function with `@component` and declare its props as parameters, run `wyb check` to type-check tags, or call the component inside an interpolation (`{Errored(Feed(), fallback=oops)}`), which is type-checked like any other call. The compiler still passes getters for the call's dynamic arguments, so `{Card(title=user().name)}` stays reactive.
+The value is the string `"false"`, and any string turns a boolean attribute on. Pass `False` or `None` to remove the attribute.
 
 ## Components and props
 
-??? bug "`TypeError: Card() got unexpected prop(s): ...` or `is missing required prop(s): ...`"
+### `got unexpected prop(s)`, or `is missing required prop(s)` { #props }
 
-    **Symptoms:** calling a component raises `TypeError` at the call site in dev mode.
+The call doesn't match the component's parameters. Check the spelling first. Then:
 
-    **Likely cause:** the call passes a keyword the component has no parameter for (often a typo), or leaves out a parameter with no default. A component accepts only the parameters it declares, so it takes `children` only when it has a `children` parameter, and `key` is rejected like any other unknown name (components don't take `key=`). A `**rest` parameter collects every keyword the component doesn't declare.
+- For content between tags, declare `children: Children = None`.
+- To accept any other attribute, declare `**rest`.
+- To make a prop optional, give it a default.
+- If the unexpected prop is `key`, remove it. To start a component over when a value changes, use `{Show(doc_id(), lambda current: Editor(doc_id=current), keyed=True)}`.
 
-    **Fix:** fix the name, add the parameter, or give it a default (`body: str = ""`). To pass content, declare `children: Children = None`. To remount a component when a value changes, replace `key=` with a keyed `Show`: `{Show(doc_id(), lambda id: DocumentView(doc_id=id), keyed=True)}`. Pyright and mypy report unexpected and missing props before you run the code; see the [typing guide](../guides/typing.md).
+[`wyb check`](../guides/typing.md#checking-tag-props-with-wyb-check) finds these mistakes before you run the app.
 
-??? bug "`SyntaxError: 'title' is a component parameter, which is a read-only prop; assign to a new name`"
+### `'title' is a component parameter, which is a read-only prop` { #read-only-props }
 
-    **Symptoms:** importing a module fails with a `SyntaxError` at a line inside an `@component` function, such as `title = title.strip()` or `count += 1`.
+A component can't assign to its props. Give the new value its own name, in a memo so that it stays up to date:
 
-    **Likely cause:** a component's parameters are its props, and props are read-only. The compiler rewrites every read of a parameter into a tracked read of the parent's current value, so it rejects anything that rebinds one: assignment, augmented assignment, `del`, a `for` target, an `import`, an `except ... as`, or a `nonlocal` declaration in a nested function (which gets the message `it can't be nonlocal`).
+```python
+from wybthon import component, create_memo, html
 
-    **Fix:** put the derived value in a new name, and compute it where it stays reactive:
 
-    ```python
-    from wybthon import component, create_memo, create_signal, html, untrack
+@component
+def Greeting(name: str):
+    clean = create_memo(lambda: name.strip())
+    return html(t"<p>Hello, {clean()}</p>")
+```
 
+### `can't take *args`, or `can't take positional-only parameters` { #component-signature }
 
-    @component
-    def Greeting(name: str, initial: int = 0):
-        clean = create_memo(lambda: name.strip())  # derived, stays reactive
-        count, set_count = create_signal(untrack(lambda: initial))  # local state seeded once
-        return html(t"<p>Hello, {clean()} ({count()})</p>")
-    ```
+Tags pass props by name, so a component's parameters need names. Replace `*args` with `children: Children = None`, and remove a `/`.
 
-    A nested function, lambda, comprehension, or class that binds the same name has its own variable, which shadows the parameter as normal Python scoping does.
+### The page doesn't update when a prop or signal changes { #read-once }
 
-??? bug "`SyntaxError: Component Card can't take *args`"
+A component's body runs once, so a value read there never changes. In dev mode, Wybthon warns about it:
 
-    **Symptoms:** importing a module fails with a `SyntaxError` that ends ``declare a `children` parameter for its content``.
+```text
+WybthonWarning: Component Card read reactive value prop 'title' at the top level of its body.
+```
 
-    **Likely cause:** the component declares a `*args` parameter. Positional arguments bind to parameters as in an ordinary call (`Greeting("Ada")` is `Greeting(name="Ada")`), so they can't collect children.
+Move the read into the markup, or into a memo:
 
-    **Fix:** declare `children: Children = None` (from `wybthon`) and place `{children}` in the markup. Callers pass children as nested markup in the tag form, with the `children=` keyword, or with item syntax: `Card(title="Hi")[html(t"<p>a</p>"), html(t"<p>b</p>")]`. To accept arbitrary keyword props, use `**rest` instead.
+```python
+from wybthon import component, create_memo, html
 
-??? bug "`SyntaxError: Component Badge can't take positional-only parameters`"
 
-    **Symptoms:** importing a module fails with a `SyntaxError` that ends ``so remove the `/` ``.
+@component
+def Card(title: str):
+    frozen = title.upper()  # never updates
+    heading = create_memo(lambda: title.upper())  # updates
 
-    **Likely cause:** the component's signature has a `/`. A component tag passes every prop by name (`<{Badge} text="New" />`), so a prop can't be positional-only.
+    return html(t"<h2 title={title}>{heading()}</h2>")  # both update
+```
 
-    **Fix:** remove the `/`. Callers can still pass the parameter positionally (`Badge("New")`).
+To read a value once on purpose, such as an initial value, say so: `create_signal(untrack(lambda: initial))`.
 
-??? bug "`TypeError: Component X takes props as parameters, which only Wybthon's compiler makes reactive, and its module wasn't compiled`"
+### A callback prop is called too early { #callback-props }
 
-    **Symptoms:** in dev mode, calling a component that has parameters raises this `TypeError`.
+`onclick={save(id)}` calls `save` right away. Pass a function: `onclick={(lambda: save(id))}`, or a named one.
 
-    **Likely cause:** Wybthon's compiler turns a component's parameters into tracked reads of its props, and this component's module wasn't compiled. The causes are the same as for an uncompiled template: a script run directly with `python script.py`, code typed at a REPL or built with `exec`, or a module that was already loading when `wybthon` was first imported. Outside dev mode, an uncompiled component runs with its props' current values, which never update.
+If you pass a signal or a memo to a component and want the accessor itself, not its value, annotate the parameter as `Accessor[int]` or another callable type. See [Typing](../guides/typing.md#callbacks-and-accessors).
 
-    **Fix:** run scripts with `wyb run script.py`, or import `wybthon` before the modules that define components. `wyb build`, `wyb dev`, and the pytest plugin compile everything. Code that builds a module's source at run time can compile it with [`compile_source`][wybthon.compiler.compile_source] before `exec`. See [The compiler](../concepts/compiler.md).
+## Signals and effects
 
-??? bug "`TypeError: prop() takes 0 positional arguments` or `prop() got an unexpected keyword argument 'default'`"
+### A signal has its old value right after I set it { #staged-writes }
 
-    **Likely cause:** `prop(0)` passes a default positionally, or `prop(default=0)` uses a keyword that no longer exists. [`prop`][wybthon.prop] takes only `default_factory=`.
+Writes apply together when the event handler finishes. To build on a pending write, pass a function: `set_count(lambda n: n + 1)`. In a test or a script, call [`flush`][wybthon.flush] after writing.
 
-    **Fix:** most parameters don't need `prop()`: write an ordinary default (`step: int = 1`). Use `prop(default_factory=list)` for a mutable default, which runs once per component instance: `def TagList(tags: list[str] = prop(default_factory=list))`.
+### `Cannot write a signal inside a tracking scope` { #write-in-scope }
 
-??? bug "A callback prop runs when it's read, or returns `None`"
+A memo or an expression in markup set a signal. That can loop forever, so dev mode raises [`WriteInScopeError`][wybthon.WriteInScopeError]. Calculate the value with [`create_memo`][wybthon.create_memo] instead of storing it. If the write really is a side effect, do it in an event handler, an [`action`][wybthon.action], or the second function of [`create_effect`][wybthon.create_effect].
 
-    **Symptoms:** reading the `on_save` parameter calls the function (and returns its result), or `render_row` returns a value instead of the function the parent passed.
+### `reactive update did not stabilize` { #did-not-stabilize }
 
-    **Likely cause:** reading a parameter unwraps an accessor or zero-argument function, so a prop the parent passes as `{user().name}` or as a signal reads as the value. A parameter whose annotation is callable (`Callable[...]` or `Accessor[...]`, alone or in a union with `None`) is exempt, and returns what the parent passed. A callback parameter annotated `Any` or `object`, or not annotated at all, isn't.
+An effect changes something that it depends on, so it keeps running. Usually, the value should be a memo and the effect shouldn't exist. If you need the effect, make sure that its first function doesn't read what its second function writes.
 
-    **Fix:** annotate callback parameters as callables: `on_save: Callable[[], None] | None = None`. See the [typing guide](../guides/typing.md).
+### An effect didn't run { #effect-timing }
 
-??? bug "The error fallback shows an accessor instead of the message"
+Effects first run on the next flush, after the page has updated. In a test, call [`flush`][wybthon.flush]. If an effect ran once and never again, check that its first function reads the signal: only those reads are tracked.
 
-    **Symptoms:** an `Errored` fallback renders something like `<wybthon.error_boundary._ErrorAccessor object at 0x...>` where the error message should be.
+### `For received a plain list` { #plain-list }
 
-    **Likely cause:** the fallback's `err` argument is an accessor, as in Solid 2.0, and `str(err)` formats the accessor itself.
+[`For`][wybthon.For] was called in Python code with a list, which can't tell it about changes. Pass the accessor, `For(items, row)`, or move the call into a template: `{For(items(), row)}`.
 
-    **Fix:** call it inside the template, `html(t"<p>Error: {err()}</p>")`, which the compiler keeps reactive, or call it in code that needs the exception itself.
+### `Async computation has no value yet` { #not-ready }
 
-## Reactive bugs
+A handler, a script, or the body of a component read an async memo before its data arrived, which raises [`NotReadyError`][wybthon.NotReadyError].
 
-??? bug "`WriteInScopeError: Cannot write a signal inside a tracking scope`"
+- **In markup,** read it inside a [`Loading`][wybthon.Loading]. Without one, the spot stays empty until the data arrives.
+- **In an async function,** `await resolve(user)`.
+- **In a handler,** `latest(user)` returns `None` while there's no value.
 
-    **Symptoms:** a `WriteInScopeError` is raised from a `set_*` call made inside a memo body, a `create_tracked_effect`, a reactive hole (an expression in a template), or a store setter called from one of those.
+### `use_context(...) found no provider above the caller` { #no-provider }
 
-    **Likely cause:** writing a signal from a tracking scope is almost always a bug: it either creates a feedback loop or hides a value that should be derived.
+The component isn't inside the provider, or the context was read outside a component. Wrap an ancestor in `Theme(value, ...)`, read the context in the component's body, or give the context a default: `create_context("light")`.
 
-    **Fix:** derive the value with [`create_memo`][wybthon.create_memo] (or [`create_projection`][wybthon.create_projection] for stores) instead of writing it, or move the write into the untracked `apply` stage of a split effect, `create_effect(compute, apply)`, an event handler, or an [`action`][wybthon.action]. The check only runs in dev mode, but leaving the write in place means the bug ships silently; fix it rather than calling `set_dev_mode(False)`.
+## Events and elements
 
-??? bug "A component reads a prop or signal but doesn't update"
+### A handler never runs { #handler-never-runs }
 
-    **Symptoms:** the console shows `[wybthon] Warning: Component <X> read reactive value prop '<name>' at the top level of its body.` during the first render, and the value never changes afterwards.
+- **Check the name.** `onclik={save}` listens for an event called `clik`.
+- **Check whether the event reaches the element.** `focus`, `blur`, `mouseenter`, and `scroll` go only to the element they happen on. To hear about a child's focus, use `onfocusin`.
+- **Check the element.** A disabled button doesn't send clicks.
+- **Check the console.** A handler that raises is logged there, and the page keeps working.
 
-    **Likely cause:** you read a parameter or a signal in the component body before returning the tree, for example `label = title.upper()` or `total = count() * 2`. Components run once, so that read isn't tracked and its value is frozen. A parameter is reactive everywhere else (in the markup, a handler, a memo, an effect, or a nested function); only a read at the top level of the body is a one-time read.
+### `ref.current` is `None` { #ref-is-none }
 
-    **Fix:** move the read into the template, where the compiler keeps it reactive (`<span>{title.upper()}</span>`), or derive it with `create_memo(lambda: title.upper())`. If a one-time read is what you want (seeding local state, for example), make it explicit with [`untrack`][wybthon.untrack], `create_signal(untrack(lambda: initial))`, or `count.peek()` for a signal; both silence the warning. Reading a prop the parent passed as a constant doesn't warn.
+The element doesn't exist until the component is on the page. Read the ref in [`on_settled`][wybthon.on_settled], an effect, or an event handler, and not in the body.
 
-??? bug "My signal read shows the old value right after I set it"
+## Building and serving
 
-    **Symptoms:** `set_count(1); assert count() == 1` fails; `count()` still returns `0`.
+### The page stays on "Loading..." { #stuck-loading }
 
-    **Likely cause:** writes are **staged**. The setter records the new value, and reads return the committed value until the next flush. In the browser that happens automatically (a microtask, and at the end of every event handler), but synchronous test code observes the state before the flush.
+The console has the reason. If it's a network error for `pyodide.mjs`, the browser can't reach `cdn.jsdelivr.net`. Allow it, or host Pyodide yourself and set `pyodide-url` in `wybthon.toml`. If it's a Python traceback, your application raised an error as it started.
 
-    **Fix:** call [`flush`][wybthon.flush] after your writes in tests and scripts. Inside a handler, use a functional update (`set_count(lambda n: n + 1)`) when the next write depends on the previous one; updaters see the staged value.
+### `has no wybthon.toml` { #no-project }
 
-??? bug "My effect didn't run when I created it"
+`wyb dev` and `wyb build` work on a project. Run them in its directory, pass `--dir`, or create one with `wyb init`.
 
-    **Symptoms:** `create_tracked_effect(lambda: print(count()))` prints nothing until something changes (or until you call `flush()`).
+### `wyb dev` doesn't update the page { #no-updates }
 
-    **Likely cause:** the first run of [`create_effect`][wybthon.create_effect] is deferred to the effect phase of the next flush, after the DOM commit, so effects created in a component body observe the mounted DOM.
+Look for `Build failed` in the terminal. [Dev server](../guides/dev-server.md#when-something-goes-wrong) lists the other causes.
 
-    **Fix:** in tests, call `flush()` after creating the effect. In components, this is the behavior you want; use [`on_settled`][wybthon.on_settled] for one-time post-mount work and [`untrack`][wybthon.untrack] for a synchronous read during setup.
+### Prerendering fails with an `ImportError` { #prerender-import }
 
-??? bug "`NotReadyError: Async computation has no value yet`"
+The build runs your app in ordinary Python, where there's no `js` or `pyodide` module. Import them inside the functions that use them.
 
-    **Symptoms:** calling an async memo (one whose body is `async def`) from an event handler, a component body, or plain script code raises `NotReadyError`. Or, in the tree, a hole that reads the memo renders nothing and no loading indicator appears.
+### Reloading a page returns 404 in production { #deep-links }
 
-    **Likely cause:** the read happened before the memo produced its first value. Inside a hole, memo, or effect the framework handles this: the reader stays pending and the nearest [`Loading`][wybthon.Loading] boundary shows its fallback. Without a `Loading` above it, the hole simply stays empty until the value arrives; outside any tracking scope the exception surfaces to your code.
+The host looks for a file at that address. Tell it to serve `200.html` instead. See [Deployment](../guides/deployment.md#deploy-to-a-static-host).
 
-    **Fix:** wrap the consuming subtree in `Loading(..., fallback=...)`. To read from imperative code, use [`latest`][wybthon.latest] (returns the stale value or `None`), guard with [`is_pending`][wybthon.is_pending], or `await resolve(memo)` in async code.
+### Warnings disappeared after deploying { #no-warnings }
 
-??? bug "`ContextNotFoundError` from `use_context`"
+Production builds skip the development checks. Reproduce the problem with `wyb dev`.
 
-    **Symptoms:** `use_context(Theme)` raises `ContextNotFoundError: use_context(Context(Theme)) found no provider above the caller and the context has no default.`
+## Still stuck?
 
-    **Likely causes:**
-
-    - The provider isn't an ancestor in the *reactive* tree: `Theme(value, *children)` must wrap the component that reads it.
-    - `use_context` was called outside any reactive scope (module level, or after an `await` without restoring the owner).
-    - The context was created without a default.
-
-    **Fix:** move the provider above the reader; capture [`get_owner`][wybthon.get_owner] before an `await` and call `use_context` inside [`run_with_owner`][wybthon.run_with_owner]; or pass a `default=` to [`create_context`][wybthon.create_context] when a missing provider is acceptable.
-
-??? bug "`For` rendered once and never updated"
-
-    **Symptoms:** the list renders correctly the first time, then stops responding to updates. The console shows `[wybthon] Warning: For received a plain list for `each=`.`
-
-    **Likely cause:** `For` was called in ordinary Python code with the list's current value, `For(items(), row)`, so it received a plain list. Inside a template the compiler passes a getter instead, which is why `{For(items(), row)}` works there.
-
-    **Fix:** write the call inside the template, `html(t"<ul>{For(items(), row)}</ul>")`, or pass the accessor itself in Python code: `For(items, row)` (the getter from [`create_signal`][wybthon.create_signal], a memo, or a store list). If the row callback needs the item to be live, use `keyed=False` or a key function so it receives an item accessor.
-
-??? bug "An effect fires forever or `reactive update did not stabilize`"
-
-    **Symptoms:** the browser freezes, or a `RuntimeError: Wybthon: reactive update did not stabilize` is raised from `flush()`.
-
-    **Likely cause:** an effect writes a signal it also reads, so every flush dirties it again.
-
-    **Fix:** split the effect into `create_effect(compute, apply)` so the write happens in the untracked `apply` stage against a value that doesn't feed back, or replace the effect with a memo.
-
-## DOM and events
-
-??? bug "Click handler never fires"
-
-    **Symptoms:** no console log, no state change.
-
-    **Likely causes:**
-
-    - The name is misspelled. Templates expect `onclick`, `oninput`, `onchange`, and so on (`on:click` attaches a native listener instead of a delegated one, and `onClick` is a compile error); `h()` props and spreads expect `on_click`, `on_input`, and `on_change`.
-    - The event type doesn't bubble (`focus`, `blur`, `mouseenter`, `scroll`); delegation only sees bubbling events.
-    - The element lives outside every container passed to [`render`][wybthon.render] (for example a [`Portal`][wybthon.Portal] mounted into `body`), so no delegation root receives the event.
-    - The handler returns a coroutine without scheduling it; nothing happens but no error is raised.
-
-    **Fix:** confirm the name, switch to a bubbling type (`focusin`, `mouseover`) or attach a native listener through a [`Ref`][wybthon.Ref] in [`on_settled`][wybthon.on_settled], keep portal targets inside a render container, and schedule async handlers with `asyncio.create_task(...)` or wrap them in an [`action`][wybthon.action].
-
-??? bug "`ref.current` is `None` when I read it"
-
-    **Symptoms:** `ref.current` is `None` inside the component body, but works inside a click handler.
-
-    **Likely cause:** you read the ref before the element mounted.
-
-    **Fix:** read the ref inside [`on_settled`][wybthon.on_settled], an effect, or an event handler; all of them run after the first commit.
-
-??? bug "A boolean attribute renders as `disabled=\"false\"`"
-
-    **Symptoms:** the element stays disabled even though you passed `False`.
-
-    **Likely cause:** you passed the string `"false"` rather than the boolean.
-
-    **Fix:** pass a real boolean or an accessor returning one. `True` sets the attribute, and `False` or `None` removes it.
-
-## Dev server and builds
-
-??? bug "`wyb dev` says the directory has no `wybthon.toml`"
-
-    **Likely cause:** the dev server only serves Wybthon projects; the static-directory mode, `--mount`, `--watch`, and `/__manifest` are gone.
-
-    **Fix:** run `wyb dev` from the project directory (or pass `--dir`), or create a project with `wyb init`. See the [dev server guide](../guides/dev-server.md).
-
-??? bug "SSE reloads not firing"
-
-    **Symptoms:** edits to source files don't trigger a browser refresh.
-
-    **Likely causes:**
-
-    - The edited file isn't watched. `wyb dev` watches the application directory, `public/`, `index.html`, and `wybthon.toml`.
-    - The rebuild failed. The terminal shows the build error, and the previous output keeps serving.
-    - A reverse proxy in front of the dev server buffers responses and breaks the persistent `/__sse` connection.
-
-    **Fix:** check the terminal output, ensure `/__sse` returns `text/event-stream`, and make sure any proxy supports HTTP/1.1 streaming.
-
-??? bug "Deep links return 404 in production"
-
-    **Symptoms:** the home page loads, but reloading `/users/1` on the deployed site returns 404.
-
-    **Likely cause:** the static host has no fallback for routes that weren't prerendered.
-
-    **Fix:** configure the host to serve `200.html` for missing extensionless routes, and serve the app beneath the `base` path it was built for. See the [deployment guide](../guides/deployment.md).
-
-??? bug "Dev warnings disappeared after deploying"
-
-    **Likely cause:** this is intended. `wyb build` turns dev mode off before the application imports, so production builds skip development checks (including prop validation) and warnings.
-
-    **Fix:** reproduce the problem with `wyb dev`, which keeps dev mode on.
-
-## When all else fails
-
-- Reproduce the problem in a unit test with [`wybthon.testing`][wybthon.testing]; it renders components in plain CPython.
-- Capture a minimal reproduction and [open an issue](https://github.com/wybthon/wybthon/issues/new).
-- Turn dev mode off with [`set_dev_mode(False)`][wybthon.set_dev_mode] only after you've confirmed the warnings aren't pointing at a real bug. Production builds already do.
+Write the smallest component that shows the problem. A [test](../guides/testing.md) or the [playground](../playground.md) works well for this. Then [open an issue](https://github.com/wybthon/wybthon/issues/new) with that code, what you expected, and what happened.
 
 ## Next steps
 
-- Skim the [FAQ](faq.md) for common questions.
-- Read [Reactivity](../concepts/reactivity.md) for a refresher on signals, effects, and reactive holes.
-- See the [testing guide](../guides/testing.md) for rendering components and firing events in CPython.
+- Browse common questions: [FAQ](faq.md).
+- Learn when expressions run: [Reactivity](../concepts/reactivity.md).
+- Look up what each warning means: [Warnings](../api/warnings.md).

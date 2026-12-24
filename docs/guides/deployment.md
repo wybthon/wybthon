@@ -1,105 +1,119 @@
+---
+description: Build a Wybthon app with wyb build, host it on a static host or serve it from Python, and configure wybthon.toml.
+---
+
 # Deployment
 
-`wyb build` creates an application bundle from a project containing `wybthon.toml`. A static project's bundle goes on any static host, and `wyb preview` serves it with client-route fallback and the configured base path. A project with `server = true` is served by Python, which renders pages per request and runs server functions (see [Serving a full-stack app](#serving-a-full-stack-app)).
-
-```toml
-entry = "app.main:app"
-mount = "#app"
-app-dir = "app"
-base = "/"
-pyodide-version = "314.0.6"
-packages = []
-wheels = []
-prerender = ["/"]
-crawl = true
-
-[chunks]
-charts = ["app/charts/**"]
-```
-
-The entry function returns the root view (it can be async); the bootstrap renders it into `mount`, or hydrates it when the page was prerendered. Projects require Python 3.14, matching the Pyodide 314 runtime. `index.html` must contain exactly one `<!-- wyb:bootstrap -->` marker. Files in `public/` are copied beside the output HTML; `public/assets/` is reserved for generated content.
+`wyb build` turns a project into a folder of files, and `wyb preview` serves that folder on your machine so that you can check it:
 
 ```bash
-wyb build --base /dashboard/
-wyb preview --dir dist --port 8000
+wyb build     # writes dist/
+wyb preview   # serves dist/ at http://127.0.0.1:8000/
 ```
 
-Deploy the contents of `dist/`, configure missing extensionless routes to serve `200.html`, and serve the app beneath `/dashboard/` in this example. Use long-lived immutable caching for hashed assets and revalidate the HTML files and `manifest.json`. The preview server demonstrates that policy; use your static host for production serving.
+Where the result can run depends on one setting in `wybthon.toml`:
+
+| Project | Runs on | Use it when |
+| --- | --- | --- |
+| Static (the default) | [Any static host](#deploy-to-a-static-host) | The app has no server functions, and its pages can be rendered at build time or in the browser |
+| `server = true` | [A Python server](#serving-a-full-stack-app) | Pages are rendered per request, or the app has server functions, form actions, or HTTP handlers |
+
+!!! warning "The browser gets your code"
+    Everything in the application directory is public once it's deployed, including constants and configuration. Keep secrets on a server, in environment variables or `server-only` modules.
+
+## Deploy to a static host
+
+Upload the contents of `dist/`, and then set up three things:
+
+1. **The fallback page.** Serve `200.html` with status 200 for addresses that match no file, so that the app's router can handle them. Without this, reloading a page such as `/users/7` shows the host's 404 page.
+2. **The base path.** If the app lives in a subfolder, build it for that path: `wyb build --base /dashboard/`, or `base = "/dashboard/"` in `wybthon.toml`.
+3. **Caching.** Files in `assets/` whose names contain a content hash never change, so cache them for a year (`public, max-age=31536000, immutable`). Revalidate everything else (`no-cache`). `wyb preview` uses the same rules.
+
+Here's how that looks on common hosts:
+
+=== "nginx"
+
+    ```nginx
+    root /srv/my-app/dist;
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/index.html /200.html;
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+    ```
+
+=== "Netlify"
+
+    Files in `public/` are copied into the build, so add these two:
+
+    ```text title="public/_redirects"
+    /*  /200.html  200
+    ```
+
+    ```text title="public/_headers"
+    /assets/*
+      Cache-Control: public, max-age=31536000, immutable
+    ```
+
+=== "GitHub Pages"
+
+    A project site lives in a subfolder named after the repository, and GitHub Pages falls back to `404.html` instead of `200.html`:
+
+    ```bash
+    wyb build --base /my-repo/
+    cp dist/200.html dist/404.html
+    ```
+
+    Addresses that weren't prerendered still work, although the host sends them with status 404. Prerender the pages that search engines should index.
+
+Serve the site over HTTPS. Boot snapshots, which make repeat visits fast, need it.
+
+## Prerendering
+
+Prerendered pages show their content right away, before Python has started. List the routes to render at build time:
+
+```toml title="wybthon.toml"
+prerender = ["/", "/pricing"]
+crawl = true
+```
+
+With `crawl = true`, the build also renders every in-app page that those pages link to. Each route is written to `<route>/index.html`, and the page becomes interactive once Python is ready. See [Server rendering](../concepts/server-rendering.md) for how it works and which code runs where.
+
+Prerendering imports your application in ordinary Python, outside the browser. Import `js` and `pyodide` inside the functions that use them, or the build stops with the failing import.
 
 ## Serving a full-stack app
 
-With `server = true`, the build also records `"server": true` in its manifest, and [`wybthon.asgi`][wybthon.asgi] serves it:
+A project with `server = true` needs a running Python process. Build it, and then serve the build:
 
 ```bash
 wyb build
 wyb serve --port 8000
 ```
 
-`wyb serve` uses Wybthon's small built-in HTTP server, which is fine behind a reverse proxy. For production traffic, run the same ASGI app under an ASGI server such as uvicorn or hypercorn, from the project directory (or with `WYBTHON_PROJECT` pointing at it):
+`wyb serve` runs a small built-in HTTP server, which is enough behind a reverse proxy. For production traffic, run the same app under an ASGI server, such as uvicorn or Hypercorn:
 
 ```bash
 WYBTHON_PROJECT=/srv/my-app uvicorn --factory wybthon.asgi:create_app --workers 4
 ```
 
-The app serves the build's assets itself, with a year of immutable caching for content-hashed files, so a CDN in front of it can cache them. It imports the application in-process (with `is_server()` true while it does), so the server needs the app's server-side dependencies installed: everything `server-only` modules and server functions import. Routes listed under `prerender` are served from their prerendered HTML; every other page is rendered per request. See [Full-stack apps](../concepts/full-stack.md#serving) for middleware and HTTP handlers.
+- **Install the server's dependencies there.** The server imports your application, including the modules that server functions and `server-only` modules use.
+- **Put a CDN in front if you like.** The app sends a year of caching for hashed assets and `no-cache` for files that can change.
+- **Authorize every server function.** Each one is a public endpoint, whoever calls it.
 
-Server functions are public endpoints: authorize every call that needs it, and keep secrets in the server's environment, never in a module the browser gets. The build strips server function bodies, HTTP handlers, the imports only they use, and `server-only` modules from the browser's archive; everything else in the app directory is public.
-
-## What the page loads
-
-The build replaces the `<!-- wyb:bootstrap -->` marker with the tags that start the application, so every page it writes (`index.html`, `200.html`, and each prerendered route) carries them:
-
-- A `<link rel="modulepreload">` for Pyodide's `pyodide.mjs`, and a `<link rel="preload" as="fetch" crossorigin>` for the runtime archive, the application archive, and the trimmed standard library. The browser starts downloading them while the page parses, instead of after the bootstrap has run.
-- The manifest, inlined as `<script type="application/json" id="wyb-manifest">`, so the bootstrap doesn't spend a round trip fetching it. `manifest.json` is still written at the root of the output, and the bootstrap falls back to fetching it when a page doesn't carry the inline copy.
-- The bootstrap module itself.
-
-## Production mode
-
-`wyb build` writes a production build: the bootstrap calls [`set_dev_mode(False)`][wybthon.set_dev_mode] before the application imports, so production apps skip the development checks (such as unknown-prop validation and write-in-scope errors) and print no development warnings. The manifest's `dev` field records the mode. `wyb dev` builds the same project with dev mode on. From Python, [`build_app`][wybthon.build.build_app] builds for production by default; pass `dev=True` for a development build. Read the current mode with [`is_dev_mode()`][wybthon.is_dev_mode].
-
-## Reproducible output
-
-Builds sort files and normalize archive timestamps, so identical inputs produce identical assets. A complete build is prepared before the destination is replaced. Existing nonempty output must contain the `.wyb-build` marker; source directories can't be used as output. Build validation failure leaves the previous output available.
-
-## Prerendering
-
-`prerender` lists routes to render to HTML at build time, and `crawl = true` adds every in-app link those pages contain. Each route is written to `<route>/index.html` with the markup placed between the `<!-- wyb:app -->` and `<!-- /wyb:app -->` markers in `index.html`. The browser shows the page immediately and [hydrates](../concepts/server-rendering.md) it once Pyodide is ready. Prerendering imports the application in a separate CPython process, after Wybthon, so the import hook compiles its templates; browser-only imports must be guarded there, and the build reports the failing import otherwise. `wyb dev` prerenders the same routes on every rebuild.
-
-The client-only shell is also written to `200.html`. Serve it for routes that weren't prerendered.
-
-## Compiled templates
-
-`wyb build` runs every application module through Wybthon's [compiler](../concepts/compiler.md) before packaging it. A malformed template fails the build with its file and line. Each `html(t"...")` call gets its dynamic expressions wrapped in getters and its parse tree and mount function emitted as ordinary module code, so a production page never parses a template or generates code at run time.
-
-## Bytecode
-
-When the interpreter running the build has the same Python version as the pinned Pyodide runtime (Python 3.14 for Pyodide 314), the archives include precompiled bytecode, so the browser doesn't compile Wybthon or the application at startup. Application bytecode is the compiler's output, and the import hook that `import wybthon` installs uses it as is. The manifest's `bytecode` field records whether it was included. Set `bytecode = false` to ship source only; the import hook then compiles each application module's templates in the browser as it's imported.
-
-## A trimmed standard library
-
-Pyodide's standard library archive is 2.5 MB, and a first visit downloads all of it, though an app imports a fraction. `wyb build` trims it: it ships the modules Pyodide imports to boot, the modules Wybthon and the application import when they're imported, and everything those import in turn, which for the server starter is under 1 MB. The page loads that instead of Pyodide's (`loadPyodide({stdLibURL})`).
-
-The rest of the library is written beside it, with an index in the manifest. If the app imports a standard library module the build left out (inside a function that runs later, or by name at run time), the import fetches the rest, synchronously and once, and continues. Trimming never breaks an app; it can only make that one import slower. The console notes when it happens: move that import to module level, and the next build keeps the module.
-
-The build downloads Pyodide's library once (from `pyodide-url`) and caches it. Without network access, or with `stdlib = "full"` in `wybthon.toml`, it ships Pyodide's library as is, as it does for builds with `packages` or `wheels`, whose imports it can't see. The manifest's `stdlib` field names the trimmed library, or is `null`.
-
-## Boot snapshots
-
-Most of a page's startup is Pyodide's: starting Python and importing the framework takes most of a second before the application runs at all. Builds avoid that work on every visit after the first. Once the first boot has finished and the page is idle, the bootstrap starts a Web Worker that boots a second runtime, imports Wybthon and the standard library modules applications commonly use, and takes a memory snapshot of it, which it stores in the browser's Cache Storage. Later visits restore that snapshot instead of starting Python, then unpack the archives and import the application as usual. In Chromium on a recent laptop, a repeat visit to the starter app is ready in about 100 ms instead of about 800 ms.
-
-- **What's in it.** The runtime with the framework imported, not the application: application modules may read `window` when they're imported, which a snapshot can't hold. The snapshot is keyed by the Wybthon version, the runtime archive, and the Pyodide release, so it stays valid across application changes and every `wyb dev` reload restores it.
-- **What it costs.** The first visit downloads nothing extra. Building the snapshot takes about a second of a background thread and stores about 30 MB in Cache Storage, replacing the app's older snapshot. Each app keeps its snapshots in a cache named by its base path, so apps sharing an origin don't evict each other's. A snapshot that can't be restored is discarded, and that boot falls back to starting Python normally. A build that fails (for example, because storage is full) isn't retried for a week.
-- **When it's off.** Builds with Pyodide `packages` or `wheels` boot normally, since those live in the virtual file system rather than in memory. So does a page where Cache Storage or module workers aren't available (Cache Storage needs a secure context: HTTPS or `localhost`). Set `snapshot = false` in `wybthon.toml` to turn it off; the manifest's `snapshot` field is the key, or `null`.
-
-`window.__WYB.timings.snapshot` says whether a boot restored a snapshot, and `window.__WYB.snapshot` reports one the page built (`built`, `bytes`, and `ms`, or an `error`). The page dispatches `wybthon:snapshot` on `window` when it's done.
-
-## Runtime and dependencies
-
-The bootstrap loads Pyodide and the runtime/application archives concurrently (the preload hints have usually started all three already), then unpacks and imports Python. It doesn't fetch every Python module separately. `packages` names packages in the pinned Pyodide distribution. `wheels` accepts exact `name==version` requirements or explicit wheel URLs compatible with the selected runtime. Set `pyodide-url` to host that runtime yourself.
-
-Pin dependencies and keep the runtime version deliberate. Browser Python code is public, including bundled configuration. Keep application secrets on a server.
+The build keeps server code out of the browser's files: the bodies of server functions, HTTP handlers, the imports only they use, and `server-only` modules. Pages listed under `prerender` are served as they were built, and all the others are rendered per request. For middleware and HTTP handlers, see [Full-stack apps](../concepts/full-stack.md#serving).
 
 ## Explicit lazy chunks
+
+The browser downloads all of your application at startup unless you move part of it into a chunk. Name the chunk and its files, and load the component with [`lazy`][wybthon.lazy]:
+
+```toml title="wybthon.toml"
+[chunks]
+charts = ["app/charts/**"]
+```
 
 ```python
 from wybthon import lazy
@@ -107,12 +121,100 @@ from wybthon import lazy
 Chart = lazy(lambda: ("app.charts.main", "Chart"), chunk="charts")
 ```
 
-The matching files are excluded from the main archive. Rendering `Chart` inside `Loading` fetches its archive once before importing the module. The router preloads a lazy route's component when the pointer rests on a link to it, and `Chart.preload()` warms it on any user intent. `load_chunk("charts")` from `wybthon.assets` is available for explicit preloading.
+The first time `Chart` renders, its chunk is fetched once and its module is imported, while the nearest [`Loading`][wybthon.Loading] shows its fallback. To start earlier, call `Chart.preload()`. The router does that for a lazy route when the pointer rests on a link to it. If a load fails, `Chart.retry()` tries again.
 
-Chunk groups mustn't overlap, and the entry module must stay in the main bundle. This is explicit packaging, not automatic dependency analysis: keep shared imports in the main application, and don't eagerly import a chunk module. Concurrent chunk requests share one fetch; a failed fetch is evicted so a later attempt can retry. Call `Chart.retry()` to restart a failed lazy load and let its error boundary recover.
+Three rules keep chunks working:
 
-## Startup measurements
+- A file belongs to at most one chunk, and the entry module can't be in one.
+- Don't import a chunk's modules at the top of a module outside the chunk. Its files aren't there at startup.
+- Keep code that several chunks share outside all of them. The build packages the files you name, and doesn't follow imports.
 
-`window.__WYB` exposes startup status, errors, the runtime, and timings for runtime loading, archive loading, unpacking, application startup, readiness, and the next frame opportunity. Concurrent phases overlap; don't add them as if they were sequential. These values include network/cache conditions and differ from warmed update benchmarks.
+[`load_chunk`][wybthon.assets.load_chunk] fetches a chunk without rendering anything.
 
-The production browser test builds a starter, boots a deep link beneath a base path, clicks a real counter, and verifies that its lazy chunk isn't fetched until requested.
+## Packages
+
+Wybthon and your application are part of the build. Name other packages in `wybthon.toml`:
+
+```toml title="wybthon.toml"
+packages = ["numpy"]
+wheels = ["humanize==4.9.0"]
+```
+
+`packages` names [packages that Pyodide builds](https://pyodide.org/en/stable/usage/packages-in-pyodide.html). `wheels` lists pure Python packages from PyPI, each with an exact version, or the URLs of wheels. They're downloaded and installed at every startup, and turn off [boot snapshots](#boot-snapshots) and the [trimmed standard library](#a-trimmed-standard-library), so the app starts more slowly.
+
+## Configuration
+
+Every key in `wybthon.toml` is optional:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `entry` | `"app.main:app"` | The function that returns the root view, as `module:function`. It can be `async`. |
+| `mount` | `"#app"` | A CSS selector for the element the app renders into |
+| `app-dir` | `"app"` | The directory of application code |
+| `base` | `"/"` | The URL path the app is served from. `wyb build --base` overrides it. |
+| `prerender` | `[]` | Routes to render at build time |
+| `crawl` | `false` | Also prerender the pages that prerendered pages link to |
+| `server` | `false` | Build for a Python server |
+| `server-only` | `[]` | File patterns that must never reach the browser |
+| `routes` | `<app-dir>/routes` | The directory of file routes |
+| `middleware` | `[]` | Middleware functions, as `module:function` |
+| `packages` | `[]` | Pyodide packages to load |
+| `wheels` | `[]` | Exact PyPI requirements or wheel URLs to install |
+| `[chunks]` | none | File patterns for each named chunk |
+| `pyodide-version` | `"314.0.6"` | The Pyodide release to load |
+| `pyodide-url` | jsDelivr's copy | Where to load Pyodide from, to host it yourself |
+| `bytecode` | `true` | Include [compiled bytecode](#bytecode) |
+| `stdlib` | `"trim"` | `"full"` ships [the whole standard library](#a-trimmed-standard-library) |
+| `snapshot` | `true` | Use [boot snapshots](#boot-snapshots) |
+
+`index.html` is the page's template. It needs one `<!-- wyb:bootstrap -->` marker, where the build puts the tags that start the app. Prerendering and `server = true` also need one `<!-- wyb:app -->...<!-- /wyb:app -->` region inside the mount element, where the rendered page goes. Files in `public/` are copied next to it, except that `public/assets/` is reserved for the build.
+
+## What the build does
+
+- **Checks your templates.** Every module goes through the [compiler](../concepts/compiler.md), so a mistake in a template fails the build with its file and line. The browser never parses a template.
+- **Turns dev mode off.** Production pages skip the development checks and warnings. [`is_dev_mode`][wybthon.is_dev_mode] reads the mode.
+- **Starts downloads early.** Each page preloads Pyodide and the app's archives while it's being parsed.
+- **Replaces the output only when it succeeds.** A failed build leaves the previous one in place. The build refuses to replace a folder that it didn't create.
+- **Gives the same output for the same input.** Unchanged code keeps its file names, and so stays cached.
+
+## How startup is made faster
+
+### Bytecode
+
+A build includes compiled bytecode, so the browser doesn't compile Wybthon or your app at startup. This needs the build to run on the same Python version as the page: Python 3.14 for Pyodide 314. A build on another version works, but ships source only.
+
+### A trimmed standard library
+
+Pyodide's standard library is a 2.5 MB download, and an app uses a fraction of it. The build ships only the modules that Pyodide, Wybthon, and your app import at startup, which is about 1 MB for a small app.
+
+Nothing breaks if the app needs another module later. That import fetches the rest of the library first, once, and a note in the console says so. To avoid the pause, import the module at the top of a file, and the next build includes it.
+
+The build downloads Pyodide's library once and caches it. When it can't, it prints a message and ships the whole library.
+
+### Boot snapshots
+
+On a first visit, starting Python takes most of a second. When the app is ready and the page is idle, a background worker saves a snapshot of a started Python, and later visits restore that instead. On a recent laptop, a repeat visit to the starter app is ready in about 100 ms instead of about 800 ms.
+
+- **It holds Python and Wybthon, not your app.** It stays valid when you deploy a new version of your app, and it's rebuilt after an upgrade of Wybthon or Pyodide.
+- **It costs storage, not downloads.** A snapshot takes about 30 MB of the browser's Cache Storage and about a second of a background thread, once.
+- **It's optional.** Without HTTPS (or `localhost`), without room to store it, or with `packages` or `wheels`, the app starts the normal way.
+
+## Measure startup
+
+`window.__WYB` reports on the running app. `status` is `"loading"`, `"ready"`, or `"error"`, `error` holds the message, and `timings` holds these durations in milliseconds:
+
+| Timing | What it covers |
+| --- | --- |
+| `pyodide_ms` | Loading and starting Pyodide |
+| `archives_ms` | Downloading Wybthon and the application |
+| `unpack_ms` | Unpacking them |
+| `application_ms` | Importing the application and rendering it |
+| `ready_ms` | Everything, until the app responds |
+
+The first two overlap, so the parts don't add up to the total. `timings.snapshot` says whether a snapshot was restored. The page dispatches `wybthon:ready` on `window` when the app is ready, and `wybthon:snapshot` after it saves a snapshot.
+
+## Next steps
+
+- Find what else slows an app down: [Performance](performance.md).
+- Render pages before Python starts: [Server rendering](../concepts/server-rendering.md).
+- Look up every command's options in the [`wyb` reference](../api/dev.md).

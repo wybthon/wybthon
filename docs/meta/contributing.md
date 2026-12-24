@@ -1,8 +1,14 @@
+---
+description: Set up the Wybthon repository, run its tests, preview the docs site, and open a pull request.
+---
+
 # Contributing
 
-Welcome! This page is a quick orientation for contributors. The full and authoritative guidelines live in the repository's [`CONTRIBUTING.md`](https://github.com/wybthon/wybthon/blob/main/CONTRIBUTING.md); please skim it before opening a pull request.
+Bug reports, fixes, documentation, and ideas are all welcome. This page gets you from a clone to a pull request. The complete rules, including commit messages and releases, are in [`CONTRIBUTING.md`](https://github.com/wybthon/wybthon/blob/main/CONTRIBUTING.md).
 
-## Quick start
+## Set up
+
+Install [uv](https://docs.astral.sh/uv/), and then:
 
 ```bash
 git clone https://github.com/wybthon/wybthon.git
@@ -10,41 +16,73 @@ cd wybthon
 uv sync --group dev --group docs
 ```
 
-[uv](https://docs.astral.sh/uv/) creates `.venv` and installs the framework, the dev tooling, and the docs site dependencies. Prefix commands with `uv run` to use that environment, for example `uv run pytest -q` or `uv run mkdocs serve`.
+This creates `.venv` with Python 3.14, Wybthon in editable form, and everything the tests and the docs need. Prefix commands with `uv run` to use it.
 
-## Where to make changes
+## Work on the code
 
-| Want to change... | Look here |
+| Path | What's there |
 | --- | --- |
-| Framework code | [`src/wybthon/`](https://github.com/wybthon/wybthon/tree/main/src/wybthon) |
-| Demo apps | Standalone repos under the [wybthon organization](https://github.com/wybthon), e.g. [`demo-template`](https://github.com/wybthon/demo-template) |
-| Documentation site | [`docs/`](https://github.com/wybthon/wybthon/tree/main/docs) |
-| Tests | [`tests/`](https://github.com/wybthon/wybthon/tree/main/tests) |
-| Lint / format / typing config | [`pyproject.toml`](https://github.com/wybthon/wybthon/blob/main/pyproject.toml) |
+| `src/wybthon/` | The framework, the `wyb` command, and the server |
+| `tests/` | Unit tests, which run without a browser |
+| `tests/e2e/` | Browser tests, with Playwright and Pyodide |
+| `docs/` | This site |
+| `scripts/docs/` | The site's build hooks and the playground's editor |
+| `benchmarks/` | Benchmarks and work-count checks |
 
-## Coding standards
+Run the checks that apply to your change:
 
-- Source code targets **Python 3.14** with type hints throughout.
-- Docstrings use the **Google style** documented in the [docs style guide](style-guide.md). The Ruff `pydocstyle` ruleset enforces this.
-- Format with `uv run ruff format .` and lint with `uv run ruff check .` before pushing.
-- Run `uv run mypy` and `uv run pytest -q` to verify types and tests. CI requires 80% coverage.
-- `./scripts/check.sh` runs everything CI's unit job runs, in the same order.
+```bash
+uv run pytest -q                     # unit tests
+uv run ruff format .                 # format
+uv run ruff check .                  # lint
+uv run mypy                          # types
+./scripts/check.sh                   # all of the above, as CI runs them
+```
 
-## Updating documentation
+The browser tests need Chromium, which you install once:
 
-- Author new pages under `docs/` and add them to `mkdocs.yml`.
-- Build the site locally with `mkdocs serve` (or `mkdocs build --strict` to fail on warnings the way CI does).
-- Cross-reference Python symbols with `[label][wybthon.symbol]` syntax; see the [style guide](style-guide.md) for details.
-- Write examples in the current style (templates, plain-annotation props) and check them by running them with `uv run wyb run example.py`, which compiles their templates the way an application's are.
+```bash
+uv run playwright install chromium
+uv run pytest -q -m e2e tests/e2e
+```
 
-## Filing a pull request
+To try your change in an app, create one and serve it from the repository:
 
-1. Open an issue first for non-trivial changes so we can align on the approach.
-2. Keep PRs focused: one logical change per PR makes review easier.
-3. Add or update tests when changing behavior.
-4. Update the relevant docs page(s) so the framework stays self-explanatory.
+```bash
+uv run wyb init /tmp/scratch
+uv run wyb dev --dir /tmp/scratch --open
+```
+
+## Work on the docs
+
+```bash
+uv run mkdocs serve
+```
+
+Pages are Markdown files in `docs/`, and the API reference comes from docstrings. The [style guide](style-guide.md) covers how to write them, how live examples work, and which checks to run.
+
+The playground's code editor is a JavaScript bundle that's committed to the repository. Rebuild it only if you change `scripts/docs/editor/`:
+
+```bash
+cd scripts/docs/editor
+npm ci
+npm run build    # writes docs/scripts/vendor/editor.js
+```
+
+## Open a pull request
+
+1. **Check that nobody else is on it.** Comment on the issue, and wait to be assigned. If there's no issue and the change isn't small, open one first.
+2. **Keep it to one change.** Include tests for new behavior, and update the pages that describe it.
+3. **Give it a title in [Conventional Commits](https://www.conventionalcommits.org/) form,** such as `fix(router): keep the query string on redirect`. The title becomes the commit, and decides the next version number.
+
+A change to the public API's design, to a runtime contract, or to the build's output starts with an [RFC](../rfcs/index.md).
+
+## Report a bug
+
+[Open an issue](https://github.com/wybthon/wybthon/issues/new/choose) with the smallest component that shows the problem, what you expected, and what happened. A [playground](../playground.md) link is ideal, since it carries the code.
 
 ## Next steps
 
-- Skim the [docs style guide](style-guide.md) before writing prose.
-- Browse open issues at [`github.com/wybthon/wybthon/issues`](https://github.com/wybthon/wybthon/issues) for ways to help.
+- Read how the docs are written: [Documentation style guide](style-guide.md).
+- See how the pieces of the framework fit together: [Mental model](../concepts/mental-model.md) and the [RFCs](../rfcs/index.md).
+- Find something to work on: [open issues](https://github.com/wybthon/wybthon/issues).
