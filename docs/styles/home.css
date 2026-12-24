@@ -348,7 +348,7 @@
   max-width: none;
   height: clamp(270px, 39vw, 620px);
   margin-top: clamp(14px, 2vw, 28px);
-  background: #a5dff0 url("../assets/banner.jpg") 62% 30% / cover;
+  background: #a5dff0 url("../assets/banner.webp") 62% 30% / cover;
   mask:
     var(--wyb-edge) top / 100% clamp(36px, 5.6vw, 80px) no-repeat,
     linear-gradient(#000 0 0) bottom / 100% calc(100% - clamp(36px, 5.6vw, 80px) + 1px) no-repeat;

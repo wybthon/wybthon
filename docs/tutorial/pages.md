@@ -24,8 +24,7 @@ def Home():
     def row(session, index):
         return html(t"""
           <li>
-            <a href="/spots/{session["spot"]}">{session["spot"]}</a>,
-            {session["waves"]} waves
+            <a href="/spots/{session["spot"]}">{session["spot"]}</a>, {session["waves"]} waves
           </li>
         """)
 

@@ -372,6 +372,30 @@
   white-space: nowrap;
 }
 
+/* On a phone, a list of API names puts each description under its name. */
+@media (max-width: 600px) {
+  .md-typeset table:not([class]):has(tbody tr:first-child > td:first-child > a > code):has(th:nth-child(2):last-child) {
+    & :is(tbody, tr, td) {
+      display: block;
+    }
+
+    & thead {
+      display: none;
+    }
+
+    & td:first-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+      font-weight: 700;
+    }
+
+    & td:last-child {
+      border-top: 0;
+      padding-top: 0.35em;
+    }
+  }
+}
+
 /* Admonitions: a tinted panel with the mascot's rounded corners. */
 
 .md-typeset :is(.admonition, details) {

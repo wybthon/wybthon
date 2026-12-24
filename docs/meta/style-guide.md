@@ -116,6 +116,10 @@ The brackets hold the name's full path. Link to other pages with relative paths 
 </div>
 ```
 
+For cards that show an example's result, as on the [Examples](../examples.md) page, add the class `wyb-gallery` to the grid and start each card with `<span class="wyb-thumb" data-preview-of="examples/counter.md"></span>`.
+
+Two more wrappers, `wyb-flow` and `wyb-tree`, draw a list as steps or as a tree. [Mental model](../concepts/mental-model.md) and [Lifecycle and ownership](../concepts/lifecycle.md) have one each.
+
 ## Code samples
 
 - **Make them complete.** Include the imports, so that a reader can copy the block and run it.

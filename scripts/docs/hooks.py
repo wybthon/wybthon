@@ -61,7 +61,8 @@ def on_page_markdown(markdown: str, page: Any, **kwargs: Any) -> str:
     heading = re.search(r"^# (.+?)(?: \{.*\})?$", markdown, re.MULTILINE)
     title = heading[1].replace("`", "") if heading else page.title
     if re.match(r"rfcs/\d", live.PAGE[0]):
-        page.meta.setdefault("description", f"A Wybthon design document. {title.split(': ', 1)[-1].capitalize()}.")
+        page.meta.setdefault("description", f"A Wybthon design document. {title.split(': ', 1)[-1]}.")
+        page.meta.setdefault("search", {})["exclude"] = True  # they describe old APIs
         title = f"RFC {page.title}"
     page.meta["heading"] = title
     boost = next((boost for prefix, boost in SEARCH_BOOST.items() if live.PAGE[0].startswith(prefix)), None)
@@ -103,7 +104,6 @@ def _thumb(match: re.Match[str]) -> str:
 
 # Search ranks what a reader needs first above design history and the page that repeats every module's names.
 SEARCH_BOOST = {
-    "rfcs/": 0.1,
     "api/wybthon.md": 0.4,
     "meta/changelog.md": 0.4,
     "getting-started.md": 10,
