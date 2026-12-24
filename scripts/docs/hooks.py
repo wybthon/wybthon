@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import highlight
 import live
 from mkdocs.exceptions import PluginError
+from mkdocs.plugins import event_priority
 
 from wybthon.build import build_app
 
@@ -53,9 +54,16 @@ def on_config(config: Any, **kwargs: Any) -> Any:
     return config
 
 
+@event_priority(100)  # before the social plugin starts drawing the page's card
 def on_page_markdown(markdown: str, page: Any, **kwargs: Any) -> str:
-    """Tell the live fences which page they're on, rank it for search, and list the releases on the changelog."""
+    """Tell the live fences which page they're on, describe it, rank it, and list the releases on the changelog."""
     live.PAGE[0] = page.file.src_uri
+    heading = re.search(r"^# (.+?)(?: \{.*\})?$", markdown, re.MULTILINE)
+    title = heading[1].replace("`", "") if heading else page.title
+    if re.match(r"rfcs/\d", live.PAGE[0]):
+        page.meta.setdefault("description", f"A Wybthon design document. {title.split(': ', 1)[-1].capitalize()}.")
+        title = f"RFC {page.title}"
+    page.meta["heading"] = title
     boost = next((boost for prefix, boost in SEARCH_BOOST.items() if live.PAGE[0].startswith(prefix)), None)
     if boost is not None:
         page.meta.setdefault("search", {})["boost"] = boost

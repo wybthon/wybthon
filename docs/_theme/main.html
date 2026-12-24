@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 
+{#- The page's own heading, from scripts/docs/hooks.py: the navigation's titles are shortened. -#}
+{% block htmltitle %}
+  {%- if page and page.is_homepage -%}
+    <title>{{ config.site_name }}: reactive web apps in pure Python</title>
+  {%- elif page -%}
+    <title>{{ page.meta.heading }} - {{ config.site_name }}</title>
+  {%- else -%}
+    <title>{{ config.site_name }}</title>
+  {%- endif -%}
+{% endblock %}
+
 {% block extrahead %}
   <link rel="preload" href="{{ 'assets/fonts/figtree-latin-wght-normal.woff2' | url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ 'assets/fonts/nunito-latin-wght-normal.woff2' | url }}" as="font" type="font/woff2" crossorigin>

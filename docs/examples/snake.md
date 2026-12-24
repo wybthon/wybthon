@@ -1,5 +1,5 @@
 ---
-description: The game of Snake in 100 lines of Python with Wybthon, SVG, and the keyboard.
+description: The game of Snake in about 100 lines of Python with Wybthon, SVG, and the keyboard.
 ---
 
 # Snake

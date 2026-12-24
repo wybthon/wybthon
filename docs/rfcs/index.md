@@ -1,3 +1,7 @@
+---
+description: The design documents behind Wybthon, and how to propose a large change.
+---
+
 # RFCs
 
 A request for comments (RFC) is a design document for a large or cross-cutting change to Wybthon. RFCs record what we decided, why we decided it, and what we considered instead, so the reasoning behind the framework's shape outlives the pull request that implemented it.

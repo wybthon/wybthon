@@ -241,10 +241,8 @@ plugins:
   - social:
       # The cards need fonts from Google Fonts: `SOCIAL_CARDS=false` skips them offline.
       enabled: !ENV [SOCIAL_CARDS, true]
-      cards_layout_options:
-        background_color: "#1aa5e2"
-        color: "#ffffff"
-        font_family: Nunito
+      cards_layout_dir: docs/_theme/cards
+      cards_layout: wybthon
 
 hooks:
   - scripts/docs/hooks.py
