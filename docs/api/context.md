@@ -14,7 +14,15 @@ Context passes a value to every component below a provider without threading pro
 | [`ContextNotFoundError`][wybthon.ContextNotFoundError] | Raised when there's no provider above the reader and no default. A `LookupError`. |
 
 ```python
-from wybthon import Accessor, Context, component, create_context, create_signal, html, use_context
+from wybthon import (
+    Accessor,
+    Context,
+    component,
+    create_context,
+    create_signal,
+    html,
+    use_context,
+)
 
 Theme: Context[Accessor[str]] = create_context(name="Theme")
 

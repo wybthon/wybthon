@@ -30,7 +30,16 @@ In this example, the area takes a second to compute. Click the button and compar
 ```python live title="reads.py"
 import asyncio
 
-from wybthon import Loading, component, create_memo, create_signal, html, is_pending, latest, render
+from wybthon import (
+    Loading,
+    component,
+    create_memo,
+    create_signal,
+    html,
+    is_pending,
+    latest,
+    render,
+)
 
 
 @component

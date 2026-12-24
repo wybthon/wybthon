@@ -51,7 +51,11 @@ def Seats(title: str, indexed: bool = False):
 
         return html(t"<button onclick={pick}>{'✓ ' if check(seat) else ''}{seat}</button>")
 
-    return html(t"<h3>{title}</h3><div>{For(lambda: SEATS, seat_button)}</div><p>{report()}</p>")
+    return html(t"""
+      <h3>{title}</h3>
+      <div>{For(lambda: SEATS, seat_button)}</div>
+      <p>{report()}</p>
+    """)
 
 
 @component

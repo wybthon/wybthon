@@ -148,7 +148,7 @@ A [lazy component](../api/lazy.md) also keeps a failed import. Call its `.retry(
 | Either function of an effect | Yes, unless the effect has its own [`error` handler](#handle-an-effects-errors-yourself) |
 | An async memo | Yes, where the memo is read |
 | An `async def` [`action`][wybthon.action] | Yes, and it's raised to whoever awaits the call |
-| An event handler | [No](#event-handlers-are-not-routed) |
+| An event handler | [No](#event-handlers) |
 | An `on_settled` function or a cleanup | No, it's logged |
 
 The nearest boundary handles the error, so an inner boundary protects one panel while an outer one covers the page:
@@ -164,7 +164,7 @@ html(t"""
 
 Content that you write as markup or a component call, as in these examples, runs inside the boundary, its arguments included. The exception is a node you build before the boundary, in a variable or, outside a template, by calling a plain function: that code runs first, and its errors go past the boundary. Pass a function there: `Errored(lambda: build_report(raw), fallback=failed)`.
 
-### Event handlers are not routed
+### Event handlers aren't caught { #event-handlers }
 
 An exception in an `onclick` or other handler is logged to the console, with a traceback in dev mode. The page stays as it was, and no boundary is involved. Handle expected failures in the handler and show a message, or do the work in an `async def` action, whose errors do reach the boundary.
 

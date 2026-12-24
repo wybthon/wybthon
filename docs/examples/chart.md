@@ -51,7 +51,9 @@ def App():
         <polyline points={LINE} fill="none" stroke="#1aa5e2" stroke-width="3"></polyline>
         <circle cx={across(hour())} cy={up(tide(hour()))} r="9" fill="#f6da48"></circle>
       </svg>
-      <label>Time <input type="range" max="23.75" step="0.25" value={hour()} oninput={move}></label>
+      <label>Time
+        <input type="range" max="23.75" step="0.25" value={hour()} oninput={move}>
+      </label>
     """)
 
 

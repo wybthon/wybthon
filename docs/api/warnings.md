@@ -43,11 +43,11 @@ To silence them in a script, call `warnings.simplefilter("ignore", WybthonWarnin
 
 Each warning is issued once per process for the same component and value, so a component that mounts a thousand times doesn't repeat itself. For the same reason, `pytest.warns(WybthonWarning)` sees a given warning only in the first test that triggers it.
 
-The functions below, other than `set_dev_mode`, `is_dev_mode`, and `WybthonWarning`, are internal. Import those three from `wybthon`.
-
 ## Reference
 
 ::: wybthon._warnings
+    options:
+      members: [WybthonWarning, set_dev_mode, is_dev_mode]
 
 ## Next steps
 

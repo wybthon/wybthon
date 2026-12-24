@@ -8,7 +8,14 @@ Form state built on signals, bindings for controls, validators, and submit handl
 
 ```python
 from wybthon import component, html
-from wybthon.forms import bind_checkbox, bind_text, email, form_state, on_submit_validated, required
+from wybthon.forms import (
+    bind_checkbox,
+    bind_text,
+    email,
+    form_state,
+    on_submit_validated,
+    required,
+)
 
 
 @component

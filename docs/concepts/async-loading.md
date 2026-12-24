@@ -9,7 +9,16 @@ Loading data takes two pieces: an `async def` function wrapped in [`create_memo`
 ```python live title="report.py"
 import asyncio
 
-from wybthon import Loading, component, create_memo, create_signal, html, is_pending, latest, render
+from wybthon import (
+    Loading,
+    component,
+    create_memo,
+    create_signal,
+    html,
+    is_pending,
+    latest,
+    render,
+)
 
 WAVES = {"Malibu": "1.2 m", "Pipeline": "3.5 m", "Mavericks": "9 m"}
 
@@ -242,7 +251,16 @@ Not every widget is worth waiting for. [`create_deferred`][wybthon.create_deferr
 import asyncio
 from collections.abc import Callable
 
-from wybthon import Loading, component, create_deferred, create_memo, create_signal, html, is_pending, render
+from wybthon import (
+    Loading,
+    component,
+    create_deferred,
+    create_memo,
+    create_signal,
+    html,
+    is_pending,
+    render,
+)
 
 RIDES = {"week": 14, "month": 52, "year": 610}
 

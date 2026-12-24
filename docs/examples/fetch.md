@@ -7,7 +7,17 @@ description: Fetch JSON in Wybthon with an async memo, a loading message, a retr
 Load a repository's details from GitHub, with a loading message, a reload button, and an error for the one that doesn't exist.
 
 ```python live title="fetch.py"
-from wybthon import Errored, Loading, component, create_memo, create_signal, html, is_pending, refresh, render
+from wybthon import (
+    Errored,
+    Loading,
+    component,
+    create_memo,
+    create_signal,
+    html,
+    is_pending,
+    refresh,
+    render,
+)
 
 
 async def fetch_repo(name: str) -> dict:
@@ -54,7 +64,8 @@ def App():
           <div class={"muted" if is_pending(repo) else ""}>
             <h3>{repo()["full_name"]}</h3>
             <p>{repo()["description"] or "No description."}</p>
-            <p>{repo()["stargazers_count"]} stars, {repo()["open_issues_count"]} open issues</p>
+            <p>Stars: {repo()["stargazers_count"]}</p>
+            <p>Open issues: {repo()["open_issues_count"]}</p>
           </div>
           <button onclick={reload} disabled={is_pending(repo)}>Reload</button>
         </{Loading}>

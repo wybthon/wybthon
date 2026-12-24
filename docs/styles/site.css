@@ -324,6 +324,7 @@
   box-shadow: none;
   color: var(--wyb-ink);
   font-size: 0.86em;
+  vertical-align: baseline;
 }
 
 /* Tables */

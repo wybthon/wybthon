@@ -11,7 +11,17 @@ Mount and unmount the panel to see the order. The log lives in the parent, so it
 ```python live title="lifecycle.py"
 from collections.abc import Callable
 
-from wybthon import For, Show, component, create_effect, create_signal, html, on_cleanup, on_settled, render
+from wybthon import (
+    For,
+    Show,
+    component,
+    create_effect,
+    create_signal,
+    html,
+    on_cleanup,
+    on_settled,
+    render,
+)
 
 
 @component

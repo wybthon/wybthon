@@ -10,7 +10,17 @@ Surfers check the forecast. This one takes most of a second to arrive, and the b
 import asyncio
 import random
 
-from wybthon import Errored, Loading, component, create_memo, create_signal, html, is_pending, refresh, render
+from wybthon import (
+    Errored,
+    Loading,
+    component,
+    create_memo,
+    create_signal,
+    html,
+    is_pending,
+    refresh,
+    render,
+)
 
 
 async def fetch_forecast(spot: str) -> dict:

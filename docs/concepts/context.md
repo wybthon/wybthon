@@ -9,9 +9,9 @@ Context makes a value available to every component below a certain point, withou
 Create a context, provide a value around some children, and read it anywhere beneath them:
 
 ```python live title="theme.py"
-from wybthon import Accessor, Context, component, create_context, create_signal, html, render, use_context
+from wybthon import component, create_context, create_signal, html, render, use_context
 
-Theme: Context[Accessor[str]] = create_context(name="Theme")
+Theme = create_context(name="Theme")
 
 
 @component

@@ -54,12 +54,12 @@ body {
 }
 
 #app > :first-child,
-#app > * > :first-child {
+#app > :first-child > :first-child {
   margin-top: 0;
 }
 
 #app > :last-child,
-#app > * > :last-child {
+#app > :last-child > :last-child {
   margin-bottom: 0;
 }
 

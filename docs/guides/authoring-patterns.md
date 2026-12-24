@@ -324,6 +324,6 @@ Consumers get the value exactly as provided. Provide the accessor (`theme`), and
 
 ## Next steps
 
-- See these patterns together in the [Authoring patterns example](../examples/authoring-patterns.md).
+- See these patterns together: [Composition](../examples/authoring-patterns.md).
 - Get the most from a type checker: [Typing](typing.md).
 - Test them without a browser: [Testing](testing.md).

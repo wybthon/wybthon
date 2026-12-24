@@ -113,14 +113,14 @@ def Shout(text: str):
 
 The parent can pass a value, an expression, or an accessor (a signal or a memo). The component doesn't have to care which:
 
-| The parent passes | A parameter annotated `Callable[...]` or [`Accessor[...]`][wybthon.Accessor] reads as | Any other parameter reads as |
+| The parent passes | A callable parameter reads as | Any other reads as |
 | --- | --- | --- |
 | `label="Hi"` | The value | The value |
 | `label=user().name` in a template | The expression's current value | The expression's current value |
 | `label=name` (a signal or memo) | The accessor itself | The accessor's current value |
 | `on_pick=save` (a function) | The function | The function |
 
-"Any other parameter" includes one annotated `Any` and one with no annotation. A union with `None` counts as its other half, so `Callable[[], None] | None` is callable.
+A **callable parameter** is one annotated `Callable[...]` or [`Accessor[...]`][wybthon.Accessor], alone or in a union with `None`. Every other parameter, including one annotated `Any` or not at all, gives the current value.
 
 Reading a prop never calls a function the parent passed. A callback arrives as it is, and you call it when you need to:
 

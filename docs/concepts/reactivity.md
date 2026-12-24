@@ -86,7 +86,7 @@ def Cart():
         set_note(event.target.value)
 
     return html(t"""
-      <p>{boards()} boards for {cached_price()} dollars</p>
+      <p>Boards: {boards()}. Price: {cached_price()} dollars.</p>
       <button onclick={add}>Add a board</button>
       <label>Note <input value={note()} oninput={write}></label>
       <p class="muted">{report()}</p>

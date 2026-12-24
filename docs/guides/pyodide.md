@@ -59,7 +59,7 @@ def User(user_id: str):
     return Loading(html(t"<h2>{user()['name']}</h2>"), fallback=html(t"<p>Loading...</p>"))
 ```
 
-See [Async and Loading](../concepts/async-loading.md) for refreshing, transitions, and errors.
+See [Async and loading](../concepts/async-loading.md) for refreshing, transitions, and errors.
 
 ## Listen from JavaScript
 
@@ -174,6 +174,6 @@ Wybthon needs Python 3.14, so it needs Pyodide 314 or later. Dev mode starts on.
 
 ## Next steps
 
-- Learn how async values work: [Async and Loading](../concepts/async-loading.md).
+- Learn how async values work: [Async and loading](../concepts/async-loading.md).
 - See why the first visit is slower than the next: [Deployment](deployment.md#boot-snapshots).
 - Run the same components in Python: [Server rendering](../concepts/server-rendering.md) and [Testing](testing.md).

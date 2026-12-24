@@ -41,7 +41,7 @@ A handler can take the event, as `pressed` does, or no arguments, as `clear` doe
 
 Handlers run untracked, so reading a signal in one doesn't subscribe to anything. When a handler returns, Wybthon applies everything it wrote in one update, before the browser paints. See [Staged writes and flush timing](reactivity.md#staged-writes-and-flush-timing).
 
-If a handler raises, the error is logged to the console and the page keeps working. It doesn't go to an [`Errored`][wybthon.Errored] boundary; see [Error boundaries](error-boundaries.md#event-handlers-are-not-routed).
+If a handler raises, the error is logged to the console and the page keeps working. It doesn't go to an [`Errored`][wybthon.Errored] boundary; see [Error boundaries](error-boundaries.md#event-handlers).
 
 ## The event object
 

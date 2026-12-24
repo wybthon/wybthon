@@ -27,7 +27,7 @@ You need [Python 3.14](https://www.python.org/downloads/) or later. Node.js isn'
     uv run wyb dev --open
     ```
 
-`wyb dev` serves the app and opens it in your browser. Save a Python file and the page updates in place, usually without losing its state. The first load downloads Python for the browser ([Pyodide](https://pyodide.org/)), so it needs a network connection.
+`wyb dev` serves the app and opens it in your browser. Save a Python file and the page updates in place, without a reload. The first load downloads Python for the browser ([Pyodide](https://pyodide.org/)), so it needs a network connection.
 
 The project is small:
 
@@ -154,4 +154,4 @@ The starter is a to-do list whose form works even before Python has loaded in th
 
 - Build a complete app in the [tutorial](tutorial/index.md).
 - Read [Mental model](concepts/mental-model.md) for how updates work.
-- Coming from another framework? Read [From React](guides/migrating-from-react.md) or [From SolidJS](guides/migrating-from-solid.md).
+- Coming from another framework? Read [Migrating from React](guides/migrating-from-react.md) or [Migrating from Solid](guides/migrating-from-solid.md).

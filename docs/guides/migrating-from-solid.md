@@ -330,7 +330,7 @@ Inside a template, `{For(todos(), row)}` stays live. In plain Python code, pass 
 | `<NoHydration>` | [`NoHydration(*children)`][wybthon.NoHydration] |
 | `<Hydration>` | [`Hydration(*children)`][wybthon.Hydration], which only passes its children through |
 | `clientOnly(() => import(...))` | [`client_only(children, fallback=...)`][wybthon.client_only] |
-| `createMemo(fn, { ssrSource })` | `create_memo(fn, ssr_source="server" \| "hybrid" \| "client")` |
+| `createMemo(fn, { ssrSource })` | `create_memo(fn, ssr_source=...)`, which takes `"server"`, `"hybrid"`, or `"client"` |
 | `getRequestEvent()` | [`get_request_event()`][wybthon.get_request_event], in pages and server functions; set cookies with [`set_cookie`][wybthon.set_cookie] |
 | `httpStatus(code)` | [`http_status(code)`][wybthon.http_status] |
 | `httpHeader(name, value)` | [`http_header(name, value)`][wybthon.http_header] |

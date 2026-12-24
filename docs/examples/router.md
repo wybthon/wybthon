@@ -84,13 +84,12 @@ def Shell(children: Children = None):
     """)
 
 
-router = create_router(
-    [
-        Route("/", Home),
-        Route("/spots", Spots, children=[Route("/"), Route("/:name", Spot)]),
-        Route("*404", NotFound),
-    ]
-)
+routes = [
+    Route("/", Home),
+    Route("/spots", Spots, children=[Route("/"), Route("/:name", Spot)]),
+    Route("*404", NotFound),
+]
+router = create_router(routes)
 
 
 def app():

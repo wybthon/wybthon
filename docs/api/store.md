@@ -61,6 +61,8 @@ Edits are staged until the next flush. If the function raises, none of them appl
 ## Reference
 
 ::: wybthon.store
+    options:
+      filters: ["!^_", "!^ListChange$"]
 
 ## Next steps
 

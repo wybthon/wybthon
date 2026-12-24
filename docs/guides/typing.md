@@ -96,7 +96,7 @@ Interpolations are ordinary Python expressions, so a checker reports an undefine
 `wyb check` runs mypy or pyright on your project and checks every component tag as if it were a call:
 
 ```bash
-wyb check                                   # mypy, on the current directory
+wyb check                              # mypy, on the current directory
 wyb check app tests --checker pyright
 ```
 

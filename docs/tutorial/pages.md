@@ -24,7 +24,8 @@ def Home():
     def row(session, index):
         return html(t"""
           <li>
-            <a href={f"/spots/{session['spot']}"}>{session["spot"]}</a>, {session["waves"]} waves
+            <a href="/spots/{session["spot"]}">{session["spot"]}</a>,
+            {session["waves"]} waves
           </li>
         """)
 
@@ -61,13 +62,12 @@ def Layout(children: Children = None):
     """)
 
 
-router = create_router(
-    [
-        Route("/", Home),
-        Route("/spots/:name", Spot),
-        Route("*404", NotFound),
-    ]
-)
+routes = [
+    Route("/", Home),
+    Route("/spots/:name", Spot),
+    Route("*404", NotFound),
+]
+router = create_router(routes)
 
 
 def app():

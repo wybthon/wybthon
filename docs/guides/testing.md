@@ -73,7 +73,7 @@ Text and names can be a string or a compiled regular expression. Each query come
 | `query_by_*` | Returns `None` | Returns it | Raises `LookupError` |
 | `get_all_by_*` (except labels) | Raises `LookupError` | Returns a list | Returns a list |
 
-Queries return [`TestNode`][wybthon.testing.TestNode]s. Check their `text_content`, `attributes`, `value`, and `checked`:
+Each match is a [`TestNode`][wybthon.testing.TestNode]. Check its `text_content`, `attributes`, `value`, and `checked`:
 
 ```python
 import re
@@ -83,8 +83,7 @@ from wybthon.testing import render
 
 
 def test_form_markup():
-    screen = render(
-        html(t"""
+    form = html(t"""
       <form>
         <label for="email">Email</label>
         <input id="email" type="email">
@@ -92,7 +91,7 @@ def test_form_markup():
         <p role="status">Saved 3 items</p>
       </form>
     """)
-    )
+    screen = render(form)
     assert screen.get_by_label_text("Email").attributes["type"] == "email"
     assert "disabled" in screen.get_by_role("button", name="Save").attributes
     assert screen.get_by_text(re.compile(r"Saved \d+ items"))

@@ -10,7 +10,18 @@ A card that wraps other components, a list with a slow save, and a timer that st
 import asyncio
 from typing import Any
 
-from wybthon import Children, For, Show, action, component, create_signal, create_store, html, on_settled, render
+from wybthon import (
+    Children,
+    For,
+    Show,
+    action,
+    component,
+    create_signal,
+    create_store,
+    html,
+    on_settled,
+    render,
+)
 
 
 @component

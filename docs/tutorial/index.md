@@ -9,7 +9,16 @@ You'll build a small app that records surf sessions. It has a form, a list, a se
 ```python live address collapsed title="surf_log.py"
 from dataclasses import dataclass, field
 
-from wybthon import Children, For, Show, component, create_memo, create_signal, create_store, html
+from wybthon import (
+    Children,
+    For,
+    Show,
+    component,
+    create_memo,
+    create_signal,
+    create_store,
+    html,
+)
 from wybthon.router import Route, create_router
 
 
@@ -49,7 +58,7 @@ def Home():
 
     def row(session, index):
         return html(t"""
-          <li><a href={f"/spots/{session.spot}"}>{session.spot}</a>, {session.waves} waves</li>
+          <li><a href="/spots/{session.spot}">{session.spot}</a>, {session.waves} waves</li>
         """)
 
     return html(t"""
@@ -98,13 +107,12 @@ def Layout(children: Children = None):
     """)
 
 
-router = create_router(
-    [
-        Route("/", Home),
-        Route("/spots/:name", Spot),
-        Route("*404", NotFound),
-    ]
-)
+routes = [
+    Route("/", Home),
+    Route("/spots/:name", Spot),
+    Route("*404", NotFound),
+]
+router = create_router(routes)
 
 
 def app():

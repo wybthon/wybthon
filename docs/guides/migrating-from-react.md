@@ -281,7 +281,10 @@ def Profile(user_id: str):
     user = create_memo(load)
 
     def failed(error, retry):
-        return html(t"<p class='error'>{error()}</p><button onclick={retry}>Try again</button>")
+        return html(t"""
+          <p class="error">{error()}</p>
+          <button onclick={retry}>Try again</button>
+        """)
 
     return Errored(
         Loading(html(t"<h2>{user()['name']}</h2>"), fallback=html(t"<p>Loading...</p>")),
@@ -289,7 +292,7 @@ def Profile(user_id: str):
     )
 ```
 
-When `user_id` changes, the request runs again, a stale response is dropped, and the old name stays until the new one arrives. For changes, wrap an async function in [`action`][wybthon.action], and use [`create_optimistic`][wybthon.create_optimistic] to show the result before the server confirms it. See [Async and Loading](../concepts/async-loading.md).
+When `user_id` changes, the request runs again, a stale response is dropped, and the old name stays until the new one arrives. For changes, wrap an async function in [`action`][wybthon.action], and use [`create_optimistic`][wybthon.create_optimistic] to show the result before the server confirms it. See [Async and loading](../concepts/async-loading.md).
 
 ## Habits to change
 

@@ -32,11 +32,11 @@ This creates `.venv` with Python 3.14, Wybthon in editable form, and everything 
 Run the checks that apply to your change:
 
 ```bash
-uv run pytest -q                     # unit tests
-uv run ruff format .                 # format
-uv run ruff check .                  # lint
-uv run mypy                          # types
-./scripts/check.sh                   # all of the above, as CI runs them
+uv run pytest -q      # unit tests
+uv run ruff format .  # format
+uv run ruff check .   # lint
+uv run mypy           # types
+./scripts/check.sh    # all of the above, as CI runs them
 ```
 
 The browser tests need Chromium, which you install once:

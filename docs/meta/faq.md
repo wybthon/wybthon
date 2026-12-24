@@ -4,6 +4,8 @@ description: Short answers about Wybthon, covering production readiness, Python 
 
 # FAQ
 
+Short answers, with links to the pages that say more. If something isn't working, start with [Troubleshooting](troubleshooting.md).
+
 ## About Wybthon
 
 ### Is it ready for production? { #production }
@@ -76,7 +78,7 @@ Create the signal or store where both can reach it: in a parent that passes it d
 
 ### How do I fetch data? { #fetching }
 
-Pass an `async def` to [`create_memo`][wybthon.create_memo], and read it inside a [`Loading`][wybthon.Loading]. There's no effect to write and no flag to keep. See [Async and Loading](../concepts/async-loading.md).
+Pass an `async def` to [`create_memo`][wybthon.create_memo], and read it inside a [`Loading`][wybthon.Loading]. There's no effect to write and no flag to keep. See [Async and loading](../concepts/async-loading.md).
 
 ### How do I reset a component? { #reset }
 
@@ -92,6 +94,6 @@ Older releases built markup with functions, and [Engine v4](../rfcs/0004-engine-
 
 ## Next steps
 
-- Something isn't working? Try [Troubleshooting](troubleshooting.md).
+- Look up an error message: [Troubleshooting](troubleshooting.md).
 - Start building: [Getting started](../getting-started.md).
 - See how it looks in practice: [Examples](../examples.md).
