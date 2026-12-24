@@ -33,6 +33,7 @@ from wybthon.server import render_to_string
 __all__ = ["SAMPLES", "format_live", "prerender", "validate_live"]
 
 _STATE = re.compile(r"<script\b[^>]*data-wyb-state[^>]*>.*?</script>", re.S)
+_LONG = 34
 _OPTIONS = {"live", "title", "collapsed", "address", "hl_lines", "sample"}
 
 # The examples in the playground's menu, by name.
@@ -88,8 +89,7 @@ def format_live(source: str, language: str, class_name: str, options: dict[str, 
         code = f'<details class="wyb-live__source"><summary>Show the code</summary>{code}</details>'
     address = '<span class="wyb-live__address" data-live-address>/</span>' if options.get("address") else ""
     preview = prerender(source, str(options.get("title", "example.py")))
-    return (
-        f'<div class="wyb-live" data-live role="group" aria-label="Live example: {title}">{code}'
+    stage = (
         f'<div class="wyb-live__stage" data-search-exclude>'
         f'<div class="wyb-live__bar">'
         f'<button type="button" class="wyb-live__run" data-live-run>{_ICONS["run"]}<span>Run</span></button>'
@@ -98,5 +98,8 @@ def format_live(source: str, language: str, class_name: str, options: dict[str, 
         f"<span>Edit in playground</span></a>"
         f"</div>"
         f'<div class="wyb-live__view" data-live-view><template data-live-preview>{preview}</template></div>'
-        f"</div></div>"
+        f"</div>"
     )
+    # Below a long program, the result would be off the screen: show it first.
+    body = stage + code if source.count("\n") > _LONG or options.get("collapsed") else code + stage
+    return f'<div class="wyb-live" data-live role="group" aria-label="Live example: {title}">{body}</div>'

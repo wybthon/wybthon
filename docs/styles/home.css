@@ -286,8 +286,8 @@
   font-size: 15.5px;
 }
 
-.wyb-trace li:last-child {
-  border: 0;
+.md-typeset .wyb-trace ol li:last-child {
+  border-bottom: 0;
 }
 
 .md-typeset .wyb-trace code {
@@ -322,33 +322,53 @@
 }
 
 .wyb-home > .wyb-shore {
-  display: grid;
-  min-height: clamp(330px, 40vw, 560px);
-  padding-top: clamp(28px, 4vw, 56px);
-  background: #a5dff0 url("../assets/banner.jpg") 62% 70% / cover;
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+
+.md-typeset.wyb-home > section > .wyb-shore__text {
+  padding-inline: max(5vw, 18px);
+  text-align: center;
 }
 
 .md-typeset .wyb-shore h2 {
   margin-bottom: 0.4em;
-  color: #16294a;
-  font-size: clamp(32px, 4.6vw, 56px);
+  font-size: clamp(34px, 4.8vw, 58px);
   font-weight: 900;
 }
 
-.md-typeset.wyb-home > section > .wyb-shore__text {
-  width: 100%;
+.wyb-shore .md-button {
+  margin: 0 3px 8px;
 }
 
-.md-typeset .wyb-shore .md-button:not(.md-button--primary) {
-  border-color: var(--wyb-navy);
-  background: #fff;
-  color: #16294a;
+/* The beach, with the edge of a wave along the top. */
+.md-typeset.wyb-home > section > .wyb-shore__beach {
+  --wyb-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 46c130-32 250-24 370 2s230 24 350-4 240-34 360-4 240 26 360 0v40H0Z'/%3E%3C/svg%3E");
+
+  max-width: none;
+  height: clamp(270px, 39vw, 620px);
+  margin-top: clamp(14px, 2vw, 28px);
+  background: #a5dff0 url("../assets/banner.jpg") 62% 30% / cover;
+  mask:
+    var(--wyb-edge) top / 100% clamp(36px, 5.6vw, 80px) no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - clamp(36px, 5.6vw, 80px) + 1px) no-repeat;
+}
+
+[data-md-color-scheme="slate"] .wyb-shore__beach {
+  filter: brightness(0.82) saturate(0.92);
 }
 
 @media (max-width: 960px) {
   .wyb-hero__sky {
     --sun-x: 88%;
     --sun-y: 330px;
+  }
+
+  /* The text spans the whole sky here, so leave the stars out. */
+  [data-md-color-scheme="slate"] .md-typeset.wyb-home > .wyb-hero > .wyb-hero__sky {
+    background:
+      radial-gradient(circle at calc(var(--sun-x) + 15px) calc(var(--sun-y) - 12px), var(--wyb-sky-top) 0 34px, transparent 35px),
+      radial-gradient(circle at var(--sun-x) var(--sun-y), #f3ecc4 0 40px, transparent 41px);
   }
 
   .wyb-hero__grid,

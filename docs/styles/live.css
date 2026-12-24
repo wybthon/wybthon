@@ -30,13 +30,17 @@
   border-radius: 0;
 }
 
+.wyb-live > :not(:first-child) {
+  border-top: 1px solid var(--wyb-line);
+}
+
 .wyb-live__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
   padding: 9px 12px;
-  border-block: 1px solid var(--wyb-line);
+  border-bottom: 1px solid var(--wyb-line);
   background: var(--wyb-raised);
   font-size: 14px;
 }
@@ -183,15 +187,16 @@
   }
 
   .wyb-band .tabbed-set .wyb-live > .highlight {
+    order: -1;
     background: var(--wyb-tint);
+  }
+
+  .wyb-band .tabbed-set .wyb-live > * {
+    border-top: 0;
   }
 
   .wyb-band .tabbed-set .wyb-live__stage {
     border-inline-start: 1px solid var(--wyb-line);
-  }
-
-  .wyb-band .tabbed-set .wyb-live__bar {
-    border-top: 0;
   }
 }
 

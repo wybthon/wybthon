@@ -399,4 +399,5 @@ wyb build            # write dist/, ready for a static host
 [Browse the examples](examples.md){ .md-button }
 
 </div>
+<div class="wyb-shore__beach" role="img" aria-label="A smiling python on a beach towel beside a surfboard"></div>
 </section>
