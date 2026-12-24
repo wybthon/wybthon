@@ -1,83 +1,116 @@
-### wybthon.dev
+---
+description: Reference for the wyb command and wybthon.dev, with every command, option, default, and exit code.
+---
+
+# `wybthon.dev` { #wybthon.dev }
+
+`wybthon.dev` is the `wyb` command, which creates, develops, builds, serves, and checks Wybthon projects. A project is a directory with a [`wybthon.toml`](../guides/deployment.md#configuration).
+
+```bash
+wyb init my-app          # create a project
+cd my-app
+wyb dev --open           # develop it
+wyb build                # write a production build to dist/
+wyb preview              # serve that build locally
+```
+
+| Command | What it does |
+| --- | --- |
+| [`wyb init`](#wyb-init) | Creates a starter project |
+| [`wyb dev`](#wyb-dev) | Serves a project, and updates the page when files change |
+| [`wyb build`](#wyb-build) | Writes a production build |
+| [`wyb preview`](#wyb-preview) | Serves a static production build |
+| [`wyb serve`](#wyb-serve) | Serves the build of a `server = true` project |
+| [`wyb run`](#wyb-run) | Runs a Python script with its templates compiled |
+| [`wyb check`](#wyb-check) | Type-checks code, including component tags |
+
+`wyb --version` (or `-V`) prints the version, and `wyb <command> --help` lists a command's options. A command exits with 2 when it can't run, for example because there's no `wybthon.toml`.
+
+## Commands
+
+### `wyb init`
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `directory` | `.` | Where to create the project. It must be empty or not exist yet. |
+| `--server` | off | Create a full-stack project, with server functions and file routes |
+
+### `wyb dev`
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--dir` | `.` | The project directory |
+| `--host` | `127.0.0.1` | The address to listen on |
+| `--port` | `8000` | The first port to try. If it's busy, the next 20 are tried. |
+| `--open` | off | Open the app in a browser |
+| `--open-path` | none | The path to open instead of the base path |
+
+See [Dev server](../guides/dev-server.md) for what happens when you save a file.
+
+### `wyb build`
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--dir` | `.` | The project directory |
+| `--out` | `<dir>/dist` | Where to write the build. An existing folder is replaced only if an earlier build wrote it. |
+| `--base` | `base` in `wybthon.toml` | The URL path the app is served from |
+
+See [Deployment](../guides/deployment.md) for what's in a build and how to host it.
+
+### `wyb preview`
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--dir` | `dist` | The build directory (not the project's) |
+| `--host` | `127.0.0.1` | The address to listen on |
+| `--port` | `8000` | The port |
+
+### `wyb serve`
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--dir` | `.` | The project directory |
+| `--host` | `127.0.0.1` | The address to listen on |
+| `--port` | `8000` | The port |
+| `--build` | off | Build the project first |
+
+The project needs `server = true`. See [Full-stack apps](../concepts/full-stack.md#serving).
+
+### `wyb run`
+
+```bash
+wyb run render_page.py --out page.html   # sys.argv[1:] is ["--out", "page.html"]
+```
+
+Everything after the script's path goes to the script. Use this command for code outside a project, such as a script that renders with [`wybthon.server`](server.md) or a quick experiment. With `python script.py`, Python compiles the script before Wybthon is imported, so its templates and components aren't compiled, and dev mode raises [`TemplateError`][wybthon.TemplateError]. Modules that the script imports are compiled either way, once Wybthon has been imported.
+
+### `wyb check`
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `paths` | `.` | Files and directories to check |
+| `--checker` | `mypy` | `mypy`, installed in the same environment, or `pyright`, on your `PATH` |
+
+It exits with 0 when it finds nothing, 1 when it finds errors, and 2 when the checker can't run. See [Typing](../guides/typing.md#checking-tag-props-with-wyb-check).
+
+## From Python
+
+| Name | What it does |
+| --- | --- |
+| [`main`][wybthon.dev.main] | Runs a command line, given as a list of arguments, and returns the exit code |
+| [`serve`][wybthon.dev.serve] | Runs the `wyb dev` server |
+| [`run_script`][wybthon.dev.run_script] | Does what `wyb run` does |
+
+The functions behind `wyb init`, `wyb build`, and `wyb preview` are in [`wybthon.build`](app-tools.md#wybthon.build).
+
+## Reference
 
 ::: wybthon.dev
+    options:
+      filters: ["!^_", "!^SSEHandler$"]
 
-#### What's in this module
+## Next steps
 
-`dev` is the `wyb` command. It works on projects: a directory with a
-`wybthon.toml`, created by `wyb init`. `wyb dev` builds the project in
-development mode, serves the build, rebuilds when a source file changes,
-and pushes a `reload` event over Server-Sent Events at `/__sse` so open
-pages refresh. `wyb build` writes a production build, which turns dev
-mode off, and `wyb preview` serves one. Both `wyb dev` and `wyb build`
-run every application module through the [compiler](compiler.md), so a
-malformed template fails the build with its file and line, and they
-ship the compiled bytecode (when the build's Python matches the Pyodide
-runtime's; see [Deployment](../guides/deployment.md)), so the page never
-parses a template at run time. `wyb run` runs a single script with
-its templates compiled. Every built page carries its
-build manifest inline (`<script type="application/json"
-id="wyb-manifest">`) and preloads what boot needs: a
-`<link rel="modulepreload">` for Pyodide's `pyodide.mjs`, and
-`<link rel="preload" as="fetch" crossorigin>` for the runtime and
-application archives, so they download in parallel with Pyodide.
-
-| Name | Description |
-| --- | --- |
-| [`main`][wybthon.dev.main] | CLI entry point (`wyb init`, `wyb dev`, `wyb build`, `wyb preview`, `wyb run`, `wyb check`). |
-| [`serve`][wybthon.dev.serve] | `serve(directory=".", host="127.0.0.1", port=8000, open_browser=False, open_path=None)`: the `wyb dev` server, callable from Python. |
-| [`run_script`][wybthon.dev.run_script] | `run_script(path, argv)`: what `wyb run` does, callable from Python. |
-
-```bash
-wyb init my-app
-wyb dev --dir my-app --port 8000 --open
-wyb build --dir my-app --base /app/
-wyb preview --dir my-app/dist
-wyb run scripts/seed.py --verbose
-wyb check app --checker pyright
-```
-
-| Command | Flag | Default | Description |
-| --- | --- | --- | --- |
-| `wyb dev` | `--dir` | `.` | Project directory (containing `wybthon.toml`). |
-| `wyb dev` | `--host` | `127.0.0.1` | Host interface to bind. |
-| `wyb dev` | `--port` | `8000` | Starting port (tries the next 20 on conflict). |
-| `wyb dev` | `--open` | off | Open a browser at the app's base path. |
-| `wyb dev` | `--open-path` | none | Path to open instead of the base path. |
-| `wyb build` | `--dir` | `.` | Project directory. |
-| `wyb build` | `--out` | `<dir>/dist` | Output directory. |
-| `wyb build` | `--base` | from `wybthon.toml` | Base URL path the app is served from. |
-| `wyb preview` | `--dir`, `--host`, `--port` | `dist`, `127.0.0.1`, `8000` | Serve a production build. |
-| `wyb run` | `script [args ...]` | none | Run a Python script as `__main__` with its templates compiled; the arguments after it are passed to the script. |
-| `wyb check` | `paths ...` | `.` | Files and directories to type-check, including component tag props (see [Typing](../guides/typing.md#checking-tag-props-with-wyb-check)). |
-| `wyb check` | `--checker` | `mypy` | `mypy` or `pyright`. |
-
-Live reload: `wyb dev` watches the app directory, `public/`,
-`index.html`, and `wybthon.toml`, rebuilds on any change, and
-broadcasts `reload`; the snippet it injects into each served page
-reloads it. The static-directory mode of earlier versions, with its
-`/__manifest` endpoint and `--mount` and `--watch` flags, is gone; every
-served directory is a project. See the
-[dev server guide](../guides/dev-server.md).
-
-`wyb run script.py` is for code outside a project: a script that
-renders components with [`wybthon.testing`](testing.md) or
-[`wybthon.server`](server.md), a benchmark, or a quick experiment.
-`python script.py` compiles the `__main__` module before Wybthon is
-imported, so its templates aren't compiled, and dev mode raises
-[`TemplateError`][wybthon.TemplateError] when a dynamic expression in
-one of them was evaluated once. `wyb run` compiles the script itself,
-installs the import hook for the modules it imports, puts the script's
-directory first on `sys.path`, and sets `sys.argv`, so the script
-behaves as it would inside an application.
-
-```bash
-wyb run render_page.py --out page.html  # sys.argv[1:] == ["--out", "page.html"]
-```
-
-#### See also
-
-- [Getting started](../getting-started.md)
-- [Guides: Dev server](../guides/dev-server.md)
-- [Guides: Deployment](../guides/deployment.md)
-- [Compiler](compiler.md)
+- [Dev server](../guides/dev-server.md)
+- [Deployment](../guides/deployment.md)
+- [`wybthon.build`](app-tools.md#wybthon.build): the same tools from Python

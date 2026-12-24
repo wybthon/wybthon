@@ -1,16 +1,10 @@
+---
+description: Test Wybthon components with pytest and no browser. Render, query, fire events, wait for async data, and test routes and server functions.
+---
+
 # Testing
 
-Wybthon's reactive core, VDOM, reconciler, and event delegation are plain Python, so components can be tested in CPython with `pytest`, no browser required. [`wybthon.testing`][wybthon.testing] renders a view into an in-memory DOM through the real reconciler, kernel protocol, scheduler, and delegated events, then lets you query and interact with it the way a user would. Browser-specific behavior (real layout, Pyodide itself) is covered by a Playwright suite.
-
-Three rules cover most of what's different about testing reactive code:
-
-1. **Writes are staged.** After `set_count(1)`, `count()` still returns the old value until the graph flushes. In the browser that happens on a microtask; in a test, [`fire`][wybthon.testing.fire] flushes for you, and [`flush`][wybthon.flush] does it explicitly.
-2. **Effects run after commit.** `create_effect`'s first run is deferred to the next flush, so assert after a flush.
-3. **Templates and components are compiled.** Wybthon's compiler turns each dynamic interpolation into a getter, and each component's parameters into its props, before a module runs. The pytest plugin compiles your test modules, so templates and components written in a test behave exactly as they do in an application (see [Compiling templates in tests](#compiling-templates-in-tests)).
-
-## Rendering components
-
-[`render`][wybthon.testing.render] mounts a view into a fresh container, flushes it, and returns a [`Screen`][wybthon.testing.Screen]:
+Test components with plain `pytest`, with no browser and no Pyodide. [`wybthon.testing`][wybthon.testing] renders a component into an in-memory document through Wybthon's real renderer, and then lets you find elements and use them the way a person would:
 
 ```python
 from wybthon import component, create_signal, html
@@ -24,68 +18,62 @@ def Counter(label: str):
     def increment():
         set_count(lambda n: n + 1)
 
-    return html(t"""
-      <div>
-        <p>{label}: {count()}</p>
-        <button onclick={increment}>+</button>
-      </div>
-    """)
+    return html(t"<p>{label}: {count()}</p><button onclick={increment}>Add one</button>")
 
 
 def test_counter_increments():
-    with render(Counter(label="Clicks")) as screen:
-        assert screen.get_by_text("Clicks: 0")
-        fire.click(screen.get_by_role("button", name="+"))
-        assert screen.get_by_text("Clicks: 1")
+    screen = render(Counter(label="Clicks"))
+    assert screen.get_by_text("Clicks: 0")
+
+    fire.click(screen.get_by_role("button", name="Add one"))
+    assert screen.get_by_text("Clicks: 1")
 ```
 
-`render` accepts any node: a component call, an [`html`][wybthon.html] template, or a tree built with [`h`][wybthon.vnode.h]. The compiler checks each template's markup when it compiles the module, so a template the browser would rewrite fails the test module with a `SyntaxError` that names its file and line.
+There's nothing to configure. Installing Wybthon registers a pytest plugin that compiles the templates and components in your test files, unmounts whatever a test rendered, and fails a test whose view raised an error.
 
-Use `render` as a context manager to unmount when the block ends, or call `screen.unmount()` yourself. `screen.html()` returns the container's inner HTML without Wybthon's comment markers, and `screen.text()` returns its text with whitespace collapsed:
+## Set up the project
 
-```python
-from wybthon import html
-from wybthon.testing import render
+Import Wybthon in a `conftest.py` at the root of your tests:
 
-with render(html(t"<ul><li>a</li><li>b</li></ul>")) as screen:
-    assert screen.html() == "<ul><li>a</li><li>b</li></ul>"
-    assert screen.text() == "ab"
+```python title="tests/conftest.py"
+import wybthon  # noqa: F401  (compiles the modules imported after it)
 ```
 
-### Cleaning up between tests
+The plugin compiles test files. Your application's modules are compiled by an import hook, which `import wybthon` installs for the modules imported *after* it. Without the `conftest.py`, a test file whose first import is an application module loads that module uncompiled, and dev mode raises [`TemplateError`][wybthon.TemplateError] with "this template wasn't compiled."
 
-[`cleanup`][wybthon.testing.cleanup] unmounts every view that `render` mounted and that's still mounted. An autouse fixture in your `conftest.py` makes every test start from a clean slate, even when a test fails before it unmounts:
+## Render
 
-```python
-import pytest
+[`render`][wybthon.testing.render] takes anything you can render, such as a component call or an [`html`][wybthon.html] template, and returns a [`Screen`][wybthon.testing.Screen]:
 
-from wybthon.testing import cleanup
+| On the screen | What it does |
+| --- | --- |
+| `html()` | Returns the markup, without Wybthon's internal comments |
+| `text()` | Returns the text, with whitespace collapsed |
+| `debug()` | Prints the markup, to see what a query searched |
+| `unmount()` | Unmounts the view, which runs its cleanups |
 
+A test that checks what happens on unmount can use `with render(...) as screen:`, which unmounts when the block ends.
 
-@pytest.fixture(autouse=True)
-def _unmount_views():
-    yield
-    cleanup()
-```
+## Find elements
 
-## Queries
+Look for elements by what a person sees or hears: their role, label, or text. Fall back to a test id when there's nothing else to go on.
 
-Queries come in three forms, as in Testing Library:
+| Query | Finds |
+| --- | --- |
+| `get_by_role(role, name=None)` | Elements by ARIA role, such as `button`, `link`, `textbox`, `checkbox`, `heading`, or `listitem`. `name` is the accessible name: an `aria-label`, a form control's label, or the text. |
+| `get_by_label_text(text)` | The form control a `<label>` names, or the element with that `aria-label` |
+| `get_by_text(text, exact=True)` | The innermost elements with that text. With `exact=False`, it matches part of the text and ignores case. |
+| `get_by_test_id(test_id)` | Elements by `data-testid` |
+
+Text and names can be a string or a compiled regular expression. Each query comes in three forms:
 
 | Form | No match | One match | Several matches |
 | --- | --- | --- | --- |
 | `get_by_*` | Raises `LookupError` | Returns it | Raises `LookupError` |
 | `query_by_*` | Returns `None` | Returns it | Raises `LookupError` |
-| `get_all_by_*` | Raises `LookupError` | Returns a list | Returns a list |
+| `get_all_by_*` (except labels) | Raises `LookupError` | Returns a list | Returns a list |
 
-| Query | Finds |
-| --- | --- |
-| `get_by_text(text, exact=True)`, `query_by_text`, `get_all_by_text` | The deepest elements whose text matches. With `exact=False` the match is a case-insensitive substring; pass a compiled regular expression to search. |
-| `get_by_role(role, name=None)`, `query_by_role`, `get_all_by_role` | Elements with an explicit `role` or an implicit one (`button`, `link`, `textbox`, `checkbox`, `heading`, `list`, ...). `name` matches the accessible name: `aria-label`, then the text content (or placeholder for inputs). |
-| `get_by_label_text(text)`, `query_by_label_text` | The form control a `<label>` names (through `for` or by nesting), or the element with that `aria-label`. |
-| `get_by_test_id(id)`, `query_by_test_id`, `get_all_by_test_id` | Elements whose `data-testid` matches. Write `data-testid="save"` in a template, or `data_testid="save"` in `h()` props. |
-
-Queries return [`TestNode`][wybthon.testing.TestNode]s. Read `.text_content`, `.attributes` (a dict of strings), `.value`, `.checked`, and `.tag`, or use `.classList.contains(name)`:
+Each match is a [`TestNode`][wybthon.testing.TestNode]. Check its `text_content`, `attributes`, `value`, and `checked`:
 
 ```python
 import re
@@ -93,95 +81,87 @@ import re
 from wybthon import html
 from wybthon.testing import render
 
-form = html(t"""
-  <div>
-    <label for="email">Email</label>
-    <input id="email" type="email" placeholder="you@example.com">
-    <p data-testid="status">Saved 3 items</p>
-    <button class="primary">Save</button>
-  </div>
-""")
 
-with render(form) as screen:
+def test_form_markup():
+    form = html(t"""
+      <form>
+        <label for="email">Email</label>
+        <input id="email" type="email">
+        <button disabled>Save</button>
+        <p role="status">Saved 3 items</p>
+      </form>
+    """)
+    screen = render(form)
     assert screen.get_by_label_text("Email").attributes["type"] == "email"
+    assert "disabled" in screen.get_by_role("button", name="Save").attributes
     assert screen.get_by_text(re.compile(r"Saved \d+ items"))
-    assert screen.get_by_test_id("status").text_content == "Saved 3 items"
-    assert screen.get_by_role("button", name="Save").classList.contains("primary")
-    assert screen.query_by_text("Deleted") is None
+    assert screen.query_by_role("alert") is None
 ```
 
-## Firing events
+## Fire events
 
-[`fire`][wybthon.testing.fire] dispatches an event through Wybthon's delegated handlers, then flushes, so the next assertion sees the settled DOM:
+[`fire`][wybthon.testing.fire] dispatches an event and applies every update it causes, so the next line sees the finished page:
 
-| Helper | What it does |
+| Call | What it does |
 | --- | --- |
-| `fire.click(node)` | Dispatches `click`. |
-| `fire.input(node, value)` | Sets the control's value, then dispatches `input`. |
-| `fire.change(node, value=None, checked=None)` | Sets the value or checked state, then dispatches `change`. |
-| `fire.submit(form)` | Dispatches `submit`. |
-| `fire.key_down(node, key)` | Dispatches `keydown` with `key`. |
-| `fire.focus(node)`, `fire.blur(node)` | Dispatch `focus` and `blur`. |
-| `fire(node, "dblclick", **payload)` | Dispatches any event type. Keyword fields become event fields (`shift_key=True` is `e.shift_key`). |
+| `fire.click(node)` | Clicks |
+| `fire.input(node, "Ada")` | Sets a control's value, and then fires `input` |
+| `fire.change(node, "b")`, `fire.change(node, checked=True)` | Sets the value or the checked state, and then fires `change` |
+| `fire.submit(form)` | Submits a form |
+| `fire.key_down(node, "Enter")` | Presses a key |
+| `fire.focus(node)`, `fire.blur(node)` | Fires `focus` or `blur` |
+| `fire(node, "dblclick", shift_key=True)` | Fires any other event. Keywords become the event's fields. |
+
+To test a callback prop, pass a function that records its calls:
 
 ```python
-from wybthon import component, create_signal, html
+from collections.abc import Callable
+
+from wybthon import component, html
 from wybthon.testing import fire, render
 
 
 @component
-def Mirror():
-    text, set_text = create_signal("")
+def SearchBox(on_search: Callable[[str], None]):
+    def typed(event):
+        on_search(event.target.value)
 
-    def update(e):
-        set_text(e.target.value)
-
-    return html(t"""
-      <div>
-        <input aria-label="Name" value={text()} oninput={update}>
-        <p>Hello, {text()}</p>
-      </div>
-    """)
+    return html(t'<input aria-label="Search" oninput={typed}>')
 
 
-def test_input_updates_text():
-    with render(Mirror()) as screen:
-        fire.input(screen.get_by_label_text("Name"), "Ada")
-        assert screen.get_by_text("Hello, Ada")
+def test_reports_each_search():
+    searches: list[str] = []
+    screen = render(SearchBox(on_search=searches.append))
+    fire.input(screen.get_by_label_text("Search"), "wasm")
+    assert searches == ["wasm"]
 ```
 
-## Props and parents
+## Change a prop
 
-To drive a prop from the test, render the component from a template that reads a signal, then [`flush`][wybthon.flush] after writing it. The compiler passes `name={name()}` to the component as a getter, so the component body runs once and only the bound text updates:
+Outside an event, writes wait for the next flush, so call [`flush`][wybthon.flush] after changing a signal yourself. To drive a prop, render the component from a template that reads the signal:
 
 ```python
 from wybthon import component, create_signal, flush, html
 from wybthon.testing import render
 
 
-runs: list[int] = []
-
-
 @component
 def Greeting(name: str):
-    runs.append(1)
     return html(t"<p>Hello, {name}</p>")
 
 
-def test_prop_updates_without_rerunning_body():
+def test_follows_its_prop():
     name, set_name = create_signal("Ada")
-    with render(html(t"<{Greeting} name={name()} />")) as screen:
-        set_name("Grace")
-        flush()
-        assert screen.text() == "Hello, Grace"
-        assert runs == [1]
+    screen = render(html(t"<{Greeting} name={name()} />"))
+
+    set_name("Grace")
+    flush()
+    assert screen.text() == "Hello, Grace"
 ```
 
-`{Greeting(name=name())}` works the same way and is type-checked. Passing the signal itself in Python, `Greeting(name=name)`, works at run time too, but type checkers reject it when the parameter is annotated `name: str`. Callback parameters (annotated `Callable[...]`) are returned as passed, so a test can pass a recording function and assert on its calls after firing events.
+## Wait for async code
 
-## Async components
-
-Async memos, actions, and `Loading` boundaries need an event loop. Run the test body with `asyncio.run` (or a plugin such as `pytest-asyncio`), and use [`wait_for`][wybthon.testing.wait_for] to wait for an observable result. It flushes between checks and raises `TimeoutError` if the condition never holds:
+Async memos and actions need an event loop. Run the test's body with `asyncio.run`, or use a plugin such as `pytest-asyncio`. [`wait_for`][wybthon.testing.wait_for] checks a condition until it holds, and raises `TimeoutError` if it doesn't within a second (or the `timeout` you pass):
 
 ```python
 import asyncio
@@ -193,149 +173,197 @@ from wybthon.testing import render, wait_for
 @component
 def UserCard():
     async def load():
-        await asyncio.sleep(0)
+        await asyncio.sleep(0.01)
         return {"name": "Ada"}
 
     user = create_memo(load)
-    return Loading(html(t"<p>User: {user()['name']}</p>"), fallback=html(t"<p>Loading...</p>"))
+    return Loading(html(t"<p>{user()['name']}</p>"), fallback=html(t"<p>Loading...</p>"))
 
 
-def test_loading_shows_fallback_then_content():
-    async def main() -> None:
-        with render(UserCard()) as screen:
-            assert screen.text() == "Loading..."
-            await wait_for(lambda: screen.query_by_text("User: Ada") is not None)
+def test_shows_the_user():
+    async def main():
+        screen = render(UserCard())
+        assert screen.text() == "Loading..."
+        await wait_for(lambda: screen.query_by_text("Ada") is not None)
 
     asyncio.run(main())
 ```
 
-[`tick`][wybthon.testing.tick] drains ready asyncio continuations and flushes, for when you want to step instead of wait. [`resolve`][wybthon.resolve] awaits an async memo's next settled value: `assert await resolve(user) == {"name": "Ada"}`.
+[`tick`][wybthon.testing.tick] moves one step at a time instead: `await tick()` runs the tasks that are ready, and then flushes. To wait for a memo's value with no component involved, `await` [`resolve(user)`][wybthon.resolve].
 
-## The reactive core, no DOM
+## Test state without a page
 
-Signals, memos, effects, and stores need no rendering at all. [`reactive_scope`][wybthon.testing.reactive_scope] owns the computations created inside it and disposes them when the block ends:
+Signals, memos, effects, and stores work with nothing rendered. [`reactive_scope`][wybthon.testing.reactive_scope] owns what you create inside it, and disposes it when the block ends:
 
 ```python
 from wybthon import create_effect, create_memo, create_signal, flush
 from wybthon.testing import reactive_scope
 
 
-def test_memo_and_effect():
+def test_doubled():
     with reactive_scope():
-        count, set_count = create_signal(0)
+        count, set_count = create_signal(1)
         doubled = create_memo(lambda: count() * 2)
         seen: list[int] = []
+        create_effect(doubled, lambda value, previous: seen.append(value))
 
-        create_effect(doubled, lambda value, prev: seen.append(value))
-        flush()  # first effect run
-        assert seen == [0]
-
-        set_count(1)
-        set_count(lambda n: n + 1)  # functional updates compose
-        assert count() == 0  # still staged
+        flush()  # an effect first runs on the next flush
+        set_count(5)
+        assert doubled() == 2  # the write is still waiting
         flush()
-        assert count() == 2
-        assert seen == [0, 4]  # one effect run per flush
+        assert seen == [2, 10]
 ```
 
-### Stores, router, and forms
+## Routes
 
-- Store writes are staged like signal writes. Python doesn't allow assignment inside a lambda, so write draft functions with `def` (or call a mutating method, as in `lambda draft: draft.update(count=1)`), pass them to the setter, and flush before asserting on reads.
-- Outside a browser, [`navigate`][wybthon.router.navigate] only updates the location that [`url`][wybthon.router.url] and [`use_location()`][wybthon.router.use_location] read. Flush afterward. Path matching ([`match_route`][wybthon.router.match_route], or `router.match(href)` on a router from `create_router`) is pure and needs no rendering.
-- To test server functions, wrap the render in `connect_server()` from `wybthon.testing`, so each call is encoded and validated as it would be over HTTP; `Client(create_app(...))` sends whole requests to a `wybthon.asgi` app. See [Full-stack apps](../concepts/full-stack.md).
-- Drive form bindings with `fire.input`, `fire.change`, and `fire.submit` against the rendered controls.
+[`navigate`][wybthon.router.navigate] works in a test, and so do links:
 
-### Dev-mode diagnostics
+```python
+from wybthon import component, flush, html
+from wybthon.router import Route, create_router, navigate
+from wybthon.testing import fire, render
 
-Dev-mode warnings are Python warnings of the category [`WybthonWarning`][wybthon.WybthonWarning]: assert on one with `pytest.warns(WybthonWarning)`, or make them errors with `-W error::wybthon.WybthonWarning` (or a `filterwarnings` entry). Each one is issued once per process.
 
-An error a component, binding, or effect raises that no [`Errored`][wybthon.Errored] boundary handles fails the test: [`render`][wybthon.testing.render] raises it, as does the [`fire`][wybthon.testing.fire] call that caused it or the end of the `with` block, so a test never passes against a view that broke. Pass `render(view, strict=False)` for a test about what a view does after such an error. A failed query (`get_by_text`, `get_by_role`, ...) prints the rendered markup, and `screen.debug()` prints it on demand. The pytest plugin unmounts views a test leaves mounted.
+@component
+def Home():
+    return html(t'<h1>Users</h1><a href="/users/7">Ada</a>')
 
-A write inside a memo raises `WriteInScopeError` when the memo is read (`pytest.raises(WriteInScopeError)` around the read); a write inside a single-function effect surfaces through the effect's `error=` handler on the next flush. Calling a component with an unknown or missing prop raises `TypeError` at the call.
 
-## Compiling templates in tests
+@component
+def User(params: dict[str, str]):
+    return html(t"<h1>User {params['id']}</h1>")
 
-Installing Wybthon registers a pytest plugin (through the `pytest11` entry point) that adds the compiler to pytest's assertion rewriting, so every test module and `conftest.py` is compiled before it runs: its templates, its components' parameters, and its flow controls' lazy branches. Its cached bytecode gets a tag of its own, so a test module cached without the compiler is never reused. Helper modules that your tests import are compiled by the import hook that `import wybthon` installs. There's nothing to configure; disable the plugin with `-p no:wybthon`.
 
-Two cases need a step of your own:
+router = create_router([Route("/", Home), Route("/users/:id", User)])
 
-- **Scripts.** A script run with `python script.py` isn't compiled. In dev mode, `html()` raises [`TemplateError`][wybthon.TemplateError] when one of its template's dynamic expressions has already been evaluated once, and calling one of its components that takes parameters raises `TypeError`. Run the script with `wyb run script.py` instead; it compiles the script and everything it imports.
-- **Templates built at run time.** A test that builds a module's source as a string (to check compiler output, for example) compiles it with [`compile_source`][wybthon.compiler.compile_source] before running it:
+
+def test_link_opens_the_user():
+    navigate("/")
+    flush()
+    screen = render(router())
+    fire.click(screen.get_by_role("link", name="Ada"))
+    assert screen.get_by_role("heading").text_content == "User 7"
+```
+
+The location is shared by the whole process, so start each test by navigating to the page it needs. To check only which route a path matches, use `router.match("/users/7")`, which needs no rendering.
+
+## Server functions
+
+In a test, a component calls a server function directly, as code on the server does. Wrap the test in [`connect_server`][wybthon.testing.connect_server] to send each call through the encoding and validation it gets over HTTP:
+
+```python
+import asyncio
+
+from wybthon import Loading, component, create_memo, html, server_function
+from wybthon.testing import connect_server, render, wait_for
+
+
+@server_function
+async def add(a: int, b: int) -> int:
+    return a + b
+
+
+@component
+def Sum():
+    total = create_memo(lambda: add(2, 3))
+    return Loading(html(t"<p>Total: {total()}</p>"), fallback=html(t"<p>Adding...</p>"))
+
+
+def test_sum():
+    async def main():
+        with connect_server():
+            screen = render(Sum())
+            await wait_for(lambda: screen.query_by_text("Total: 5") is not None)
+
+    asyncio.run(main())
+```
+
+To request whole pages, form posts, and HTTP handlers from a full-stack app, use [`Client`][wybthon.testing.Client] on the app from `create_app`. It asks for HTML, as a browser does; to reach a handler that a page also matches, such as a `[...404].py` page, pass `headers={"accept": "application/json"}`. See [Full-stack apps](../concepts/full-stack.md).
+
+## Errors and warnings
+
+A test fails when a component, a markup expression, an effect, or an event handler raises an error that no [`Errored`][wybthon.Errored] boundary handles, even if the test never looks at that part of the page. To test a failure on purpose, put the component in a boundary and check the fallback:
+
+```python
+from wybthon import Errored, component, html
+from wybthon.testing import render
+
+
+@component
+def Price(amount: float):
+    if amount < 0:
+        raise ValueError("A price can't be negative.")
+    return html(t"<p>{amount:.2f}</p>")
+
+
+def test_rejects_a_negative_price():
+    def failed(error, retry):
+        return html(t'<p role="alert">{error()}</p>')
+
+    screen = render(Errored(Price(amount=-1), fallback=failed))
+    assert screen.get_by_role("alert").text_content == "A price can't be negative."
+```
+
+When a test is about how the rest of the page behaves after an unhandled error, pass `render(view, strict=False)`, which logs errors instead of raising them.
+
+Dev-mode warnings are Python warnings of the category [`WybthonWarning`][wybthon.WybthonWarning]:
+
+```python
+import pytest
+
+from wybthon import WybthonWarning, component, create_signal, html
+from wybthon.testing import render
+
+
+@component
+def Frozen(title: str):
+    label = title.upper()  # read once, so it never updates
+    return html(t"<p>{label}</p>")
+
+
+def test_warns_about_a_frozen_prop():
+    title, set_title = create_signal("hi")
+    with pytest.warns(WybthonWarning, match="top level"):
+        render(html(t"<{Frozen} title={title()} />"))
+```
+
+Each warning is issued once per process. To turn them all into failures, add a filter to your pytest configuration:
+
+```toml title="pyproject.toml"
+[tool.pytest.ini_options]
+filterwarnings = ["error::wybthon.WybthonWarning"]
+```
+
+## Tests that build source code
+
+A test that generates a module's source as a string has to compile it before running it, because neither the plugin nor the import hook sees it. Use [`compile_source`][wybthon.compiler.compile_source]:
 
 ```python
 from typing import Any
 
-from wybthon import create_signal, flush
 from wybthon.compiler import compile_source
 from wybthon.testing import render
 
 SOURCE = """
 from wybthon import html
 
-def view(count):
-    return html(t"<p>{count() * 2}</p>")
+def view(name):
+    return html(t"<p>{name.upper()}</p>")
 """
 
 
-def test_generated_template():
-    namespace: dict[str, Any] = {}
-    exec(compile_source(SOURCE, "<generated>"), namespace)
-    count, set_count = create_signal(1)
-    with render(namespace["view"](count)) as screen:
-        set_count(2)
-        flush()
-        assert screen.text() == "4"
+def test_generated_view():
+    module: dict[str, Any] = {}
+    exec(compile_source(SOURCE, "generated.py"), module)
+    assert render(module["view"]("ada")).text() == "ADA"
 ```
 
-## Framework tests
+## What still needs a browser
 
-Wybthon's own unit tests under `tests/` also use a lower-level `wyb` fixture from `tests/conftest.py`. It installs stub `js` and `pyodide` modules, reloads the browser-facing modules (`kernel`, `dom`, `events`, and `reconciler`), and installs a `kernel.PythonBackend` over the same in-memory document `wybthon.testing` uses; `root_element` provides a fresh container. Use it when a test needs to inspect kernel commands or reconciler internals. For component behavior, prefer `wybthon.testing`.
-
-Run the unit suite with:
-
-```bash
-uv run pytest -q
-```
-
-## Browser E2E suite (Playwright and Pyodide)
-
-The `e2e` job in CI runs the browser suite under `tests/e2e/`. All tests carry the `e2e` pytest marker and exercise the real Pyodide runtime (314.0.6) in headless Chromium against a **feature fixture app**: an ordinary `wybthon.toml` project in `tests/e2e/` with one route per framework feature (reactivity, holes, props, events, context, flow control, forms, stores, loading, error boundaries, lifecycle, portal, lazy loading, router, hydration, and production builds). Each per-feature test module (`tests/e2e/test_*.py`) drives that route and asserts through stable `data-testid` selectors.
-
-Design choices that keep the suite fast and deterministic:
-
-- **Boot Pyodide once.** The session-scoped fixture starts `wyb dev --dir tests/e2e` and boots the app a single time; tests navigate between features with the History API router instead of reloading the page.
-- **Isolation between tests.** The `goto_feature` helper bounces through a `/blank` route first, forcing the previous feature's tree to unmount.
-- **Stable selectors.** Components expose `data-testid` attributes (see the `tid` helper in `tests/e2e/app/testkit.py`).
-- **Fail fast on boot errors.** The bootstrap records its status on `window.__WYB.status`, and the readiness wait surfaces a boot error as a test error instead of a timeout. The page's Pyodide instance is `window.__WYB.pyodide`, and the app mounts into `#app`.
-
-Run locally:
-
-```bash
-uv sync --group dev
-uv run playwright install chromium
-
-# full browser suite
-uv run pytest -q -m e2e tests/e2e
-
-# a single feature module
-uv run pytest -q -m e2e tests/e2e/test_errors.py
-```
-
-Notes:
-
-- The default pytest configuration excludes the browser suite from the fast unit run; pass `-m e2e` to opt in. Pyodide's cold start can take a while in CI, so the tests use generous timeouts.
-- The fixture app under `tests/e2e/app/` is Pyodide-runtime code (it uses absolute `app.*` imports that only resolve inside the built bundle), so it's excluded from mypy and never imported by the CPython unit tests.
-
-## Coverage
-
-`pytest-cov` is in the `dev` group, and CI fails below 80% coverage:
-
-```bash
-uv run pytest -q --cov=wybthon --cov-branch --cov-report=term-missing --cov-fail-under=80
-```
+The in-memory document has no layout, no CSS, and no JavaScript APIs, so `from js import window` fails there. A [`Portal`][wybthon.Portal] looks for its target in the page, so it needs a browser too. Import `js` inside the functions that use it, and test that code against `wyb dev` or a build with a browser tool such as [Playwright](https://playwright.dev/python/). Wait for `window.__WYB.status` to be `"ready"` before you interact with the page.
 
 ## Next steps
 
-- Read the [Contributing guide](../meta/contributing.md) for the full local workflow.
-- Browse the [Performance guide](performance.md) for benchmarking tips.
-- See the [`testing`][wybthon.testing] API reference for every query and helper.
+- Look up every query and helper in the [`wybthon.testing` reference](../api/testing.md).
+- Check component tags' props before the tests run: [Typing](typing.md).
+- Working on Wybthon itself? Its own test suites are described in [Contributing](../meta/contributing.md).

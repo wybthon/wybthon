@@ -1,4 +1,30 @@
-### wybthon.templates
+---
+description: API reference for wybthon.templates, covering html(), which turns a t-string into a node, and TemplateError.
+---
+
+# `wybthon.templates` { #wybthon.templates }
+
+[`html`][wybthon.html] turns a t-string into a node. For the syntax and the markup rules, see [Templates](../concepts/templates.md).
+
+| Name | Description |
+| --- | --- |
+| [`html`][wybthon.html] | `html(template)`: the node for a `t"..."` literal. |
+| [`TemplateError`][wybthon.TemplateError] | A `ValueError` for markup that's malformed or that the HTML parser would rewrite. |
+
+```python
+from wybthon import component, html
+
+
+@component
+def Price(amount: float, currency: str = "$"):
+    return html(t'<span class="price">{currency}{amount:.2f}</span>')
+```
+
+- `html` takes a t-string and nothing else. An f-string or a `str` isn't a template, which is also why text from a user can't turn into markup.
+- In a compiled module, the [compiler](compiler.md) replaces each `html(t"...")` call with the literal's ready-made template, so nothing is parsed at run time.
+- In a REPL or under `exec`, `html` compiles a literal the first time it sees it, then reuses the result. There, an expression such as `{count()}` has already been evaluated, so dev mode raises `TemplateError` instead of rendering markup that would never update. See [Templates that weren't compiled](../concepts/compiler.md#templates-that-werent-compiled).
+
+## Reference
 
 ::: wybthon.templates
     options:
@@ -6,16 +32,8 @@
         - html
         - TemplateError
 
-#### What's in this module
+## Next steps
 
-`templates` turns t-string HTML templates into nodes. The [compiler](compiler.md) parses and validates each literal when its module is compiled, turns its dynamic interpolations into getters, and emits its mount functions as ordinary module code, so `html()` only rebuilds the slot plan from the precompiled tree on first use. A template that reaches `html()` uncompiled (a REPL, `exec`) is parsed and compiled on its first call instead, keyed by the identity of its static strings. See [Templates](../concepts/templates.md) for the full guide.
-
-| Name | Description |
-| --- | --- |
-| [`html`][wybthon.html] | Turn a t-string template into a node. |
-| [`TemplateError`][wybthon.TemplateError] | Raised for malformed markup, markup the HTML parser would rewrite, or, in dev mode, an uncompiled template whose dynamic expression was evaluated once. |
-
-#### See also
-
-- [Compiler](compiler.md): what happens to each interpolation, and where templates are compiled.
-- [VNode](vnode.md): the node type templates produce, and `h()`, the programmatic layer.
+- [Templates](../concepts/templates.md): the guide, with examples you can run.
+- [Compiler](compiler.md): what happens to each interpolation.
+- [VNode](vnode.md): the node type, and `h()` for markup built in code.

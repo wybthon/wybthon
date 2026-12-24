@@ -1,66 +1,51 @@
-### wybthon.error_boundary
+---
+description: "API reference for wybthon.error_boundary: the Errored component, its fallback, on_error, and reset_on."
+---
 
-::: wybthon.error_boundary
+# `wybthon.error_boundary` { #wybthon.error_boundary }
 
-#### What's in this module
-
-[`Errored`][wybthon.Errored] installs an error handler on its owner
-scope. When a descendant component body, hole, prop binding, effect, or
-action raises, the boundary swaps in a fallback and leaves sibling trees
-untouched. It's the recommended way to keep one broken widget from
-taking down the page.
+[`Errored`][wybthon.Errored] catches errors raised beneath it and shows a fallback instead, leaving the rest of the page alone. The [Error boundaries guide](../concepts/error-boundaries.md) has running examples and lists which errors are caught. Import it from `wybthon`.
 
 | Name | Description |
 | --- | --- |
 | [`Errored`][wybthon.Errored] | `Errored(children, *, fallback=None, on_error=None, reset_on=None)`. |
 
-- `children`: a node, a zero-arg callable, or a list of either. A node
-  is enough: a component inside it doesn't run until the boundary
-  mounts it, so `Errored(Dashboard())` needs no lambda.
-- `fallback`: a node, a string, or a callable `(err, reset) -> VNode`
-  (a one-argument `(err)` or zero-argument form also works). `err` is an
-  [`Accessor`][wybthon.Accessor] for the caught exception, as in
-  Solid 2.0, so read it with `err()`, in a template expression or
-  anywhere else. `reset()` clears the error and
-  re-renders the children. Without a fallback the boundary renders
-  "Something went wrong."
-- `on_error`: called with the exception (send it to your monitoring).
-- `reset_on`: an accessor whose change clears the current error
-  automatically, for example the router's
-  [`url`][wybthon.router.url], which changes on every navigation.
+| Argument | Meaning |
+| --- | --- |
+| `children` | A node, a function returning one, or a list of either. |
+| `fallback` | A node, a string, or a function taking `(err, reset)`, `(err)`, or nothing. `err` is an [`Accessor`][wybthon.Accessor] for the exception, and `reset()` renders the children again. The default is the text "Something went wrong." |
+| `on_error` | A function called with each exception, for logging. An exception it raises is ignored. |
+| `reset_on` | An accessor whose change clears the error, such as the router's [`url`][wybthon.router.url]. |
 
 ```python
 from wybthon import Errored, component, html
 from wybthon.router import url
 
 
-def fallback(err, reset):
+def failed(err, reset):
     return html(t"""
-      <div>
-        <p>Something went wrong: {err()}</p>
-        <button onclick={reset}>Try again</button>
-      </div>
+      <p>Something went wrong: {err()}</p>
+      <button onclick={reset}>Try again</button>
     """)
 
 
 @component
 def Page():
-    return Errored(
-        Dashboard(),
-        fallback=fallback,
-        on_error=report,
-        reset_on=url,
-    )
+    return html(t"""
+      <{Errored} fallback={failed} on_error={report} reset_on={url}>
+        <{Dashboard} />
+      </{Errored}>
+    """)
 ```
 
-Async memos store an exception raised by their body and re-raise it on
-read, so a failed fetch inside a `Loading` surfaces at the nearest
-`Errored` too. To handle an effect's error locally instead, pass
-`error=handler` to [`create_effect`][wybthon.create_effect].
+The boundary also clears the error when anything the failed code had read changes.
 
-#### See also
+## Reference
 
-- [Loading](loading.md): the pending side of async UI
-- [`action`][wybthon.action]: errors route to the boundary captured at call time
+::: wybthon.error_boundary
+
+## Next steps
+
 - [Concepts: Error boundaries](../concepts/error-boundaries.md)
-- [Examples: Error boundary](../examples/errors.md)
+- [`wybthon.loading`](loading.md): the waiting side of async data
+- [Examples: Error handling](../examples/errors.md)

@@ -1,0 +1,21 @@
+{
+  "name": "wybthon-docs-editor",
+  "private": true,
+  "description": "Bundles the playground's code editor into docs/scripts/vendor/editor.js",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild editor.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --banner:js=\"/* CodeMirror 6 and Lezer, (c) Marijn Haverbeke and others, MIT license: https://codemirror.net. Built from scripts/docs/editor. */\" --outfile=../../../docs/scripts/vendor/editor.js"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@lezer/common": "^1.5.7",
+    "@lezer/highlight": "^1.2.5",
+    "esbuild": "^0.28.2"
+  }
+}

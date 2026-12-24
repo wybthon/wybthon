@@ -1,18 +1,47 @@
+---
+description: Build forms in Wybthon with bound fields, sync and async validation, submission state, and accessible error messages.
+---
+
 # Forms
 
-Form state helpers, validators, aggregated validation, and accessibility
-patterns. Everything here is a thin layer over signals and delegated
-events, so you can drop down to plain [`create_signal`][wybthon.create_signal]
-and an `oninput` handler whenever the helpers don't fit. Import the helpers from
-`wybthon.forms`; they aren't exported from the top-level `wybthon`
-package.
+A form control needs a signal for its value and a handler that updates it. That's all a small form takes:
 
-```python
-from wybthon import component, html
+```python live title="search.py"
+from wybthon import DomEvent, component, create_signal, html, render
+
+BREAKS = ["Mavericks", "Pipeline", "Jeffreys Bay", "Teahupo'o", "Snapper Rocks"]
+
+
+@component
+def Search():
+    query, set_query = create_signal("")
+
+    def update(event: DomEvent):
+        set_query(event.target.value)
+
+    def matches():
+        return [name for name in BREAKS if query().lower() in name.lower()]
+
+    return html(t"""
+      <label>Find a break <input value={query()} oninput={update}></label>
+      <p>{", ".join(matches()) or "No match"}</p>
+    """)
+
+
+render(Search(), "#app")
+```
+
+Larger forms also need validation, error messages, and a way to submit. `wybthon.forms` has helpers for those. They aren't part of the top-level `wybthon` package, so import them from there.
+
+## A form with validation
+
+[`form_state`][wybthon.forms.form_state] makes a field for each entry of a dict. The `bind_*` helpers connect a field to a control, and [`on_submit_validated`][wybthon.forms.on_submit_validated] calls your function once every field passes its rules:
+
+```python live title="signup.py"
+from wybthon import component, create_signal, html, render
 from wybthon.forms import (
     a11y_control_attrs,
     bind_checkbox,
-    bind_select,
     bind_text,
     email,
     error_message_attrs,
@@ -22,212 +51,236 @@ from wybthon.forms import (
     required,
 )
 
-fields = form_state({"name": "", "email": "", "agree": False, "choice": ""})
-
-rules = {
-    "name": [required(), min_length(2)],
-    "email": [email()],
-}
-
 
 @component
-def SignupForm():
-    name = fields["name"]
-    email_field = fields["email"]
+def Signup():
+    result, set_result = create_signal("")
+    fields = form_state({"name": "", "email": "", "news": False})
+    rules = {"name": [required(), min_length(2)], "email": [required(), email()]}
 
-    def save(f):
-        print({k: field.value.peek() for k, field in f.items()})
+    def save(form):
+        set_result(f"Saved {form.data()}")
+
+    def text_field(name, label):
+        field = fields[name]
+        control = bind_text(field, validators=rules[name])
+        described = a11y_control_attrs(field, described_by_id=f"{name}-err")
+        return html(t"""
+          <p>
+            <label for={name}>{label}</label> <input id={name} {control} {described}>
+            <span class="error" {error_message_attrs(id=f"{name}-err")}>{field.error()}</span>
+          </p>
+        """)
 
     return html(t"""
-      <form onsubmit={on_submit_validated(rules, save, fields)}>
-        <label for="name">Name</label>
-        <input
-          id="name"
-          {bind_text(name, validators=rules["name"])}
-          {a11y_control_attrs(name, described_by_id="name-err")}
-        >
-        <span {error_message_attrs(id="name-err")}>{name.error()}</span>
-
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          {bind_text(email_field, validators=rules["email"])}
-          {a11y_control_attrs(email_field, described_by_id="email-err")}
-        >
-        <span {error_message_attrs(id="email-err")}>{email_field.error()}</span>
-
-        <label><input type="checkbox" {bind_checkbox(fields["agree"])}> Agree</label>
-
-        <label for="choice">Choice</label>
-        <select id="choice" {bind_select(fields["choice"])}>
-          <option value="">--</option>
-          <option value="a">A</option>
-          <option value="b">B</option>
-        </select>
-
-        <button type="submit">Submit</button>
+      <form novalidate onsubmit={on_submit_validated(rules, save, fields)}>
+        {text_field("name", "Name")}
+        {text_field("email", "Email")}
+        <label><input type="checkbox" {bind_checkbox(fields["news"])}> Send me news</label>
+        <button>Sign up</button>
       </form>
+      <p>{result()}</p>
     """)
+
+
+render(Signup(), "#app")
 ```
 
-The helpers return prop dicts, which a template applies with a spread
-(`<input {attrs}>`). A spread is evaluated once, when the template is
-created, and each entry that's an accessor (the field's value, the ARIA
-state) becomes its own reactive binding. The keys use Python names
-(`on_input`, `aria_invalid`), the same names [`h`][wybthon.vnode.h] props
-take, so the dicts also work as `h("input", {"id": "name", **bind_text(name)})`.
+Submit it empty, and then start typing: each keystroke checks its field again.
+
+- The helpers return dicts of props, which you spread onto the control with `{...}`.
+- `novalidate` turns off the browser's own checks. Without it, the browser can block a submit before your handler sees it, for example over `type="email"`.
+- Create the form's state inside the component, so each instance has its own.
 
 ## Fields
 
-[`form_state`][wybthon.forms.form_state] turns a dict of initial values into
-a [`FormState`][wybthon.forms.FormState] mapping of [`Field`][wybthon.forms.Field] objects. Each field exposes
-reactive values:
+`form_state` returns a [`FormState`][wybthon.forms.FormState], a dict of [`Field`][wybthon.forms.Field] objects. Each field has signals you can read in the markup:
 
-| Attribute | Type | Meaning |
+| Read | Change it with | Meaning |
 | --- | --- | --- |
-| `value` / `set_value` | `Accessor[T]` / method | The current input value. |
-| `error` / `set_error` | `Accessor[str \| None]` | The latest validation message, or `None`. |
-| `touched` / `set_touched` | `Accessor[bool]` | `True` once the user has interacted with the field. |
+| `value()` | `set_value(value)` | The current value. |
+| `error()` | `set_error(message)` | The latest message, or `None`. |
+| `touched()` | `set_touched(flag)` | Whether the user has changed the control or the field has been validated. |
+| `dirty()` | `reset()` | Whether the value differs from the starting one. |
+| `validating()` | | Whether an async check is running. |
 
-Because these are ordinary accessors, you can read them anywhere in a
-template. `<span>{name.error()}</span>` shows the message reactively
-and renders nothing while it's `None`; `field.set_value("...")` from
-code updates the bound input too.
+`set_value` updates the control on the page as well. It doesn't run the rules or clear the current error; call `field.validate(rules)` for that.
 
-Use `touched` to hold error display until the user has typed:
+The form as a whole has `dirty()` and `validating()`, true when they're true for any field. `form.data()` returns the current values as a plain dict.
+
+### Resetting
+
+`field.reset()` and `form.reset()` go back to the starting values and clear the errors. Pass new values, and those become the starting point: `form.reset({"name": "Ada", "email": "ada@example.com"})` takes a value for every field.
+
+Because `reset` has an optional parameter, `onclick={form.reset}` would pass it the click event. Wrap it:
 
 ```python
-html(t"<span {error_message_attrs(id='name-err')}>{name.error() if name.touched() else None}</span>")
-```
+def clear():
+    form.reset()
 
-`Field.validate(validators)` runs the rules against the current value,
-marks the field touched, and stores the error. It's what the aggregate
-helpers call under the hood.
+
+html(t'<button type="button" onclick={clear} disabled={not form.dirty()}>Reset</button>')
+```
 
 ## Bindings
 
-The `bind_*` helpers return prop dicts to spread onto a control
-(`<input {bind_text(field)}>`):
+| Helper | Control | The field holds |
+| --- | --- | --- |
+| [`bind_text(field)`][wybthon.forms.bind_text] | A text `<input>` or a `<textarea>` | `str` |
+| [`bind_number(field)`][wybthon.forms.bind_number] | An `<input>`, which becomes `type="number"` | `float`, or `None` when it's empty |
+| [`bind_checkbox(field)`][wybthon.forms.bind_checkbox] | A checkbox | `bool` |
+| [`bind_select(field)`][wybthon.forms.bind_select] | A `<select>` | The chosen option's value, a `str` |
+| [`bind_multiselect(field)`][wybthon.forms.bind_multiselect] | A `<select>`, which becomes `multiple` | `list[str]` |
 
-- [`bind_text(field, validators=[...])`][wybthon.forms.bind_text] gives `value`, `on_input`, and `on_compositionend`. Composition input waits until composition ends. The `value` entry is the field's accessor, so the DOM follows the signal. Each keystroke stores the value, marks the field touched, and runs the validators.
-- [`bind_checkbox(field)`][wybthon.forms.bind_checkbox] gives `checked` and `on_change` for a boolean field.
-- [`bind_select(field)`][wybthon.forms.bind_select] gives `value` and `on_change` for a `<select>`.
-- [`bind_number(field)`][wybthon.forms.bind_number] and [`bind_multiselect(field)`][wybthon.forms.bind_multiselect] cover numeric inputs and multiple selections; see [Dirty state, reset, and async workflows](#dirty-state-reset-and-async-workflows).
+`bind_text` and `bind_number` take `validators=` and check on every keystroke. The others clear the field's error when the user makes a choice.
 
-Checkbox and select bindings clear the error on change; text bindings
-revalidate on every input event. Add more attributes alongside the
-spread as usual: `<input {bind_text(field)} placeholder="Name"
-autocomplete="name">`.
+To store something other than the text itself, give `bind_text` a pair of functions:
+
+```python
+from datetime import date
+
+html(t"<input {bind_text(fields['due'], parse=date.fromisoformat, format=str)}>")
+```
+
+If `parse` raises `ValueError` or `TypeError`, the field keeps its last good value, and the exception's message becomes the error.
 
 ## Validators
 
-A `Validator` is a function from a value to an
-error string or `None`. The built-ins are factories so messages are
-customizable:
+A validator takes a value and returns a message, or `None` when the value is fine. The built-in ones are functions that make validators, so you can word the message yourself:
 
-```python
-from wybthon.forms import email, max_length, min_length, required
+| Validator | Rejects |
+| --- | --- |
+| [`required()`][wybthon.forms.required] | `None` and blank text. An unchecked box is `False`, which passes. |
+| [`min_length(n)`][wybthon.forms.min_length], [`max_length(n)`][wybthon.forms.max_length] | Values whose text is too short or too long. |
+| [`email()`][wybthon.forms.email] | Text that doesn't look like an address. Empty text passes, so add `required()` if you need one. |
 
-rules = {
-    "name": [required("Please enter a name"), min_length(2), max_length(40)],
-    "email": [required(), email()],
-}
-```
+Each takes a message as its last argument, as in `required("Please enter a name")`. The first message in the list wins.
 
-- [`required`][wybthon.forms.required] rejects `None` and blank strings.
-- [`min_length`][wybthon.forms.min_length] and [`max_length`][wybthon.forms.max_length] compare `len(str(value))`.
-- [`email`][wybthon.forms.email] checks a lightweight pattern and treats empty values as valid, so pair it with `required` when the field is mandatory.
-
-Write your own by returning a message or `None`:
+A validator of your own is an ordinary function. This one compares two fields:
 
 ```python
 def matches(other):
-    def _v(value):
-        return None if value == other.value.peek() else "Passwords don't match"
+    def check(value):
+        return None if value == other.value.peek() else "The passwords don't match"
 
-    return _v
+    return check
+
+
+rules = {"confirm": [required(), matches(fields["password"])]}
 ```
 
-[`validate(value, validators)`][wybthon.forms.validate] returns the first
-failing message. [`rules_from_schema`][wybthon.forms.rules_from_schema] builds
-a rules map from a small declarative dict when you'd rather configure
-than compose.
+[`rules_from_schema`][wybthon.forms.rules_from_schema] builds the same kind of `rules` dict from plain data, such as `{"name": {"required": True, "min_length": 2}}`.
 
 ## Submitting
 
-- [`on_submit(handler, form)`][wybthon.forms.on_submit] prevents the default navigation and calls `handler(form)`.
-- [`on_submit_validated(rules, handler, form)`][wybthon.forms.on_submit_validated] first runs [`validate_form`][wybthon.forms.validate_form], which validates every field in `rules`, marks them touched, stores their errors, and returns `(is_valid, errors)`. The handler runs only when everything passes.
+There are three ways to handle a submit:
 
-Both return an event handler for the form's `onsubmit` attribute
-(`on_submit` in `h()` props). Signal writes inside the handler flush
-when it returns, so error messages and `aria-invalid` states update in
-one commit.
+| Use | When | Your function receives |
+| --- | --- | --- |
+| [`on_submit(save, form)`][wybthon.forms.on_submit] | There's nothing to check. | The form |
+| [`on_submit_validated(rules, save, form)`][wybthon.forms.on_submit_validated] | The rules are ordinary functions. | The form |
+| `await form.submit(save, rules=rules)` | A rule is async, or you want to show progress and failures. | A dict of values |
 
-To validate a single field on blur or on demand, call
-[`validate_field(field, validators)`][wybthon.forms.validate_field].
+The first two return a handler for `onsubmit` that prevents the browser's own submit. With `form.submit`, you write the handler:
 
-## Accessibility
+```python live title="reserve.py"
+import asyncio
+from contextlib import suppress
 
-- Set `for` on a `<label>` to match the control's `id`. In `h()` props, pass `html_for` (or `for_`); the prop applier writes it as the `for` attribute.
-- [`a11y_control_attrs(field, described_by_id=...)`][wybthon.forms.a11y_control_attrs] returns reactive `aria_invalid` and `aria_describedby` props: `aria-invalid` is `"true"` while the field has an error, and `aria-describedby` points at the message container only while a message exists, so screen readers don't announce an empty region.
-- [`error_message_attrs(id=...)`][wybthon.forms.error_message_attrs] returns `id`, `role="alert"`, and `aria-live="polite"` for the message container.
+from wybthon import component, create_signal, html, render
+from wybthon.forms import bind_text, form_state, required
 
-Because the ARIA props are accessors, they update through fine-grained
-bindings without re-rendering the form.
+TAKEN = {"ada", "grace"}
 
-## Controlled inputs without the helpers
 
-The helpers are optional. A controlled input is a signal, a `value`
-binding, and an `oninput` handler:
+async def is_free(name):
+    await asyncio.sleep(0.6)  # ask a server
+    return f"{name} is taken" if name.lower() in TAKEN else None
 
-```python
-from wybthon import DomEvent, component, create_signal, html
+
+async def reserve(values):
+    await asyncio.sleep(0.6)
+    if len(values["name"]) > 12:
+        raise ValueError("The server doesn't like long names")
 
 
 @component
-def Search():
-    query, set_query = create_signal("")
+def Reserve():
+    form = form_state({"name": "Ada"})
+    done, set_done = create_signal(False)
 
-    def update(e: DomEvent):
-        set_query(e.target.value)
+    async def submit(event):
+        event.prevent_default()
+        set_done(False)
 
-    return html(t"<input value={query()} oninput={update}>")
+        async def send(values):
+            await reserve(values)
+            set_done(True)
+
+        with suppress(ValueError):  # shown below, from form.submit_error()
+            await form.submit(send, rules={"name": [required(), is_free]})
+
+    return html(t"""
+      <form onsubmit={submit}>
+        <label>Username <input {bind_text(form["name"])}></label>
+        <button disabled={form.submitting()}>
+          {"Checking..." if form.submitting() else "Reserve"}
+        </button>
+      </form>
+      <p class="error">{form["name"].error() or form.submit_error()}</p>
+      <p class="success">{"It's yours!" if done() else None}</p>
+    """)
+
+
+render(Reserve(), "#app")
 ```
 
-`e.target.value` is read from the dispatch payload, not from the DOM,
-so it's cheap even in large lists. See [Events](events.md).
+`form.submit` runs in this order:
 
-## Next steps
+1. It validates every field. If one fails, it stops and returns `None`.
+2. It calls your function with a copy of the values, and returns the result.
+3. If your function raises, the exception is kept in `submit_error()` and raised again.
 
-- See the [Forms example](../examples/forms.md) for an end-to-end form.
-- Browse the [`forms`](../api/forms.md) API reference for every helper.
-- Read [Events](events.md) for delegated handler details.
+`submitting()` is `True` throughout. Calling `submit` again before it finishes raises `RuntimeError`, so disable the button. If the user edits a field while it's being checked, the submit stops without sending anything.
 
-## Dirty state, reset, and async workflows
+When a server rejects one field in particular, put its message there with `form["name"].set_error("That name is taken")`.
 
-Each field has `dirty` and `validating` accessors. `field.reset()` restores its initial value and clears touched and error state; `field.reset(value)` establishes a new baseline. [`FormState`][wybthon.forms.FormState]'s `dirty` and `validating` accessors aggregate its fields, `.data()` returns current values, and `.reset(values=None)` resets the form.
+## Async validation
 
-`await field.validate_async(validators)` accepts synchronous or async validators (`AsyncValidator`). Editing the value cancels stale validation, and a response for an old revision can't overwrite the current error. Owning scope disposal cancels validation too.
+To check one field against a server, call `await field.validate_async(rules)`, where a rule may be an `async def`. For example, check when the user leaves the field:
 
 ```python
-async def save(values):
-    return await post_profile(values)
-
-
-async def submit(event):
-    event.prevent_default()
-    await fields.submit(save, rules=rules)
+async def check_name():
+    await form["name"].validate_async([required(), is_free])
 
 
 html(t"""
-  <form onsubmit={submit}>
-    <input {bind_text(fields["name"])}>
-    <button type="submit">Save</button>
-  </form>
+  <input {bind_text(form["name"])} onblur={check_name}>
+  <span>{"Checking..." if form["name"].validating() else form["name"].error()}</span>
 """)
 ```
 
-`FormState.submit` validates the fields, snapshots their values, and awaits the handler. `.submitting` and `.submit_error` expose the result. If values change during validation, that submission doesn't send stale values. The simpler `on_submit` helpers also propagate async handler results to the event task.
+Editing the field cancels a check that's still running, so an old answer never replaces a newer one. So does removing the component.
 
-`bind_text(field, parse=..., format=...)` separates display text from stored values and reports conversion errors. `bind_number(field)` handles numeric values and stores an empty input as `None`. `bind_multiselect(field)` binds a list of selected values through `selected_values`, with no per-option Python-to-JS reads. Controlled selections are applied after options are inserted or replaced.
+## Accessible errors
+
+- **Label every control.** Use `<label for="name">` with a matching `id`, or put the control inside its label.
+- **Mark invalid controls.** Spread [`a11y_control_attrs(field, described_by_id="name-err")`][wybthon.forms.a11y_control_attrs] onto the control. While there's an error, it sets `aria-invalid="true"` and points `aria-describedby` at the message.
+- **Announce the message.** Spread [`error_message_attrs(id="name-err")`][wybthon.forms.error_message_attrs] onto the element that shows it. A screen reader then reads the message when it appears. Keep the element on the page while it's empty.
+
+`bind_text` shows an error from the first keystroke if you give it validators. To wait until the user leaves the field, bind it without them and validate on blur:
+
+```python
+def check():
+    name.validate(rules["name"])
+
+
+html(t"<input {bind_text(name)} onblur={check}>")
+```
+
+## Next steps
+
+- [Forms example](../examples/forms.md): a complete form to copy from.
+- [Form actions](full-stack.md#form-actions): forms that post to a server and work before Python has loaded.
+- [Events](events.md): the event object and async handlers.
+- [`forms` API reference](../api/forms.md): every helper.

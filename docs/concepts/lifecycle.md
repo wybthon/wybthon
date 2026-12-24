@@ -1,197 +1,258 @@
+---
+description: When Wybthon components, effects, and cleanups run, from mount to unmount, and the ownership tree that disposes them.
+---
+
 # Lifecycle and ownership
 
-Wybthon has no lifecycle methods in the React sense. Every component
-creates an *owner*, and effects, memos, cleanups, and context lookups
-attach to that owner. Disposing the owner cleans them all up.
+A component body runs once, when the component mounts. Everything it creates belongs to it: memos, effects, child components, and cleanups. When the component leaves the page, all of it is disposed. There are no lifecycle methods to override; you register functions while the body runs.
 
-This page explains what an owner is, when it's created, when effects
-and settled callbacks run, and the order in which things are torn down.
+Mount and unmount the panel to see the order. The log lives in the parent, so it survives:
 
-## The ownership tree
+```python live title="lifecycle.py"
+from collections.abc import Callable
 
-When a component mounts, the reconciler creates a fresh
-[`Owner`][wybthon.reactivity.Owner] for it and runs the body under that owner.
-Anything created during the body (effects, memos, child components,
-holes and bindings in the returned template) attaches to it. When the component unmounts, the owner is
-disposed and the whole subtree goes with it.
-
-```mermaid
-flowchart TD
-    Root[Root owner from render] --> App[App]
-    App --> Header[Header]
-    App --> Main[Main]
-    Main --> Counter[Counter]
-    Counter --> CountEffect((effect))
-    Counter --> Hole((hole scope))
-    Hole --> RenderEffect((render effect))
-```
-
-- Owners form a tree mirroring the component tree, with extra nodes for holes, `Show` and `Switch` branches, `For` and `Repeat` rows, and [`create_root`][wybthon.create_root] roots.
-- Cleanups registered with [`on_cleanup`][wybthon.on_cleanup] run when their owner is disposed.
-- Disposing a parent disposes every descendant, so nothing is orphaned.
-
-## Lifecycle hooks
-
-| Hook | When it runs | Typical use |
-| --- | --- | --- |
-| [`on_settled`][wybthon.on_settled] | Once, after the flush that mounted the component has committed. May return a cleanup. | Imperative DOM access, focus, third-party widgets. |
-| [`on_cleanup`][wybthon.on_cleanup] | When the owning scope (component, effect run, hole, or row) is disposed. | Cancel timers, detach listeners, close subscriptions. |
-| [`on_hydration_end`][wybthon.on_hydration_end] | Once, after [`hydrate`][wybthon.hydrate] has committed the page; on the next tick in a page that wasn't server-rendered. | Work that must wait until hydration is over. |
-| [`create_effect`][wybthon.create_effect] | First on the flush after mount, then on each tracked change, always after the DOM commit. | Side effects driven by reactive state. |
-| [`create_memo`][wybthon.create_memo] | At creation unless `lazy=True`; later reads bring changed inputs current. | Derived values. |
-| [`create_memo`][wybthon.create_memo] with `async def` | Starts at creation unless `lazy=True`; revalidates when tracked sources change. | Data fetching with [`Loading`][wybthon.Loading]. |
-
-```python
-from wybthon import component, create_effect, create_signal, html, on_cleanup, on_settled
+from wybthon import (
+    For,
+    Show,
+    component,
+    create_effect,
+    create_signal,
+    html,
+    on_cleanup,
+    on_settled,
+    render,
+)
 
 
 @component
-def Pinger():
+def Panel(log: Callable[[str], None]):
     count, set_count = create_signal(0)
 
-    on_settled(lambda: print("mounted"))
-    on_cleanup(lambda: print("unmounted"))
-
-    create_effect(count, lambda n: print("count is", n))
-
-    def ping():
+    def add():
         set_count(lambda n: n + 1)
 
-    return html(t"<button onclick={ping}>ping</button>")
+    log("body: runs once")
+    on_settled(lambda: log("on_settled: the panel is on the page"))
+    on_cleanup(lambda: log("on_cleanup: the panel is gone"))
+    create_effect(count, lambda n: log(f"effect: count is {n}"))
+
+    return html(t"<p>Count: {count()} <button onclick={add}>Add one</button></p>")
+
+
+@component
+def App():
+    shown, set_shown = create_signal(False)
+    entries, set_entries = create_signal([])
+
+    def log(message):
+        set_entries(lambda e: [*e, message])
+
+    def toggle():
+        set_shown(lambda s: not s)
+
+    return html(t"""
+      <button onclick={toggle}>{"Unmount" if shown() else "Mount"}</button>
+      {Show(shown(), Panel(log=log))}
+      <ol>{For(entries(), lambda entry: html(t"<li>{entry}</li>"))}</ol>
+    """)
+
+
+render(App(), "#app")
 ```
 
-Order of events for one mount:
+1. **The body runs** and returns the markup. Nothing is on the page yet.
+2. **The markup is added to the page.**
+3. **Effects run** for the first time.
+4. **`on_settled` functions run.**
+5. Each later change updates the page, then runs the effects that depend on it. The body doesn't run again.
+6. **On unmount**, everything the component owns is disposed, and its cleanups run.
 
-1. The body runs once and returns the template instance; the effect and callbacks are registered but nothing has run yet.
-2. The template mounts (one clone command) and the flush commits the DOM.
-3. The effect phase runs the effect: `count is 0`.
-4. The settled queue runs: `mounted`.
-5. Each click stages a write; the handler returns, the graph flushes, and the effect prints the new count.
-6. On unmount the owner is disposed: the effect is torn down and `unmounted` prints.
+## What to use when
 
-## Effects own their cleanups
+| Function | Runs | Typical use |
+| --- | --- | --- |
+| The component body | Once, before the elements exist | Create signals, memos, and handlers |
+| [`on_settled`][wybthon.on_settled] | Once, after the component's elements are on the page | Focus an input, start a widget |
+| [`create_effect`][wybthon.create_effect] | After mount, then after each change to what it tracks | Keep something outside the page in step |
+| [`on_cleanup`][wybthon.on_cleanup] | When the current scope is disposed or runs again | Cancel a timer, close a connection |
+| [`on_hydration_end`][wybthon.on_hydration_end] | Once, when a [server-rendered](server-rendering.md) page has finished hydrating | Work that must wait for hydration |
 
-A cleanup registered inside an effect belongs to that *run* of the
-effect, not to the component. Each re-run fires the previous cleanup
-first:
+During a server render, `on_settled`, effects, and `on_hydration_end` don't run.
 
-```python
-from wybthon import create_effect, create_tracked_effect, on_cleanup
+## Working with elements after mount
 
-
-def track_resize():
-    handler = make_handler(size())
-    window.addEventListener("resize", handler)
-    on_cleanup(lambda: window.removeEventListener("resize", handler))
-
-
-create_tracked_effect(track_resize)
-```
-
-The split form expresses the same thing without `on_cleanup`: return the
-cleanup from `apply`, and it runs before the next `apply` and on
-disposal:
-
-```python
-def attach(current_size):
-    handler = make_handler(current_size)
-    window.addEventListener("resize", handler)
-    return lambda: window.removeEventListener("resize", handler)
-
-
-create_effect(size, attach)
-```
-
-## `on_settled` and refs
-
-Refs are assigned during mount, so `ref.current` is `None` while the
-body runs. Read refs in `on_settled` or in an effect:
+The body runs before the elements exist, so a ref is empty there. Read it in `on_settled`. If the function returns another function, that one runs on unmount, which suits a widget that needs both a start and a stop:
 
 ```python
 from wybthon import Ref, component, html, on_settled
 
 
 @component
-def AutoFocus():
-    ref = Ref()
-    on_settled(lambda: ref.current.element.focus())
-    return html(t'<div><input type="text" ref={ref}></div>')
+def Map(lat: float, lng: float):
+    container = Ref()
+
+    def start():
+        widget = create_map(container.current.element, lat, lng)
+        return widget.remove
+
+    on_settled(start)
+    return html(t'<div class="map" ref={container}></div>')
 ```
 
-`on_settled` may return a cleanup, which runs when the component
-unmounts. That makes it the natural home for one-shot integrations that
-need teardown:
+Reading `lat` in `start` gives its value at that moment. If the map should follow later changes, use an effect on `(lat, lng)` instead.
 
-```python
-def start():
-    chart = ChartLib(ref.current.element)
-    return chart.destroy
+Inside a [`Loading`][wybthon.Loading] boundary, content mounts and settles while its fallback still shows, so don't take `on_settled` as a sign that async data has arrived.
+
+## Cleaning up after an effect
+
+An effect's apply function may return a cleanup. It runs before the next apply, and when the effect is disposed. In this stopwatch, "Pause" and "Remove" both cancel the timer through the same line, `return task.cancel`:
+
+```python live title="stopwatch.py"
+import asyncio
+
+from wybthon import Show, component, create_effect, create_signal, html, render
 
 
-on_settled(start)
+@component
+def Stopwatch():
+    running, set_running = create_signal(True)
+    tenths, set_tenths = create_signal(0)
+
+    async def tick():
+        while True:
+            await asyncio.sleep(0.1)
+            set_tenths(lambda n: n + 1)
+
+    def start(is_running):
+        if is_running:
+            task = asyncio.create_task(tick())
+            return task.cancel
+
+    create_effect(running, start)
+
+    def toggle():
+        set_running(lambda r: not r)
+
+    return html(t"""
+      <p>{tenths() / 10:.1f} seconds</p>
+      <button onclick={toggle}>{"Pause" if running() else "Resume"}</button>
+    """)
+
+
+@component
+def App():
+    shown, set_shown = create_signal(True)
+
+    def toggle():
+        set_shown(lambda s: not s)
+
+    return html(t"""
+      {Show(shown(), Stopwatch(), fallback=html(t"<p>No stopwatch, no timer.</p>"))}
+      <button onclick={toggle}>{"Remove" if shown() else "Add a new one"}</button>
+    """)
+
+
+render(App(), "#app")
 ```
 
-## Disposal order
+`on_cleanup` does the same job in any scope. What it belongs to depends on where you call it:
 
-Disposal is depth-first:
+| Called in | Runs |
+| --- | --- |
+| A component body | When the component unmounts |
+| A list row | When the row leaves the list |
+| A function a template expression calls | Before the expression's next result is shown, and when it's removed |
+| Either function of `create_effect` | Before the next apply, and on disposal |
+| A memo or [`create_tracked_effect`][wybthon.create_tracked_effect] | Before the next run, and on disposal |
+
+The last two rows differ while [async data is loading](async-loading.md#transitions). An effect's next apply waits until the change appears on the page, and the cleanup of the previous one waits with it. A connection opened in an effect therefore stays open for as long as the page shows the data it belongs to.
+
+## The ownership tree
+
+Each component, effect, memo, template expression, list row, and `Show` branch is an **owner**. Owners form a tree that follows the component tree:
+
+<div class="wyb-tree" markdown>
+
+- `render`
+    - `App`
+        - `Header`
+        - `Main`
+            - `Counter`
+                - an effect
+                - an expression, such as `{count()}`
+            - a `For` row
+                - a memo
+
+</div>
+
+New nodes attach to the owner that's active when they're created, and disposal follows the tree:
 
 1. Children are disposed before their parent.
-2. Within one owner, cleanups run in LIFO order (the last registered runs first).
-3. A component's DOM nodes are removed in the same batch. The kernel releases every node id inside the removed range natively, so Python doesn't walk the subtree to free them.
+2. Within one owner, cleanups run in reverse order: the last one registered runs first.
+3. The owner's elements leave the page in the same update.
 
-When a computation re-runs, it disposes its children and runs its
-cleanups *before* re-executing, so effects created conditionally in a
-previous run never leak into the next.
+An owner that runs again also disposes what its last run created, so an effect created inside a memo doesn't pile up.
 
-A hole is a scope of its own. Components mounted inside a hole survive
-the hole's re-evaluations as long as the reconciler can patch them in
-place (same tag, same key); they're disposed when the hole drops them
-or when the hole itself unmounts. A hole that returns a template from
-the same literal again patches it slot by slot, so components in its
-slots survive the same way.
+A component returned from a template expression survives when the expression runs again and returns the same component in the same place. It's updated with the new props, and it's disposed when the expression stops returning it. To remount it on purpose, see [Starting over when an identity changes](components.md#starting-over-when-an-identity-changes).
+
+[Context](context.md) and [error boundaries](error-boundaries.md) use the same tree to find the nearest provider or boundary above.
 
 ## Roots
 
-[`render`][wybthon.render] returns a [`Root`][wybthon.Root]. Calling
-`root.dispose()` unmounts the tree, disposes every scope beneath it,
-and unregisters the container as an event delegation root. For reactive
-work that outlives any component, use `create_root`, which hands you a
-`dispose` callable of its own.
+[`render`][wybthon.render] returns a [`Root`][wybthon.Root]. Calling its `dispose()` unmounts the app and disposes everything under it.
 
-## Reading the current owner
-
-You rarely need this, but [`get_owner`][wybthon.get_owner] returns the
-active owner so you can capture it before an `await` and restore it
-with [`run_with_owner`][wybthon.run_with_owner]:
+For reactive work that isn't part of a component, [`create_root`][wybthon.create_root] makes an owner you dispose yourself. It passes `dispose` to your function and returns whatever the function returns:
 
 ```python
-from wybthon import create_effect, get_owner, run_with_owner
+from wybthon import create_effect, create_root
 
 
-async def later():
-    owner = get_owner()
-    await wait_for_something()
-    run_with_owner(owner, lambda: create_effect(count, lambda n: print(n)))
+def watch(dispose):
+    create_effect(count, lambda n: save(n))
+    return dispose
+
+
+stop = create_root(watch, detached=True)
+stop()  # the effect is gone
 ```
 
-Async memos and async effects do this for you: every resume after an
-`await` runs as the same computation, under the same owner.
+A root created inside a component is disposed with that component. With `detached=True` it stands alone, and lives until you dispose it.
 
-## Common pitfalls
+## After an `await`
 
-- **Forgetting cleanups.** If you attach a listener or start an interval, return a cleanup from `apply` or register one with `on_cleanup`, so re-runs and unmounts don't leak.
-- **Touching the DOM in the body.** The body runs before the DOM exists. Use `on_settled` or an effect.
-- **Reading parameters at the top level.** A component's parameters are its props, and a read at the top level of the body is frozen at mount; dev mode warns when the parent passed an expression. Read parameters in the returned markup, a handler, a memo, or an effect, or use `untrack(lambda: initial)` deliberately.
-- **Expecting effects to run at creation.** The first run is deferred to the next flush. In tests, call [`flush`][wybthon.flush] after `render` before asserting on effect output.
+Async memos, async effects, and async event handlers keep their owner across an `await`, so you can create primitives and read context after one.
+
+A task you start yourself has no owner. Capture one before you create the task, and restore it with [`run_with_owner`][wybthon.run_with_owner]:
+
+```python
+import asyncio
+
+from wybthon import component, create_effect, get_owner, html, run_with_owner
+
+
+@component
+def Notifier():
+    owner = get_owner()
+
+    async def connect():
+        await wait_until_ready()
+        run_with_owner(owner, lambda: create_effect(messages, show_notification))
+
+    asyncio.create_task(connect())
+    return html(t"<p>Notifications are on.</p>")
+```
+
+Disposing a scope cancels the async memos, effects, handlers, and [actions][wybthon.action] that belong to it. Their `finally` blocks still run, and may `await` to clean up.
+
+## Common mistakes
+
+- **Starting something without stopping it.** Return a cleanup from the effect, or register one with `on_cleanup`.
+- **Touching an element in the body.** It doesn't exist yet. Use `on_settled` or an effect.
+- **Expecting an effect to run at once.** The first run comes after mount. In a test, call [`flush`][wybthon.flush] after `create_effect` if nothing else flushes.
+- **Reading a prop at the top level of the body.** The value is frozen at mount, and dev mode warns. Read it in the markup, a memo, or an effect.
 
 ## Next steps
 
-- Read [Reactivity](reactivity.md) for flush phases and scheduling.
-- See [Async and loading](async-loading.md) for async data lifecycles.
-- Browse [Authoring patterns](../guides/authoring-patterns.md) for real-world recipes.
-
-## Held applications and async cleanup
-
-A split effect's apply scope survives while its replacement is held by an async transition. Returned cleanup and `on_cleanup` registered during apply run before the next visible apply. Compute-stage cleanup still follows recomputation.
-
-Nested `create_root` calls belong to the current owner by default. `detached=True` opts into an explicitly managed lifetime. Async computations and handlers are canceled when their owning scope is disposed; their asynchronous `finally` blocks can finish cleanup. See [Runtime contracts](runtime-contracts.md).
+- Read [Reactivity](reactivity.md) for flushes and tracking.
+- Read [Async and loading](async-loading.md) for data that arrives later.
+- Use elements directly with [DOM interop](dom.md).

@@ -1,69 +1,72 @@
-### wybthon (package)
+---
+description: "Everything you can import from the top-level wybthon package, by area, and the modules you import by name."
+---
 
-::: wybthon
+# `wybthon` { #wybthon }
 
-#### Public API by area
+Most of what an app needs comes from one import:
 
-Everything below is importable with `from wybthon import ...`. Module
-pages linked in the left column carry the details.
+```python
+from wybthon import component, create_signal, html, render
+
+
+@component
+def Counter():
+    count, set_count = create_signal(0)
+
+    def increment():
+        set_count(lambda n: n + 1)
+
+    return html(t"<button onclick={increment}>Count: {count()}</button>")
+
+
+render(Counter(), "#app")
+```
+
+## Names in the package
+
+Each area links to its own page.
 
 | Area | Names |
 | --- | --- |
 | [Templates](templates.md) | `html`, `TemplateError`, `Node` |
 | [Components](component.md) | `component`, `Component`, `Children`, `prop`, `merge`, `omit`, `is_static`, `resolve_children`, `flatten`, `ChildrenAccessor` |
-| [Reactivity](reactivity.md) | `Accessor`, `Setter`, `Signal`, `Memo`, `create_signal`, `create_memo`, `create_deferred`, `create_effect`, `create_tracked_effect`, `create_render_effect`, `create_root`, `is_disposed`, `is_equal`, `create_unique_id`, `flush`, `on_settled`, `on_flush`, `on_cleanup`, `untrack`, `get_owner`, `run_with_owner`, `WriteInScopeError` |
-| [Async](reactivity.md) | `NotReadyError`, `ServerError`, `is_pending`, `latest`, `refresh`, `resolve`, `from_source`, `action`, `Action`, `affects`, `until`, `create_optimistic` |
-| [Stores](store.md) | `Store`, `StoreList`, `StoreObject`, `StoreSetter`, `DraftExpiredError`, `create_store`, `create_projection`, `create_optimistic_store`, `reconcile`, `snapshot`, `deep` |
+| [Signals, memos, and effects](reactivity.md) | `create_signal`, `create_memo`, `create_effect`, `create_deferred`, `create_tracked_effect`, `create_render_effect`, `untrack`, `flush`, `Accessor`, `Setter`, `Signal`, `Memo`, `is_equal`, `WriteInScopeError` |
+| [Lifecycle and ownership](reactivity.md) | `on_settled`, `on_cleanup`, `on_flush`, `create_root`, `get_owner`, `run_with_owner`, `is_disposed`, `create_unique_id` |
+| [Async and actions](reactivity.md) | `is_pending`, `latest`, `refresh`, `resolve`, `until`, `from_source`, `action`, `Action`, `affects`, `create_optimistic`, `NotReadyError`, `ServerError` |
+| [Stores](store.md) | `create_store`, `create_projection`, `create_optimistic_store`, `reconcile`, `snapshot`, `deep`, `Store`, `StoreList`, `StoreObject`, `StoreSetter`, `DraftExpiredError` |
 | [Flow control](flow.md) | `Show`, `For`, `Repeat`, `Switch`, `Match`, `dynamic`, `client_only` |
 | Boundaries | [`Loading`, `Reveal`](loading.md), [`Errored`](error_boundary.md), [`Portal`](portal.md), [`lazy`, `lazy_module`, `LazyModule`](lazy.md) |
-| [Context](context.md) | `Context`, `ContextNotFoundError`, `create_context`, `use_context` |
+| [Context](context.md) | `create_context`, `use_context`, `Context`, `ContextNotFoundError` |
 | DOM and events | [`Element`, `Ref`](dom.md), [`DomEvent`, `EventHandler`, `event`](events.md) |
-| Rendering | [`render`, `hydrate`, `Root`](reconciler.md), `is_server`, [`is_hydrating`, `on_hydration_end`, `NoHydration`, `Hydration`](flow.md) |
-| [Server requests](request.md) | `RequestEvent`, `ResponseHead`, `get_request_event`, `http_status`, `http_header`, `set_cookie` |
-| [Server functions](../concepts/full-stack.md) | `server_function`, `ServerFunction`, `redirect`, `reload`, `respond`, `FormData`, `UploadedFile` |
-| Dev mode | `is_dev_mode`, `set_dev_mode`, `WybthonWarning` |
+| Rendering | [`render`, `hydrate`, `Root`](reconciler.md), [`is_server`, `is_hydrating`, `on_hydration_end`, `NoHydration`, `Hydration`](flow.md) |
+| [Requests](request.md) | `get_request_event`, `http_status`, `http_header`, `set_cookie`, `RequestEvent`, `ResponseHead` |
+| [Server functions](server_functions.md) | `server_function`, `ServerFunction`, `redirect`, `reload`, `respond`, `FormData`, `UploadedFile` |
+| [Dev mode](warnings.md) | `is_dev_mode`, `set_dev_mode`, `WybthonWarning` |
 
-Other modules are imported by name and aren't re-exported:
+## Modules to import by name
 
-| Module | Contents |
+| Module | What it's for |
 | --- | --- |
-| [`wybthon.router`](router.md) | `create_router`, `Router`, `Route`, `PreloadArgs`, `Outlet`, `navigate`, `url`, `use_location`, `Location`, `use_params`, `Params`, `use_search_params`, `SearchParamsView`, `SearchParams`, `use_route_matches`, `use_link_state`, `LinkState`, `preload_route`, `file_routes`, `match_route`, `RouteSpec`; the data layer: `query`, `revalidate`, `form_action`, `use_submissions` |
-| [`wybthon.asgi`](../concepts/full-stack.md) | `create_app`, which serves pages, server functions, and form actions per request |
-| [`wybthon.forms`](forms.md) | `form_state`, `FormState`, `Field`, the `bind_*` helpers, validators, and ARIA helpers |
-| [`wybthon.server`](server.md) | `render_to_string`, `render_to_stream`, `RenderStream` |
-| [`wybthon.testing`](testing.md) | `render`, `Screen`, `fire`, `cleanup`, `raise_unhandled`, and the in-memory DOM |
-| [`wybthon.compiler`](compiler.md) | The template compiler: `install`, `uninstall`, `compile_source`, `transform` |
-| [`wybthon.virtual`, `wybthon.scheduling`](app-tools.md) | Virtual lists and cooperative scheduling |
-| [`wybthon.vnode`](vnode.md) | The node layer for markup built by code: `h`, `hole`, `VNode`, `Fragment` |
-| [`wybthon.reactivity`](reactivity.md) | The reactive core, async, and props names above, plus `Owner`, `get_observer`, `create_reaction`, `map_array`, `repeat`, `is_accessor`, `Computation`, and `Transition` |
+| [`wybthon.router`](router.md) | Routes, links, navigation, queries, and form actions |
+| [`wybthon.forms`](forms.md) | Form state, bindings, and validators |
+| [`wybthon.testing`](testing.md) | Rendering and querying components in tests |
+| [`wybthon.server`](server.md) | Rendering to HTML |
+| [`wybthon.asgi`](asgi.md) | Serving a full-stack app |
+| [`wybthon.vnode`](vnode.md) | Building markup from code: `h`, `hole`, and `Fragment` |
+| [`wybthon.reactivity`](reactivity.md) | A few lower-level reactive tools, such as `map_array` and `Owner` |
+| [`wybthon.virtual`, `wybthon.scheduling`, `wybthon.diagnostics`](app-tools.md) | Long lists, slow work, and profiling |
+| [`wybthon.compiler`](compiler.md) | Compiling templates in generated code |
 
-```python
-from wybthon import component, create_signal, html, render, untrack
+## In the browser and in Python
 
+Signals, stores, forms, and components are plain Python, so they run in an ordinary interpreter as well as in the browser. That's how tests and server rendering work. Only the DOM needs a browser: rendering into a page, using an [`Element`][wybthon.Element], and navigating with history. In tests, [`wybthon.testing`](testing.md) provides an in-memory DOM.
 
-@component
-def Counter(initial: int = 0):
-    count, set_count = create_signal(untrack(lambda: initial))
+## Reference
 
-    def increment():
-        set_count(lambda n: n + 1)
+::: wybthon
 
-    return html(t"<div><p>Count: {count()}</p><button onclick={increment}>+1</button></div>")
-
-
-root = render(Counter(initial=5), "#app")
-# later: root.dispose()
-```
-
-!!! note "Browser versus CPython"
-    Reactivity (including async memos, actions, and `flush`), stores,
-    forms, context, flow control, and VDOM construction (`VNode`, `h`,
-    `Fragment`, templates) all run in plain CPython, which is how
-    the unit tests work. Touching a real DOM (`render` into a page,
-    `Element` queries, `navigate` with history) needs Pyodide, or the
-    in-memory DOM of [`wybthon.testing`](testing.md).
-
-#### See also
+## Next steps
 
 - [Getting started](../getting-started.md)
 - [Concepts: Mental model](../concepts/mental-model.md)

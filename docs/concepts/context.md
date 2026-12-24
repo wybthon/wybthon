@@ -1,97 +1,33 @@
+---
+description: Share a value such as a theme, a session, or a store with a whole subtree of components without passing it through every level.
+---
+
 # Context
 
-Context passes values down the tree without threading props through
-every level. A [`Context`][wybthon.Context] created with
-[`create_context`][wybthon.create_context] is **its own provider**: call
-it with a value and children to expose that value to every descendant,
-and read it with [`use_context`][wybthon.use_context].
+Context makes a value available to every component below a certain point, without passing it as a prop through each level. Themes, the signed-in user, and shared stores are typical uses.
 
-```python
-from wybthon import component, create_context, html, use_context
+Create a context, provide a value around some children, and read it anywhere beneath them:
 
-Theme = create_context("light")
+```python live title="theme.py"
+from wybthon import component, create_context, create_signal, html, render, use_context
+
+Theme = create_context(name="Theme")
 
 
 @component
-def Label():
+def Preview():
     theme = use_context(Theme)
-    return html(t"<p>Theme: {theme}</p>")
+    colors = {
+        "light": "background: #fff; color: #222",
+        "dark": "background: #222; color: #fff",
+    }
+    return html(t'<p class="card" style={colors[theme()]}>This card is {theme()}.</p>')
 
 
 @component
-def App():
-    return html(t"<div>{Theme('dark', Label())}</div>")  # value first, then children
-```
-
-## Providing a value
-
-The context object is callable: `Theme(value, *children)` returns a
-provider VNode. Children may be templates, component calls, VNodes, or
-lists. Place the provider in a template with an interpolation, as
-above; the compiler treats a context like any other component, so the
-children it builds there (`Label()`) don't run until the provider
-mounts them. Item syntax works too, as it does on components:
-
-```python
-Theme("dark", Header(), Main())
-Theme("dark", [Header(), Main()])
-Theme("dark")[Header(), Main()]
-```
-
-There's no separate `Provider` component and no `Theme.Provider(...)`
-form.
-
-## Reading a value
-
-`use_context(Theme)` walks up the ownership tree from the active scope
-and returns the nearest provided value. Because values live on the
-ownership tree rather than a render-time stack, it works anywhere an
-owner exists: component bodies, effects, memos, holes, and `For` rows.
-
-```python
-@component
-def Button():
-    theme = use_context(Theme)  # read once, in the body
-    return html(t'<button class="btn-{theme}">Hi</button>')
-```
-
-## Defaults and `ContextNotFoundError`
-
-`create_context(default)` declares a value to return when no provider is
-above the reader. Without a default, reading outside a provider raises
-[`ContextNotFoundError`][wybthon.ContextNotFoundError]:
-
-```python
-from wybthon import ContextNotFoundError, create_context, use_context
-
-Session = create_context(name="Session")  # no default
-
-try:
-    use_context(Session)
-except ContextNotFoundError:
-    ...
-```
-
-Pass `name=` for readable diagnostics; it appears in the error message
-and the context's `repr`.
-
-## Live values: pass an accessor
-
-`use_context` returns the value **exactly as provided**. A static string
-stays a string; a signal or any accessor stays an accessor, so consumers
-call it where they need the value and stay reactive without the
-provider or the subtree re-mounting:
-
-```python
-from wybthon import Accessor, Context, component, create_context, create_signal, html, use_context
-
-Theme: Context[Accessor[str]] = create_context()
-
-
-@component
-def ThemedButton():
-    theme = use_context(Theme)
-    return html(t'<button class="btn btn-{theme()}">Hi</button>')
+def Page():
+    # This component knows nothing about the theme.
+    return html(t"<section><h3>Page</h3>{Preview()}</section>")
 
 
 @component
@@ -102,74 +38,109 @@ def App():
         set_theme(lambda t: "dark" if t == "light" else "light")
 
     return html(t"""
-      <div>
-        {Theme(theme, ThemedButton())}
-        <button onclick={toggle}>Toggle</button>
-      </div>
+      <button onclick={toggle}>Switch theme</button>
+      <{Theme} value={theme}><{Page} /></{Theme}>
     """)
+
+
+render(App(), "#app")
 ```
 
-Provide a setter alongside the accessor when descendants need to write:
+## Providing a value
+
+The object [`create_context`][wybthon.create_context] returns is its own provider. Use it as a tag with a `value`, or call it with the value first and the children after:
 
 ```python
-Theme((theme, set_theme), App())
-
-theme, set_theme = use_context(Theme)
+html(t"<{Theme} value={theme}><{Header} /><{Main} /></{Theme}>")
+html(t"<div>{Theme(theme, Header(), Main())}</div>")
 ```
 
-Passing a plain value is fine when it never changes. The
-`class="btn btn-{theme()}"` attribute above joins its parts into one
-reactive binding, so the class follows the signal.
-
-!!! warning "Pass the accessor, not its value"
-    In a template, `{Theme(theme(), ThemedButton())}` looks reactive,
-    but the provider evaluates its value once, untracked, when it
-    mounts: consumers get the string `"light"` and never see a change.
-    The value is what the provider stores, not a binding. Pass the
-    accessor itself, `Theme(theme, ...)`, and let consumers call it. A
-    `lambda: theme()` works too, but an accessor already is one.
-
-## How it works: the ownership tree
-
-The provider is a tiny component that stores `value` on its own
-[`Owner`][wybthon.reactivity.Owner]. `use_context` walks parent pointers until it
-finds a scope that carries the context:
-
-```
-Root owner
-└── Component (App)
-    └── Provider owner        <- context map: {Theme: value}
-        └── Component (Label)
-            └── hole scope
-                └── render effect   <- use_context(Theme) walks up from here
-```
-
-The lookup is a parent-pointer walk with no copying, so cost is
-proportional to the depth between reader and provider. Nested providers
-for the same context shadow outer ones because the walk finds the
-nearest first:
+The children don't run until the provider mounts them, so they always see the value. When providers for the same context are nested, the nearest one wins:
 
 ```python
 Theme(
     "light",
-    Theme("dark", Label()),  # sees "dark"
-    Label(),  # sees "light"
+    Label(),  # reads "light"
+    Theme("dark", Label()),  # reads "dark"
 )
 ```
 
-## Where to call `use_context`
+## Reading a value
 
-Call it in the component body (or at the top of an effect or memo) and
-close over the result. Calling it inside a hole works too, since holes
-are owners under the component, but reading once in the body is clearer
-and avoids repeating the walk on every re-evaluation. Context values are
-also visible inside [`Show`][wybthon.Show], [`For`][wybthon.For],
-[`Loading`][wybthon.Loading], and [`Portal`][wybthon.Portal] subtrees,
-because those primitives mount their content under the surrounding
-owner.
+[`use_context(Theme)`][wybthon.use_context] returns the nearest provided value. Call it in the component body and keep the result.
+
+It also works inside a memo, an effect, an event handler, or a [`For`][wybthon.For] row, and through [`Show`][wybthon.Show], [`Loading`][wybthon.Loading], and [`Portal`][wybthon.Portal]. The lookup follows the tree of components, not the tree of DOM elements, so a dialog rendered into `<body>` still finds its context.
+
+A background task you start yourself, such as with `asyncio.create_task`, is outside the component tree. Read the context before you create the task.
+
+## Values that change
+
+`use_context` returns exactly what the provider was given. For a value that changes, provide the **accessor**, as the example does with `value={theme}`, and call it where you need the value. Only those places update; the provider and its children stay mounted.
+
+!!! warning "Pass the accessor, not a read"
+    `<{Theme} value={theme()}>` looks reactive, but the provider reads its value once, when it mounts. Consumers would get the string `"light"` forever.
+
+If descendants need to write too, provide the setter as well:
+
+```python
+Theme = create_context(name="Theme")
+
+html(t"<{Theme} value={(theme, set_theme)}><{Page} /></{Theme}>")
+
+# In a component below:
+theme, set_theme = use_context(Theme)
+```
+
+For anything larger, provide a [store](stores.md) and the functions that change it. A store's view is reactive already, so it needs no accessor:
+
+```python
+from dataclasses import dataclass, field
+
+from wybthon import component, create_context, create_store, html, use_context
+
+
+@dataclass
+class CartState:
+    items: list[str] = field(default_factory=list)
+
+
+class Cart:
+    def __init__(self):
+        self.state, self._edit = create_store(CartState())
+
+    def add(self, item: str) -> None:
+        self._edit(lambda draft: draft.items.append(item))
+
+
+CartContext = create_context(name="Cart")
+
+
+@component
+def CartBadge():
+    cart = use_context(CartContext)
+    return html(t"<span>{len(cart.state.items)} items</span>")
+
+
+@component
+def Shop():
+    return html(t"<{CartContext} value={Cart()}><{CartBadge} /></{CartContext}>")
+```
+
+A plain value is fine when it never changes.
+
+## Defaults
+
+`create_context("light")` declares a default, returned when no provider is above the reader. Without one, the read raises [`ContextNotFoundError`][wybthon.ContextNotFoundError], which usually beats a silent `None` for something every page needs, such as a session. Pass `name=` to identify the context in that error.
+
+```python
+from wybthon import create_context
+
+Theme = create_context("light")  # reading without a provider gives "light"
+Session = create_context(name="Session")  # reading without a provider raises
+```
 
 ## Next steps
 
-- See the [`context`](../api/context.md) API for `Context`, `create_context`, and `use_context`.
-- Read [Lifecycle and ownership](lifecycle.md) for how the ownership tree works.
-- Explore [Stores](stores.md) when you need a richer reactive container to share.
+- Share larger state with [Stores](stores.md).
+- Read [Lifecycle and ownership](lifecycle.md) for the tree that context lookups follow.
+- Browse the [`wybthon.context`](../api/context.md) API reference.

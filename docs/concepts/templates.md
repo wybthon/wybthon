@@ -1,70 +1,132 @@
+---
+description: Write HTML in Python with html(t"...") templates, covering interpolations, attributes, components, markup rules, and SVG.
+---
+
 # Templates
 
-[`html`][wybthon.html] is how you write markup in Wybthon. It takes a [PEP 750](https://peps.python.org/pep-0750/) template string, the `t"..."` literal Python 3.14 added, and returns a node you can return from a component, pass as a child, or render.
+A template is HTML written inside Python. You pass a [t-string](https://peps.python.org/pep-0750/) (the `t"..."` literal added in Python 3.14) to [`html`][wybthon.html] and get back a node, which you can return from a component, place inside another template, or [`render`][wybthon.render].
 
-```python
-from wybthon import component, create_signal, html
+```python live title="volume.py"
+from wybthon import component, create_signal, html, render
 
 
 @component
-def Counter():
-    count, set_count = create_signal(0)
+def Volume():
+    level, set_level = create_signal(40)
 
-    def increment():
-        set_count(lambda n: n + 1)
+    def change(event):
+        set_level(int(event.target.value))
 
     return html(t"""
-      <div class="counter">
-        <p>Count: {count()} (doubled: {count() * 2})</p>
-        <button onclick={increment}>+</button>
-      </div>
+      <label>Volume <input type="range" value={level()} oninput={change}></label>
+      <p class={"error" if level() > 80 else "muted"}>
+        {level()}%{", which is loud" if level() > 80 else ""}
+      </p>
     """)
+
+
+render(Volume(), "#app")
 ```
 
-The template is ordinary HTML. Each `{...}` is a Python expression, checked by your type checker like any other code, and placed where it appears in the markup. Wybthon's [compiler](compiler.md) makes each dynamic expression, such as `{count() * 2}`, a getter, so that text node updates whenever `count` changes, and nothing else does.
-
-## Why templates
-
-Templates are Wybthon's counterpart of Solid's JSX, and they're also what makes Wybthon fast.
-
-A t-string's static strings are a constant of the code that contains it, so Wybthon can treat each literal as a fixed piece of markup. The compiler parses and validates each literal when its module is compiled and writes the result into the module:
-
-- The static markup becomes a native `<template>` that the JavaScript kernel clones with a single command per instance.
-- Each interpolation becomes a slot at a known node offset, and each dynamic expression becomes a getter for that slot.
-- Each element gets a mount function, written as ordinary Python, so mounting an instance builds no VNode tree for its static parts and checks nothing node by node: the literal guarantees its own structure.
-
-That's the job Solid's compiler does for JSX. A production build never parses a template or generates code at run time. A template that reaches `html()` uncompiled, in a REPL for example, is compiled on its first call and cached; see [Templates that weren't compiled](compiler.md#templates-that-werent-compiled).
+Each `{...}` is an ordinary Python expression, highlighted and checked like any other code. Drag the slider and only the `class`, the number, and the warning change. `Volume` ran once, and nothing rebuilt the paragraph around them.
 
 ## Interpolations
 
-| Position | Example | What happens |
-| --- | --- | --- |
-| Child | `<p>{value}</p>` | Text, a node, a list, or `None`. A dynamic expression or an accessor becomes a hole. |
-| Attribute | `<a href={url()}>` | Applied once, or bound when dynamic or an accessor. |
-| Part of an attribute | `<div class="card card-{kind()}">` | The parts form one string; dynamic parts make it one binding. |
-| Event | `<button onclick={save}>` | A delegated handler; `on:click` is a native listener on the element. |
-| Ref | `<input ref={field}>` | A [`Ref`][wybthon.Ref] or a callback that receives the element. |
-| Spread | `<input {attrs}>` | A mapping of props applied to the element. |
-| Component tag | `<{Card} title="Hi">...</{Card}>` | Calls the component; see [Components in templates](#components-in-templates). |
+Where an interpolation sits decides what it does:
 
-An expression is **dynamic** when it contains a call, an attribute access, or a subscript: `{count()}`, `{count() * 2}`, `{row["label"]}`, `class={"on" if active() else ""}`. Inside a component, a bare parameter name (`{title}`) is dynamic too, because the compiler reads it from the component's props. The compiler turns a dynamic expression into a getter, so only that text node or attribute updates when what it reads changes. Any other name or a constant is a value, and an [`Accessor`][wybthon.Accessor] or a lambda is still a reactive expression, so `{count}` and `{count()}` both update. Event handlers, refs, and spreads are never wrapped. The [compiler page](compiler.md#the-rule-dynamic-or-static) has the full rule.
+| Position | Example | What it does |
+| --- | --- | --- |
+| Child | `<p>{name()}</p>` | Shows text, a node, or a list of either. |
+| Attribute | `<a href={url()}>` | Sets the whole attribute. |
+| Part of an attribute | `<div class="card card-{kind()}">` | Joins the parts into one string. |
+| Event handler | `<button onclick={save}>` | Calls the function when the event fires; see [Events](events.md). |
+| Ref | `<input ref={field}>` | Hands you the element; see [DOM interop](dom.md#refs). |
+| Spread | `<input {attrs}>` | Applies a mapping of props to the element. |
+| Component tag | `<{Card} title="Hi">...</{Card}>` | Renders a component; see [Components in templates](#components-in-templates). |
+
+In a child position, `None`, `True`, and `False` render nothing, so `{error() and html(t"<p>{error()}</p>")}` shows a paragraph only when there's an error. Numbers, including `0`, render as text.
+
+Text is always placed as text, never parsed as HTML, so a value from a user can't add markup to your page. When you do have trusted HTML in a string, set it with `<div inner_html={trusted}></div>`.
+
+### Which expressions update
+
+An expression is **dynamic** when it contains a call, an attribute access, or a subscript: `{count()}`, `{user().name}`, `{row["label"]}`. Inside a component, a parameter (`{title}`) is dynamic too. Wybthon's [compiler](compiler.md) turns each dynamic child or attribute into its own binding, which updates when a signal it read changes.
+
+Anything else, such as a local name or a constant, is placed once. The exception is a name bound to an [accessor][wybthon.Accessor]: `{count}` and `{count()}` both stay live. Prefer `{count()}`, which reads like the value.
+
+Event handlers, refs, and spreads are evaluated once, when the template is created. A spread can still carry live values: an entry that's an accessor gets its own binding. The [compiler page](compiler.md#the-rule-dynamic-or-static) has the complete rule.
+
+### Attribute values
+
+| Value | Result |
+| --- | --- |
+| A string or number | The attribute's text. |
+| `True` | An empty attribute for HTML's boolean attributes (`disabled`, `hidden`), and `"true"` for any other name. |
+| `False` or `None` | No attribute. |
+| `class`: a list or a dict | The truthy items of the list, or the keys whose values are truthy. |
+| `style`: a dict | One declaration per key. Keys may be written `font_size`, `fontSize`, or `"font-size"`. |
+| `value`, `checked` | The control's live state, set as a DOM property. |
+
+An ARIA state needs its text, since `False` removes the attribute: write `aria-expanded={"true" if is_open() else "false"}`.
+
+To build a `class` or `style` from several signals, compute it in a function:
+
+```python live title="swatch.py"
+from wybthon import component, create_signal, html, render
+
+
+@component
+def Swatch():
+    hue, set_hue = create_signal(200)
+    is_round, set_round = create_signal(False)
+
+    def pick(event):
+        set_hue(int(event.target.value))
+
+    def toggle(event):
+        set_round(event.target.checked)
+
+    def look():
+        return {
+            "background_color": f"hsl({hue()} 70% 55%)",
+            "border_radius": "50%" if is_round() else "0.5rem",
+            "width": "6rem",
+            "height": "6rem",
+        }
+
+    return html(t"""
+      <div style={look()}></div>
+      <label>Hue <input type="range" max="360" value={hue()} oninput={pick}></label>
+      <label><input type="checkbox" checked={is_round()} onchange={toggle}> Round</label>
+    """)
+
+
+render(Swatch(), "#app")
+```
+
+`look` is a plain function. Calling it in the template makes the expression dynamic, and the two signals it reads keep the style current.
+
+### Formatting values
+
+Conversions and format specs work as they do in f-strings, and they're applied again whenever the value changes:
 
 ```python
-count, set_count = create_signal(0)
-kind, set_kind = create_signal("primary")
-is_saving, set_saving = create_signal(False)
-
-html(t'<button class="btn btn-{kind()}" disabled={is_saving()}>Saved {count()} times</button>')
+html(t"<td>{price():.2f}</td><td>{name()!r}</td>")
 ```
+
+As in an f-string, `{{` and `}}` are literal braces. To interpolate a dict written in place, put a space inside the braces: `style={ {"color": color()} }`.
 
 ### Lambdas need parentheses
 
-With the compiler you rarely write a lambda in a template, but you still need one for an inline event handler. Python's grammar doesn't allow a bare `lambda` inside `{...}`, because the `:` would start a format spec. Wrap it in parentheses, or, usually more readable, give it a name:
+Python reads the `:` of a bare `lambda` inside `{...}` as the start of a format spec, so a lambda that's a whole interpolation needs parentheses:
 
 ```python
 html(t"<button onclick={(lambda: set_open(False))}>Close</button>")
+```
 
+A named function usually reads better:
 
+```python
 def close():
     set_open(False)
 
@@ -72,51 +134,46 @@ def close():
 html(t"<button onclick={close}>Close</button>")
 ```
 
-Named handlers read better than inline lambdas, and they're the idiomatic form in these docs. A lambda in a child or attribute position (`{(lambda: count() * 2)}`) is a reactive expression, exactly like the plain `{count() * 2}`.
-
-### Conversions and format specs
-
-They work as in any t-string. The compiler folds them into the getter, so they're re-applied when the value changes:
-
-```python
-html(t"<td>{price():.2f}</td><td>{name()!r}</td>")
-```
-
 ## Markup rules
 
-Templates are HTML, with a few conveniences borrowed from JSX:
+Templates are HTML with a few conveniences borrowed from JSX:
 
-- Attribute names are HTML names: `class`, `for`, `aria-label`, `data-id`, `tabindex`. Static values are written into the compiled markup.
-- Any element may self-close (`<div />`). Void elements (`<br>`, `<input>`, `<img>`) may be written either way.
-- Text follows JSX's whitespace rules. Text that spans lines is trimmed line by line and joined with single spaces, and whitespace-only text containing a newline is dropped, so you can indent markup freely. `<pre>` keeps its text verbatim.
-- Character references such as `&amp;` and `&nbsp;` are decoded.
-- `<!-- comments -->` are dropped.
-- `<script>`, `<style>`, and `<textarea>` take static content only. Give a `<textarea>` its value with `value={...}`.
-- `<svg>` and `<math>` work like any other element, and their children get the right namespace.
+- **Names** are HTML's names: `class`, `for`, `aria-label`, `data-id`, `tabindex`.
+- **Any element may self-close**, as in `<div />`. Void elements such as `<br>` and `<input>` need no closing tag.
+- **Several top-level nodes** are fine. They become a fragment, with no wrapper element. A template with no elements is text.
+- **Entities** such as `&amp;` and `&nbsp;` are decoded, and `<!-- comments -->` are dropped.
+- **`<script>`, `<style>`, `<title>`, and `<textarea>`** hold static text only. Give a `<textarea>` its text with `value={...}`.
+- **`<iframe>` and `<template>`** aren't supported in a template. Create them with [`h`](#templates-and-h).
 
-A template with several top-level nodes returns a fragment, and a template with no elements is text:
+Whitespace follows JSX's rules, so you can indent markup freely. Text that spans lines is trimmed and joined with single spaces, and whitespace that contains a line break disappears. When you need a space between two elements on separate lines, write one:
 
 ```python
-html(t"<dt>{term}</dt><dd>{definition}</dd>")
-html(t"Hello, {name}!")
+html(t"""
+  <b>Total</b>{" "}
+  <span>{total()}</span>
+""")
 ```
+
+`<pre>` keeps its text as written.
 
 ### Markup the parser would rewrite is an error
 
-Wybthon hands each template's markup to the browser's HTML parser and relies on getting back exactly the nodes it wrote. Markup the parser would silently rearrange is rejected with the template's source and the fix. The compiler reports it as a `SyntaxError` with the file and line when the module is compiled; a template compiled at run time raises [`TemplateError`][wybthon.TemplateError] the first time it's used:
+A browser's HTML parser silently repairs some markup: it adds a missing `<tbody>` and closes a `<p>` before a `<div>`. Wybthon rejects markup like that and tells you what to write instead:
 
-| Markup | Why it's rejected |
+| Markup | Problem |
 | --- | --- |
-| `<table><tr>...</tr></table>` | The parser inserts a `<tbody>`; write it yourself. |
-| `<p><span><div>...</div></span></p>` | A block element closes an open `<p>`, however deeply it's nested (a `<button>` or table cell in between stops this). |
+| `<table><tr>...</tr></table>` | The parser inserts a `<tbody>`. Write it yourself. |
+| `<p><span><div>...</div></span></p>` | A block element closes an open `<p>`, however deeply it's nested. |
 | `<a><span><a>...</a></span></a>` | Links, buttons, and forms can't nest. |
-| `<li><div><li>...</li></div></li>` | A `<li>` closes an open one unless a list wraps it; `<dd>` and `<dt>` work the same way inside a `<dl>`. |
+| `<li><div><li>...</li></div></li>` | A `<li>` closes an open `<li>` unless a list wraps it. `<dt>` and `<dd>` behave the same way. |
 | `<tbody>text</tbody>` | Table sections can't hold text. |
-| `<div><span></div>` | Mismatched or unclosed tags. |
+| `<div><span></div>` | A tag is unclosed or mismatched. |
+
+You see the error when the module is compiled, before anything renders. A template compiled at run time, in a REPL for example, raises [`TemplateError`][wybthon.TemplateError] when it's first used.
 
 ## Components in templates
 
-There are two ways to use a component in a template. Calling it inside an interpolation keeps full type checking of its props:
+A component goes in a template in either of two forms. The **call form** is a Python call inside an interpolation:
 
 ```python
 html(t"""
@@ -127,11 +184,7 @@ html(t"""
 """)
 ```
 
-A call in a child position is dispatched when the template is created: a component, or a built-in such as `Show` or `For`, is built with a getter for each dynamic argument, so `Header` reads its `user` parameter and sees each new value of `user()`. Any other call, such as `{format_date(created())}`, becomes one reactive hole. See [Calls in a child position](compiler.md#calls-in-a-child-position).
-
-The content and fallback of `Show`, `Match`, `Switch`, `Loading`, `Errored`, and `client_only` are lazy when they're written as markup or a component call: `{Show(open(), Dialog(title=name()))}` builds `Dialog` only when `open()` is truthy. See [Lazy branches](compiler.md#lazy-branches).
-
-The tag form reads like the rest of the markup and passes nested markup as `children`:
+The **tag form** reads like the rest of the markup and passes what's nested inside it as `children`:
 
 ```python
 html(t"""
@@ -142,25 +195,25 @@ html(t"""
 """)
 ```
 
-Attributes become keyword props (a hyphen becomes an underscore, `class` and `for` become `class_` and `html_for`, and a handler such as `onclick`, `onClick`, or `on:confirm` becomes `on_click` or `on_confirm`, the spelling of a callback parameter and of a spread; other names starting with "on", such as `online`, are ordinary props), and the content becomes the `children` prop, which the component receives through its `children` parameter, one child per top-level node. A dynamic attribute value, such as `title={project().name}`, is passed as a getter, the way Solid passes JSX props. Close the tag with `</{Card}>`, or self-close it with `<{Card} />`. The built-ins work the same way, called the way their signatures take children:
+Close the tag with `</{Card}>`, or self-close it with `<{Card} />`.
 
-```python
-html(t"""
-  <{Show} when={user()} fallback={sign_in}>
-    <p>Welcome back.</p>
-  </{Show}>
-  <{Theme} value="dark"><{Toolbar} /></{Theme}>
-  <{Errored} fallback={oops}><{Feed} /></{Errored}>
-""")
-```
+Both pass a dynamic argument as a live value, so `Header` keeps up with `user()` and `Card` with `project().name`. Your type checker checks the call form as it checks any call. It can't see inside a string, so for tags, run [`wyb check`](../guides/typing.md#checking-tag-props-with-wyb-check); dev mode also checks them at run time.
 
-Type checkers can't see inside the template string, so the tag form's props are checked at run time in dev mode, like any component call. Use the call form when you want the checker's help, or run [`wyb check`](../guides/typing.md#checking-tag-props-with-wyb-check), which checks each tag as a call.
+A tag's attribute names become Python parameter names:
 
-## Templates and reactivity
+| Attribute | Prop |
+| --- | --- |
+| `title`, `user-id` | `title`, `user_id` |
+| `class`, `for` | `class_`, `html_for` |
+| `onclick`, `onClick`, `on:click` | `on_click` |
+| `onValueChange`, `on:confirm` | `on_value_change`, `on_confirm` |
+| `online`, `once` | `online`, `once`, because `line` and `ce` aren't DOM events |
 
-A component runs once, so the template it returns is mounted once; only its slots' bindings ever update. Each dynamic expression is its own binding, so `<b title={user().role}>{user().name}</b>` updates the attribute and the text separately, with no re-run of anything else.
+The built-ins work in both forms: `<{Show} when={user()}>...</{Show}>` is `{Show(user(), ...)}`. The call form is usual for [`Show`][wybthon.Show] and the other flow controls, because a type checker can then infer what their callbacks receive.
 
-When a reactive *hole* returns a template, the hole re-runs when its inputs change. If it returns an instance of the same literal as before, Wybthon patches the mounted instance slot by slot instead of replacing it, the way lit-html does:
+## Returning templates from functions
+
+A function can return a template, and calling it in the markup makes a live region:
 
 ```python
 def summary():
@@ -172,11 +225,11 @@ def summary():
 html(t"<div>{summary()}</div>")
 ```
 
-Here `{summary()}` is a hole, and it re-runs when `user` changes. While the user stays an admin, it returns the same literal again and the mounted `<b>` is patched in place; when that changes, a template from the other literal replaces it.
+`summary` runs again when `user` changes. If it returns the same template literal as before, the mounted `<b>` or `<span>` is updated in place. If it returns the other one, that one replaces it.
 
 ## Templates and `h()`
 
-[`h(tag, props, *children)`][wybthon.vnode.h] is the programmatic layer, the counterpart of Solid's `h`. Use it when markup is built by code: generated forms, recursive trees, or components that compute their tag. The two mix freely, and they share one set of prop appliers, so a prop means the same thing in both:
+[`h(tag, props, *children)`][wybthon.vnode.h] builds a node from Python values. Use it when code decides the markup: a tag computed at run time, a recursive tree, or a generated form.
 
 ```python
 from wybthon import html
@@ -188,22 +241,59 @@ def heading(level, text):
 
 
 html(t"<section>{heading(2, title())}{body}</section>")
-h("div", {"class_": "page"}, html(t"<h1>Title</h1>"))
 ```
 
-`h()` props accept Python names (`class_`, `html_for`, `aria_label`, `on_click`) as well as HTML names. The compiler only rewrites templates, so the arguments of an `h()` call are evaluated when it runs: pass an accessor or a lambda where a value should stay reactive (`h("p", None, count)`). A t-string isn't markup outside `html()`; pass it to `html()` first.
+The two mix freely, and a prop means the same thing in both. There are two differences:
 
-## Server rendering, hydration, and SVG
+- `h()` props and template spreads take Python names as well as HTML's: `class_`, `html_for`, `aria_label`, and `on_click`.
+- The compiler doesn't rewrite `h()`. Its arguments are evaluated right away, so pass an accessor or a lambda where a value should stay live: `h("p", None, count)`.
 
-A server render, a hydrating client, and SVG or MathML content expand a template into the same VNodes `h()` would build and mount those, so output and hydration keys are identical whichever style you use. Everything else, which is every browser update after hydration, uses the compiled path.
+## SVG and MathML
 
-## Editor support
+`<svg>` and `<math>` work like any other element. A function or component can return part of a drawing, such as a `<circle>`, and it lands in the right namespace wherever you place it:
 
-Python expressions inside `{...}` are highlighted and type-checked as code. The surrounding HTML is a string, so editors don't highlight or format it unless you add an extension for HTML in t-strings, and type checkers don't check a component tag's attributes.
+```python live title="gauge.py"
+from wybthon import Repeat, component, create_signal, html, render
 
-## See also
 
-- [The compiler](compiler.md): what it rewrites, where it runs, and how to inspect it.
-- [Components](components.md): props, children, and the run-once model.
-- [Virtual DOM](vdom.md): how compiled templates mount and update.
-- [`html` API reference](../api/templates.md).
+@component
+def Gauge():
+    level, set_level = create_signal(2)
+
+    def more():
+        set_level(lambda n: (n + 1) % 6)
+
+    def dot(i):
+        def color():
+            return "#3776ab" if i < level() else "#c8ccd4"
+
+        return html(t'<circle cx={12 + i * 22} cy="12" r="8" fill={color()} />')
+
+    return html(t"""
+      <svg width="120" height="24" role="img" aria-label="{level()} of 5">
+        {Repeat(5, dot)}
+      </svg>
+      <p><button onclick={more}>Turn it up</button></p>
+    """)
+
+
+render(Gauge(), "#app")
+```
+
+Write SVG names with their own capitals, as in `viewBox` and `linearGradient`.
+
+## Why templates
+
+A t-string's static text is fixed in your source code, so Wybthon can study each literal once, ahead of time. When a module is compiled:
+
+- The static markup becomes a native `<template>` that the browser clones with one command per instance.
+- Each interpolation becomes a slot at a known position, and each dynamic expression becomes a getter for that slot.
+- Mounting becomes ordinary generated Python that fills the slots, with no virtual DOM tree for the static parts.
+
+A production build therefore never parses markup or generates code in the browser. [Virtual DOM](vdom.md) describes how the result mounts and updates, and [Templates that weren't compiled](compiler.md#templates-that-werent-compiled) covers what happens in a REPL.
+
+## Next steps
+
+- [Components](components.md): props, children, and flow control.
+- [Events](events.md): what handlers receive, and when they run.
+- [The compiler](compiler.md): what it rewrites, and how to see the result.

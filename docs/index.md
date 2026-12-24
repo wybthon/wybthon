@@ -1,35 +1,41 @@
-# Wybthon
+---
+template: home.html
+description: Build reactive web apps in pure Python. Wybthon brings SolidJS's fine-grained signals, HTML templates, routing, and server rendering to Python 3.14 and Pyodide.
+hide:
+  - navigation
+  - toc
+  - footer
+---
 
-Wybthon is SolidJS for Python: a client-side single-page application (SPA) framework with SolidJS 2.0's fine-grained reactive model, a Pythonic API, and a runtime that lives in the browser through [Pyodide](https://pyodide.org/).
+<section class="wyb-hero" markdown>
+<div class="wyb-hero__sky" aria-hidden="true"></div>
+<div class="wyb-hero__grid" markdown>
+<div class="wyb-hero__text" markdown>
 
-If you can write Python, you can build interactive web apps with Wybthon. There's no JavaScript build pipeline and no JSX: markup is HTML in a Python template string.
+# Reactive web apps in pure Python
 
-## What is Wybthon?
+Wybthon is SolidJS for Python. Components run once, signals update exactly what changed, and markup is HTML in a template string. It all runs in the browser on [Pyodide](https://pyodide.org/), with no JavaScript to write.
+{ .wyb-lead }
 
-You write function components in Python and return HTML written as Python 3.14 template strings: `html(t"<p>Count: {count()}</p>")`. Like Solid's, Wybthon's compiler turns every dynamic expression in that markup into a getter, and each template literal into a native `<template>` that the browser clones per instance, so the expressions you interpolate are its only moving parts. Components run **once**. When a signal changes, only the text nodes, attributes, and reactive holes that read it update, and the renderer batches the resulting DOM mutations into a single crossing of the Python-to-JavaScript bridge.
+[Get started](getting-started.md){ .md-button .md-button--primary }
+[Open the playground](playground.md){ .md-button }
 
-The framework ships with everything you need to build a real app:
+<div class="wyb-install" markdown>
 
-- [Templates](concepts/templates.md): [`html`][wybthon.html] takes a t-string of ordinary HTML, with interpolations for text, attributes, events, refs, spreads, and component tags. [`h`][wybthon.vnode.h] is the programmatic layer.
-- [The compiler](concepts/compiler.md): `{count() * 2}` and a component parameter such as `{title}` stay reactive without being wrapped, branches of `Show` and its kin are built only when they show, and production builds never parse a template at run time.
-- Reactive primitives: [`create_signal`][wybthon.create_signal], [`create_memo`][wybthon.create_memo], and [`create_effect`][wybthon.create_effect], with automatic batching and typed accessors.
-- Async-first data: an `async def` passed to `create_memo` is the fetching primitive, and [`create_deferred`][wybthon.create_deferred] is the async memo that never holds the rest of the UI; [`Loading`][wybthon.Loading] and [`Errored`][wybthon.Errored] boundaries handle the pending and failure states.
-- [`action`][wybthon.action] with [`create_optimistic`][wybthon.create_optimistic] and [`create_optimistic_store`][wybthon.create_optimistic_store] for mutations.
-- Draft-first stores over dataclasses, dicts, and lists, typed as your own data ([`create_store`][wybthon.create_store], [`reconcile`][wybthon.reconcile], [`create_projection`][wybthon.create_projection]).
-- Flow control ([`Show`][wybthon.Show], [`For`][wybthon.For], [`Repeat`][wybthon.Repeat], [`Switch`][wybthon.Switch], [`dynamic`][wybthon.dynamic]), callable [`Context`][wybthon.Context] objects, [`Portal`][wybthon.Portal], [`lazy`][wybthon.lazy], and [`lazy_module`][wybthon.lazy_module].
-- Typed components: props declared as ordinary function parameters, which pyright and mypy check against the function's own signature without a plugin.
-- A router in `wybthon.router`, as in Solid Router 2.0: [`create_router`][wybthon.router.create_router] with [`Route`][wybthon.router.Route]s or [`file_routes`][wybthon.router.file_routes], plain `<a href>` links, and preloading on hover.
-- [Full-stack apps](concepts/full-stack.md): [`server_function`][wybthon.server_function] runs an `async def` on the server wherever it's called, [`query`][wybthon.router.query] and [`form_action`][wybthon.router.form_action] read and change data (forms work before Python boots), and [`wybthon.asgi`](api/asgi.md) serves pages per request under any ASGI server.
-- [Server rendering](concepts/server-rendering.md): prerender routes at build time or render per request in CPython, stream `Loading` boundaries, set the status and headers with [`http_status`][wybthon.http_status] and [`http_header`][wybthon.http_header], and [`hydrate`][wybthon.hydrate] the result in the browser.
-- Form state, validators, and accessibility helpers in `wybthon.forms`.
-- A test renderer, [`wybthon.testing`](api/testing.md), that mounts components into an in-memory DOM in plain CPython, and a pytest plugin that compiles templates in test modules.
-- A dev server (`wyb dev`) that replaces edited modules in the open page without reloading it, production builds (`wyb build`) with templates compiled ahead of time, dev-mode checks turned off, the asset manifest inlined, the runtime preloaded, and boot snapshots that make repeat visits start in about a tenth of the time, and `wyb run` for scripts.
+```bash
+pip install wybthon
+```
 
-## Try it in 30 seconds
+</div>
 
-The smallest interactive Wybthon component looks like this:
+Python 3.14 or later. MIT licensed.
+{ .wyb-fine }
 
-```python
+</div>
+<div class="wyb-hero__demo" markdown>
+<img class="wyb-hero__mascot" src="assets/mascot.svg" alt="The Wybthon mascot, a smiling blue python coiled around a yellow surfboard" width="190" height="320">
+
+```python live title="counter.py" sample="Counter"
 from wybthon import component, create_signal, html, render
 
 
@@ -41,61 +47,369 @@ def Counter():
         set_count(lambda n: n + 1)
 
     return html(t"""
-      <div>
-        <p>Count: {count()}</p>
-        <button onclick={increment}>Increment</button>
-      </div>
+      <button onclick={increment}>Count: {count()}</button>
+      <p>Doubled, that's {count() * 2}.</p>
     """)
 
 
 render(Counter(), "#app")
 ```
 
-`t"..."` is a [PEP 750](https://peps.python.org/pep-0750/) template string, new in Python 3.14. `{count()}` calls something, so the compiler turns it into a getter: a reactive binding, and only that text node updates when the signal changes. Walk through this example end to end in [Getting started](getting-started.md), read the [Templates](concepts/templates.md) guide, or jump straight into the [Concepts](concepts/mental-model.md) section.
+</div>
+</div>
+<div class="wyb-waves" aria-hidden="true"><svg viewBox="0 0 1440 190" preserveAspectRatio="none"><path class="wyb-wave wyb-wave--far" d="M0 62c120-34 240-34 360-6s240 38 360 8 240-44 360-14 240 36 360 2v138H0Z"/><path class="wyb-wave wyb-wave--mid" d="M0 104c110-30 230-26 350 2s250 30 370 0 250-40 370-8 230 30 350 4v88H0Z"/><path class="wyb-wave wyb-wave--foam" d="M0 140c130-32 250-24 370 2s230 24 350-4 240-34 360-4 240 26 360 0v14c-120 26-240 30-360 0s-240-24-360 4-230 30-350 4S130 122 0 154Z"/><path class="wyb-wave wyb-wave--near" d="M0 150c130-32 250-24 370 2s230 24 350-4 240-34 360-4 240 26 360 0v46H0Z"/></svg></div>
+</section>
 
-## Quickstart
+<section class="wyb-band" markdown>
+<div class="wyb-split" markdown>
+<div markdown>
 
-1. Install Wybthon (Python 3.14 or newer):
+## Only what changed changes
 
-    ```bash
-    pip install wybthon
+There's no re-render to reason about. `Counter` runs one time, and Wybthon's [compiler](concepts/compiler.md) turns every expression that reads a signal into its own small binding.
+
+- **The component body runs once,** so closures never go stale and setup code stays setup code.
+- **`{count()}` updates one text node.** Nothing around it is diffed or rebuilt.
+- **Writes batch by themselves.** A handler can set ten signals, and the page updates once, in a single crossing from Python to JavaScript.
+
+[Read the mental model](concepts/mental-model.md)
+
+</div>
+<div class="wyb-trace" role="img" aria-label="Clicking the button runs the handler, the signal changes, and only the two expressions that read it update. The component body, the button element, and the paragraph element are left alone.">
+<ol>
+<li class="wyb-trace__run"><code>increment()</code><span>your handler runs</span></li>
+<li class="wyb-trace__run"><code>count</code><span>the signal changes: 0 to 1</span></li>
+<li class="wyb-trace__run"><code>{count()}</code><span>one text node updates</span></li>
+<li class="wyb-trace__run"><code>{count() * 2}</code><span>one text node updates</span></li>
+<li><code>Counter()</code><span>doesn't run again</span></li>
+<li><code>&lt;button&gt;</code><span>untouched</span></li>
+<li><code>&lt;p&gt;</code><span>untouched</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="wyb-band wyb-band--tint" markdown>
+
+## Everything an app needs, in one package
+
+Each of these is a complete program. Run it here, or open it in the playground and change it.
+{ .wyb-lead }
+
+=== "Lists and stores"
+
+    ```python live title="quiver.py" sample="Lists and stores"
+    from dataclasses import dataclass, field
+
+    from wybthon import For, component, create_store, html, render
+
+
+    @dataclass
+    class Board:
+        name: str
+        waxed: bool = False
+
+
+    @dataclass
+    class Quiver:
+        boards: list[Board] = field(default_factory=list)
+
+
+    @component
+    def App():
+        boards = [Board("Longboard"), Board("Fish"), Board("Foamie")]
+        quiver, set_quiver = create_store(Quiver(boards))
+
+        def row(board, index):
+            def toggle():
+                # Mutate a draft: only the fields you touch notify anyone.
+                set_quiver(lambda q: setattr(q.boards[index()], "waxed", not board.waxed))
+
+            return html(t"""
+              <li>
+                <label>
+                  <input type="checkbox" checked={board.waxed} onchange={toggle}>
+                  {board.name}
+                </label>
+              </li>
+            """)
+
+        return html(t"""
+          <h3>{sum(b.waxed for b in quiver.boards)} of {len(quiver.boards)} boards waxed</h3>
+          <ul style="list-style: none; padding: 0">{For(quiver.boards, row)}</ul>
+        """)
+
+
+    render(App(), "#app")
     ```
 
-2. Create a project and run the dev server, which updates the page as you edit:
+=== "Async data"
 
-    ```bash
-    wyb init my-app
-    cd my-app
-    wyb dev --open
+    ```python live title="forecast.py" sample="Async data"
+    import asyncio
+
+    from wybthon import Loading, component, create_memo, create_signal, html, is_pending, render
+
+    WAVES = {"Malibu": "1.2 m", "Nazaré": "14 m", "Pipeline": "3.5 m"}
+
+
+    @component
+    def App():
+        spot, set_spot = create_signal("Malibu")
+
+        async def load():
+            name = spot()  # tracked, so choosing another spot loads again
+            await asyncio.sleep(0.8)  # a slow network
+            return f"{name}: {WAVES[name]}"
+
+        forecast = create_memo(load)
+
+        def choose(event):
+            set_spot(event.target.value)
+
+        options = [html(t"<option>{name}</option>") for name in WAVES]
+        return html(t"""
+          <label>Spot <select onchange={choose}>{options}</select></label>
+          <{Loading} fallback={html(t"<p>Checking the buoys...</p>")}>
+            <p class={"muted" if is_pending(forecast) else ""}>{forecast()}</p>
+          </{Loading}>
+        """)
+
+
+    render(App(), "#app")
     ```
 
-3. Explore the [demo apps](guides/demo-app.md) and the API in the Concepts and API sections.
+=== "Forms"
 
-## Why Wybthon?
+    ```python live title="signup.py" sample="Forms"
+    from wybthon import Show, component, create_signal, html, render
+    from wybthon.forms import bind_text, email, error_message_attrs, form_state, on_submit_validated, required
 
-- **Run-once components and typed props.** A `@component` declares its props as ordinary parameters with annotations and defaults, and the compiler makes every read of a parameter a tracked read of the parent's current value, as reading Solid's props object is. Use it in the markup to bind it, in a memo or effect to derive from it, or in [`untrack`][wybthon.untrack] for a one-time read. Callbacks are parameters annotated as callable, passed through untouched.
-- **A compiler, as in Solid.** The [compiler](concepts/compiler.md) rewrites each template before its module runs: an expression that calls something, reads an attribute, or indexes becomes a getter, a component call in the markup receives getters for its props, and the content of `Show`, `Loading`, and the other flow controls is built only when it shows. You write `{count() * 2}`, not a lambda.
-- **Markup compiles ahead of time.** Each template literal is parsed, validated, and turned into a mount function when its module is compiled; every instance clones its native `<template>` with one kernel command and fills its slots. Production builds never parse a template or generate code at run time.
-- **Holes are the unit of update.** Each dynamic expression in the markup becomes its own binding. There are no component re-renders to reason about.
-- **Components and control flow cost little more than their markup.** A component tag mounts the template its body returns straight into its slot, a `Show` or `For` that fills a slot creates no DOM nodes of its own, a constant prop subscribes to nothing, and a binding that reads nothing reactive allocates no computation. `Show`, `For`, `Repeat`, and `Switch` are native regions rather than wrapper components.
-- **Automatic batching.** Signal writes are staged and applied once per microtask (and at the end of every event handler). There's no `batch()`; call [`flush`][wybthon.flush] only when you need the settled state synchronously.
-- **Async is part of the graph.** Reading an async memo before it resolves raises [`NotReadyError`][wybthon.NotReadyError], which the nearest `Loading` boundary turns into fallback UI. Content stays mounted while pending, and a later refetch runs as a transition: the UI that depends on the change holds on the previous state until the new value lands, so nothing tears.
-- **A virtual DOM where it pays off.** Every DOM call crosses the Pyodide bridge, so Wybthon emits DOM operations into a buffer and ships them to a JavaScript kernel in one batch per flush. Only reactive holes that return new markup are diffed, and a template from the same literal is patched slot by slot.
-- **Dev-mode diagnostics.** Writing a signal inside a tracking scope raises [`WriteInScopeError`][wybthon.WriteInScopeError]; reading a signal or prop at the top level of a component body warns, because that read isn't tracked; an unknown or missing prop raises `TypeError`; a template that reached `html()` without the compiler raises [`TemplateError`][wybthon.TemplateError]. Production builds turn these checks off.
-- **Runs anywhere Python runs.** The reactive core and the VDOM are pure Python, so component tests run in CPython with [`wybthon.testing`](api/testing.md).
 
-## Documentation map
+    @component
+    def Signup():
+        fields = form_state({"email": ""})
+        rules = {
+            "email": [
+                required("We need an email address"),
+                email("That doesn't look like an email address"),
+            ]
+        }
+        joined, set_joined = create_signal("")
+        address = fields["email"]
 
-- **Get started**: install, write your first component, explore the dev server.
-- **Concepts**: deep dives into the [mental model](concepts/mental-model.md), [templates](concepts/templates.md), [the compiler](concepts/compiler.md), reactivity, components, lifecycle, VDOM, and DOM interop.
-- **Guides**: task-oriented recipes for [authoring patterns](guides/authoring-patterns.md), [testing](guides/testing.md), [performance](guides/performance.md), [typing](guides/typing.md), [deployment](guides/deployment.md), and more.
-- **Examples**: complete, runnable modules for a counter, async fetch, forms, error handling, and routing.
-- **API reference**: auto-generated documentation per module via `mkdocstrings`.
-- **Meta**: contribution guide, [documentation style guide](meta/style-guide.md), FAQ, and troubleshooting.
+        def join(values):
+            set_joined(values["email"].value())
 
-## Next steps
+        return html(t"""
+          <form onsubmit={on_submit_validated(rules, join, fields)} novalidate>
+            <label for="email">Email</label>
+            <input id="email" type="email" {bind_text(address, validators=rules["email"])}>
+            <button>Join the lineup</button>
+            <p class="error" {error_message_attrs(id="email-error")}>{address.error()}</p>
+          </form>
+          {Show(joined(), html(t"<p class='success'>See you out there, {joined()}.</p>"))}
+        """)
 
-- New to Wybthon? Start with [Getting started](getting-started.md).
-- Coming from React or SolidJS? Read [Mental model](concepts/mental-model.md) and the migration guides ([from React](guides/migrating-from-react.md), [from Solid](guides/migrating-from-solid.md)).
-- Review [runtime contracts](concepts/runtime-contracts.md) for state visibility, ownership, and async behavior.
-- Looking for an API symbol? Use the search box at the top of the page or jump to the [API reference](api/wybthon.md).
+
+    render(Signup(), "#app")
+    ```
+
+=== "Routing"
+
+    ```python live address title="site.py" sample="Routing"
+    from wybthon import Children, component, html
+    from wybthon.router import Route, create_router
+
+    SPOTS = {
+        "malibu": "A long, forgiving right-hander.",
+        "pipeline": "A short, unforgiving left-hander.",
+    }
+
+
+    @component
+    def Home():
+        return html(t"<h2>Pick a spot</h2><p>Links are plain anchors.</p>")
+
+
+    @component
+    def Spot(params: dict[str, str]):
+        # Going from one spot to the other changes two text nodes.
+        return html(t"<h2>{params['name'].title()}</h2><p>{SPOTS[params['name']]}</p>")
+
+
+    @component
+    def Layout(children: Children = None):
+        return html(t"""
+          <nav>
+            <a href="/">Home</a>
+            <a href="/spots/malibu">Malibu</a>
+            <a href="/spots/pipeline">Pipeline</a>
+          </nav>
+          {children}
+        """)
+
+
+    router = create_router([Route("/", Home), Route("/spots/:name", Spot)])
+
+
+    def app():
+        return router(root=Layout)
+    ```
+
+</section>
+
+<section class="wyb-band" markdown>
+
+## What's in the box
+
+<div class="wyb-features" markdown>
+<div markdown>
+
+### Signals and stores
+
+[Signals, memos, and effects](concepts/reactivity.md) with automatic batching. [Stores](concepts/stores.md) wrap your dataclasses, dicts, and lists, and keep your types.
+
+</div>
+<div markdown>
+
+### Real HTML
+
+[Templates](concepts/templates.md) are Python 3.14 t-strings. Errors in the markup surface when the module compiles, with a line number.
+
+</div>
+<div markdown>
+
+### Typed components
+
+Props are [ordinary parameters](concepts/components.md), so mypy and pyright check every call without a plugin.
+
+</div>
+<div markdown>
+
+### Async first
+
+An `async def` in a memo is a data fetch. [Boundaries](concepts/async-loading.md) handle loading and errors, and transitions keep the page steady.
+
+</div>
+<div markdown>
+
+### Full stack
+
+[Server functions](concepts/full-stack.md), form actions that work before Python boots, and [streaming server rendering](concepts/server-rendering.md) under any ASGI server.
+
+</div>
+<div markdown>
+
+### Tests without a browser
+
+[`wybthon.testing`](guides/testing.md) mounts components in plain CPython, so a component test takes milliseconds.
+
+</div>
+</div>
+</section>
+
+<section class="wyb-band wyb-band--deep" markdown>
+<div class="wyb-split" markdown>
+<div markdown>
+
+## One codebase, both sides
+
+Mark an `async def` with [`server_function`][wybthon.server_function] and call it from a component. In the browser, the call goes over HTTP; on the server, it's a function call. The body never reaches the browser, and arguments are checked against your annotations.
+
+Pages render on the server first, so people see content before Python has started, then the browser takes over.
+
+[Build a full-stack app](concepts/full-stack.md)
+
+</div>
+<div markdown>
+
+```python title="app/spots.py"
+@query
+@server_function
+async def list_spots() -> list[Spot]:
+    from app.server.db import spots  # server only
+
+    return await spots.all()
+
+
+@component
+def Spots():
+    spots = create_memo(lambda: list_spots())
+
+    def row(spot, _index):
+        return html(t"<li>{spot.name}: {spot.waves}</li>")
+
+    return Loading(
+        html(t"<ul>{For(spots(), row)}</ul>"),
+        fallback=html(t"<p>Loading spots...</p>"),
+    )
+```
+
+</div>
+</div>
+</section>
+
+<section class="wyb-band" markdown>
+<div class="wyb-split wyb-split--start" markdown>
+<div markdown>
+
+## From nothing to deployed
+
+The `wyb` command creates a project, serves it, and builds it. Saved edits show up in the open page without a reload, and the result is a folder of static files that any host can serve.
+
+[Follow the tutorial](tutorial/index.md){ .md-button .md-button--primary }
+
+</div>
+<div markdown>
+
+```bash
+wyb init my-app      # create a project
+cd my-app
+wyb dev --open       # edit and see it live
+wyb check            # type-check with mypy, component tags included
+wyb build            # write dist/, ready for a static host
+```
+
+</div>
+</div>
+</section>
+
+<section class="wyb-band wyb-band--tint" markdown>
+
+## Coming from somewhere else?
+
+<div class="grid cards" markdown>
+
+- **From React**
+
+    No rules of hooks, no dependency arrays, no memoizing to stop re-renders.
+
+    [Migrate from React](guides/migrating-from-react.md)
+
+- **From SolidJS**
+
+    The same model as Solid 2.0, with Python names and Python's own template syntax.
+
+    [Migrate from Solid](guides/migrating-from-solid.md)
+
+- **From Python**
+
+    Never written a front end? The tutorial assumes Python, a little HTML, and nothing else.
+
+    [Start the tutorial](tutorial/index.md)
+
+</div>
+</section>
+
+<section class="wyb-shore" markdown>
+<div class="wyb-shore__text" markdown>
+
+## The water's fine
+
+[Get started](getting-started.md){ .md-button .md-button--primary }
+[Browse the examples](examples.md){ .md-button }
+
+</div>
+<div class="wyb-shore__beach" role="img" aria-label="A smiling python on a beach towel beside a surfboard"></div>
+</section>

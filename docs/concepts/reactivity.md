@@ -1,262 +1,218 @@
+---
+description: How signals, memos, and effects update a Wybthon page, when staged writes become visible, and what tracks a read.
+---
+
 # Reactivity
 
-Signals drive the render pipeline. This page explains how the graph
-schedules work: staged writes, the flush and its phases, lazy memos,
-deferred effects, dev-mode diagnostics, and the ownership tree.
-[Primitives](primitives.md) is the per-function reference.
+A **signal** holds a value and remembers which code read it. When the value changes, only that code runs again. Everything on a Wybthon page updates this way: component bodies run once, and each expression in a template that reads a signal becomes its own small subscriber.
+
+This page explains the ideas and how an update flows through them. For a list of every primitive and when to use it, see [Primitives](primitives.md).
+
+## Signals, memos, and effects
+
+Three kinds of node make up the reactive graph:
+
+| Node | What it does | Create it with |
+| --- | --- | --- |
+| **Signal** | Holds a value you can write. | [`create_signal`][wybthon.create_signal] |
+| **Memo** | Computes a value from other nodes and caches it. | [`create_memo`][wybthon.create_memo] |
+| **Effect** | Runs a side effect when what it read changes. | [`create_effect`][wybthon.create_effect] |
 
 ```python
 from wybthon import create_effect, create_memo, create_signal, flush
 
 count, set_count = create_signal(0)
 double = create_memo(lambda: count() * 2)
-
 create_effect(double, lambda value: print("double:", value))
-flush()  # prints "double: 0" (the first run is deferred to a flush)
+
+flush()  # prints "double: 0"
 set_count(1)
-double()  # still 0: the write is staged
 flush()  # prints "double: 2"
 ```
 
-In the browser the flush happens automatically, so application code
-rarely calls [`flush`][wybthon.flush]. In CPython tests, call it after
-writes.
+You read a signal or memo by calling it. `count` is an **accessor**, a function that returns the current value, and `count()` is a read. In the browser, updates flush on their own. A plain Python script or a test calls [`flush`][wybthon.flush].
+
+## What tracks a read
+
+A read subscribes only when it happens inside a **tracking scope**. The same `count()` elsewhere returns the value and subscribes to nothing.
+
+| Where you call `count()` | Tracked? |
+| --- | --- |
+| In a template expression, such as `{count()}` or `class={style_for(count())}` | Yes |
+| In a memo, including after an `await` | Yes |
+| In an effect's first function (compute) | Yes |
+| In an effect's second function (apply) | No |
+| In an event handler or an [`action`][wybthon.action] | No |
+| At the top level of a component body | No, and dev mode warns |
+| Inside [`untrack`][wybthon.untrack], or as `count.peek()` | No |
+
+Dependencies are collected afresh on every run. In `a() if show() else b()`, the expression depends on `show` and on whichever branch it took last time.
+
+## Memos cache their result
+
+A function that reads signals is already reactive when a template calls it, so `{total()}` works whether `total` is a function or a memo. A function runs once for each place that calls it, and again whenever any of those places updates. A memo runs once per change to its inputs, and every reader shares the result.
+
+Type in the note below. The line that shows both counts updates with every keystroke, and calls both. Only the plain function runs again:
+
+```python live title="memo.py"
+from wybthon import component, create_memo, create_signal, html, render
+
+
+@component
+def Cart():
+    boards, set_boards = create_signal(1)
+    note, set_note = create_signal("")
+    runs = {"function": 0, "memo": 0}
+
+    def price():
+        runs["function"] += 1
+        return boards() * 40
+
+    def compute_price():
+        runs["memo"] += 1
+        return boards() * 40
+
+    cached_price = create_memo(compute_price)
+
+    def report():
+        price(), cached_price()
+        counts = f"Function runs: {runs['function']}. Memo runs: {runs['memo']}."
+        return f"{len(note())} characters. {counts}"
+
+    def add():
+        set_boards(lambda n: n + 1)
+
+    def write(event):
+        set_note(event.target.value)
+
+    return html(t"""
+      <p>Boards: {boards()}. Price: {cached_price()} dollars.</p>
+      <button onclick={add}>Add a board</button>
+      <label>Note <input value={note()} oninput={write}></label>
+      <p class="muted">{report()}</p>
+    """)
+
+
+render(Cart(), "#app")
+```
+
+Memos also give you three guarantees:
+
+- **They're computed on demand.** A memo runs once when you create it (unless you pass `lazy=True`), and afterward only when something reads it and an input has changed. Several writes in a row cost one recompute.
+- **They never show a half-updated state.** Reading a memo first brings its inputs up to date. If `total` reads `left` and `right`, and both read `n`, `total` never sees a new `left` with an old `right`.
+- **They stop updates that change nothing.** When the recomputed value equals the previous one, nothing that depends on the memo runs again.
 
 ## Staged writes and flush timing
 
-Wybthon's scheduler matches SolidJS 2.0. There is no `batch()`; every
-write batches.
+Calling a setter doesn't change the value right away. It **stages** the write, and reads keep returning the current value until the graph **flushes**. In the browser, a flush happens as soon as an event handler returns, or on a microtask after a write made anywhere else, such as after an `await`.
 
-- **Writes are staged, not applied.** `set_count(1)` records a pending value. `count()` keeps returning the committed value until the graph flushes. Functional updates (`set_count(lambda n: n + 1)`) receive the latest *staged* value, so consecutive updates compose.
-- **When the flush happens.** In the browser, the first write schedules a flush on a microtask, and event handlers dispatched through Wybthon flush when they return. In plain Python, call `flush()`.
-- **Writes coalesce.** Any number of writes before a flush produce one run per affected effect and one DOM commit.
-- **Equality short-circuits.** A write equal to the committed value (under the signal's `equals`, by default [`is_equal`][wybthon.is_equal]: identity, then `==`) is dropped at commit time and notifies nothing.
+```python live title="staged.py"
+from wybthon import component, create_effect, create_signal, html, render
 
-```python
-from wybthon import create_effect, create_signal, flush
 
-a, set_a = create_signal(1)
-b, set_b = create_signal(2)
+@component
+def Counter():
+    count, set_count = create_signal(0)
+    seen, set_seen = create_signal(0)
+    updates, set_updates = create_signal(0)
 
-create_effect(lambda: a() + b(), lambda total: print("sum:", total))
-flush()  # sum: 3
+    def add_three():
+        set_count(lambda n: n + 1)
+        set_count(lambda n: n + 1)
+        set_count(lambda n: n + 1)
+        set_seen(count())  # still the old value: the writes are staged
 
-set_a(10)
-set_b(20)
-flush()  # sum: 30, printed once
+    create_effect(count, lambda n: set_updates(lambda u: u + 1), defer=True)
+
+    return html(t"""
+      <button onclick={add_three}>Add three</button>
+      <ul>
+        <li>On the page: {count()}</li>
+        <li>What the handler read after writing: {seen()}</li>
+        <li>Times the effect ran: {updates()}</li>
+      </ul>
+    """)
+
+
+render(Counter(), "#app")
 ```
+
+- **Every write batches.** However many signals a handler sets, each affected effect runs once and the page updates once. There's no `batch()` to call.
+- **Pass a function to build on earlier writes.** An updater such as `lambda n: n + 1` receives the latest staged value, so three of them add three. `set_count(count() + 1)` three times would add one.
+- **Equal writes do nothing.** Writing a value equal to the current one notifies nobody. The default test is [`is_equal`][wybthon.is_equal]: the same object, or `==`. Change it with [`create_signal`'s `equals`](primitives.md#create_signal).
+
+!!! tip "Mutating a list or dict isn't a write"
+    `todos().append(item)` changes the list without telling anyone. Write a new list, `set_todos(lambda t: [*t, item])`, or keep nested data in a [store](stores.md), which you edit in place through a draft.
 
 ### The three phases of a flush
 
-1. **Render phase.** Staged writes commit and their observers are marked dirty. Render effects (holes, reactive attribute bindings, and [`create_render_effect`][wybthon.create_render_effect]) run and emit DOM operations into the kernel's buffer.
-2. **DOM commit.** The buffered operations cross the Pyodide bridge once and the JS kernel applies them.
-3. **Effect phase.** User effects ([`create_effect`][wybthon.create_effect]) run and observe the committed DOM.
+1. **Render.** Staged writes take effect, and the template expressions that depend on them run and record their DOM changes.
+2. **Commit.** The recorded changes go to the browser in one batch.
+3. **Effects.** Your `create_effect` functions run, and can see the updated page.
 
-Writes made during any phase loop the phases until the graph settles,
-so one logical update finishes before the flush returns. Callbacks
-registered with [`on_settled`][wybthon.on_settled] run after that.
-A runaway loop (an effect writing its own dependency forever) raises
-`RuntimeError` after a bounded number of rounds.
+If an effect writes a signal, the phases repeat until nothing is left to do. Callbacks from [`on_settled`][wybthon.on_settled] run after that. An effect that keeps changing its own dependency raises `RuntimeError` ("reactive update did not stabilize") after a limited number of rounds.
 
-### Memos are lazy and glitch-free
-
-A memo recomputes only when it's *read* after a source changed. Several
-writes before the next read coalesce into one recompute, and a memo
-nobody reads never runs. Reading a memo pulls its sources current first,
-so a diamond (`total` reads `left` and `right`, which both read `n`)
-never observes one updated side and one stale side. When the recomputed
-value is unchanged under `equals`, downstream computations aren't re-run.
-
-### Effects start after mount
-
-The first run of a `create_effect` is deferred to the effect phase of
-the next flush. Inside a component that means the effect sees the
-mounted DOM on its first run, and refs are already assigned. Render
-effects, by contrast, run immediately at creation.
+A new effect waits for the effect phase too, so in a component its first run finds the elements mounted and the refs assigned.
 
 ## Reading without tracking
 
-[`untrack`][wybthon.untrack] runs a function with tracking suppressed;
-every accessor's `.peek()` does the same for a single read. A
-component parameter has no `.peek()`, because reading `initial` already
-returns the value: wrap the read in `untrack`:
+An effect takes two functions: the first is tracked and returns a value, and the second receives that value and does the work, untracked. What you return from the first is what the effect depends on, so most effects need nothing more:
 
 ```python
-from wybthon import create_effect, untrack
+from wybthon import create_effect
 
-create_effect(lambda: (a(), untrack(b)), lambda pair: print("a changed:", pair))
-seed = untrack(lambda: initial)  # in a component with an `initial` parameter
-count.peek()
+create_effect(count, lambda n: print("count is now", n))
+create_effect(lambda: (a(), b()), lambda pair: print("a or b changed:", pair))
+create_effect(count, lambda n, previous: print(f"{previous} -> {n}"))
 ```
 
-Without a function, `untrack()` is a context manager, for several reads
-in a row:
+To read something inside a tracking scope without depending on it, use [`untrack`][wybthon.untrack], or `.peek()` for one accessor:
 
 ```python
-from wybthon import untrack
+from wybthon import create_memo, untrack
 
-with untrack():
+# Depends on name only.
+label = create_memo(lambda: f"{name()} (saved at {untrack(clock)})")
+count.peek()  # one untracked read
+
+with untrack():  # several reads in a row
     start, step = a(), b()
 ```
 
-For explicit dependencies prefer the **split effect**: the compute stage
-tracks, and the apply stage runs untracked with the computed value (and
-the previous one when it declares two parameters):
+A component's parameters are tracked reads as well. To copy one into local state on purpose, write `untrack(lambda: initial)`.
 
-```python
-create_effect(count, lambda v: print("count is now", v))
-create_effect(lambda: (a(), b()), lambda pair: print("changed:", pair))
-create_effect(count, lambda v, prev: print(f"{prev} -> {v}"))
-```
+## What dev mode checks
 
-Because `apply` is untracked, incidental reads inside it never
-over-subscribe the effect, and signal writes are allowed there.
+Dev mode is on during development and off in builds made with `wyb build`. It catches two mistakes that would otherwise fail quietly:
 
-## Dev-mode diagnostics
-
-Dev mode is on by default during development; production builds made
-with `wyb build` turn it off (see [`is_dev_mode`][wybthon.is_dev_mode]
-and [`set_dev_mode`][wybthon.set_dev_mode]). With it on, the graph
-enforces two rules:
-
-- **No writes inside tracking scopes.** Writing a signal or store from a memo body, a tracked effect ([`create_tracked_effect`][wybthon.create_tracked_effect]), or a hole raises [`WriteInScopeError`][wybthon.WriteInScopeError]. Derive the value with a memo, or move the write into the `apply` stage of a split effect, an event handler, or an [`action`][wybthon.action].
-- **No untracked reads at the top level of a component body.** Reading a signal, a memo, or a prop the parent passed as an expression there freezes the value and warns once per component and value. Read it in the returned markup, a memo, or an effect, or make the one-time read explicit with `untrack` (or `.peek()` on a signal).
+- **Writing in a tracking scope.** Setting a signal or a store in a template expression, a memo, or an effect's compute function raises [`WriteInScopeError`][wybthon.WriteInScopeError]. Derive the value with a memo instead, or move the write to an event handler, an [`action`][wybthon.action], or the effect's apply function.
+- **Reading a signal at the top level of a component body.** The body runs once, so the value would never update. Wybthon warns once per component and value. Move the read into the template, a memo, or an effect, or wrap it in `untrack` if one read is what you want.
 
 ```python
 from wybthon import create_effect, create_memo, create_signal
 
 count, set_count = create_signal(0)
-log, set_log = create_signal([])
+history, set_history = create_signal([])
 
-# Raises WriteInScopeError in dev mode as soon as the memo runs:
-bad = create_memo(lambda: set_log(lambda l: l + [count()]))
+# Raises WriteInScopeError: a memo computes, it doesn't write.
+bad = create_memo(lambda: set_history(lambda h: [*h, count()]))
+bad()
 
-# Fine: the write lives in the untracked apply stage.
-create_effect(count, lambda n: set_log(lambda l: l + [n]))
+# Fine: the write is in the untracked apply function.
+create_effect(count, lambda n: set_history(lambda h: [*h, n]))
 ```
 
-## Reactive list primitives
+## Who cleans up
 
-[`map_array`][wybthon.reactivity.map_array] maps a reactive list to rows with a
-stable scope per row; `keyed=True` (identity, the default), `False`
-(position), or a key function selects the matching strategy and the
-callback shape. [`repeat`][wybthon.reactivity.repeat] does the same for an integer
-range. For selection, a [`create_projection`][wybthon.create_projection]
-keyed by the selected id notifies only the rows whose state changes. See
-[Primitives](primitives.md#map_array) for the shapes.
+Every memo and effect belongs to the scope that created it: a component, a list row, or a region of a template. When that scope goes away, so do they, with their subscriptions. You don't unsubscribe by hand. See [Lifecycle and ownership](lifecycle.md) for the details and for registering your own cleanups.
 
-## Ownership tree
+## Async values
 
-Every computation belongs to an **ownership tree**:
-
-- [`Owner`][wybthon.reactivity.Owner] tracks child owners, cleanup callbacks, context values, and an optional error handler.
-- `Computation` (exported from `wybthon.reactivity`) is an `Owner` that also tracks sources; memos and effects are computations.
-
-A new effect or memo registers as a child of the owner active at
-creation time. Component instances, holes, `For` rows, and
-[`create_root`][wybthon.create_root] roots are owners too:
-
-```
-Root owner (render)
-├── Component (App)
-│   ├── effect (created in the body)
-│   ├── Component (Counter)
-│   │   ├── memo
-│   │   └── hole scope
-│   │       └── render effect
-│   └── hole scope
-│       └── render effect
-│           └── effect (created inside the hole's subtree)
-└── ...
-```
-
-**Disposal is depth-first:** children are disposed first, then the
-owner's cleanups run in LIFO order, then it detaches from its parent.
-When a computation re-runs it disposes its children and runs its
-cleanups *before* re-executing, so conditionally created effects never
-leak.
-
-**Async boundaries.** `await` drops the active owner. Capture it with
-[`get_owner`][wybthon.get_owner] and restore it with
-[`run_with_owner`][wybthon.run_with_owner] when creating primitives
-after the boundary. Async memos and async effects handle this for you:
-every resume after an `await` runs as the same computation, and reads
-after the `await` are tracked exactly like reads before it.
-
-### Body effects versus hole effects
-
-| Created during | Parent owner | Disposed when |
-| --- | --- | --- |
-| Component body | the component's scope | the component unmounts |
-| A hole's expression or the subtree it mounted | the hole's scope | the hole re-evaluates or unmounts |
-| A `For` row | the row's owner | the row leaves the list |
-
-```python
-from wybthon import component, create_effect, create_signal, html
-
-
-@component
-def Timer(interval: int = 1000):
-    count, set_count = create_signal(0)
-
-    # Body effect: lives until the component unmounts.
-    create_effect(count, lambda n: print("count is", n))
-
-    # Binding: re-runs only when count changes.
-    return html(t"<p>Elapsed: {count()}</p>")
-```
-
-A binding or hole whose first run reads nothing reactive, and creates
-no children, cleanups, or async work, can never run again. The renderer
-disposes it right away and keeps only the DOM it produced. A binding
-whose expression makes no calls goes further: a parameter such as
-`{label}` first runs under a lightweight probe, and when it reads
-nothing reactive (the parent passed a constant), the value is applied
-and no computation is allocated at all. So `{label}` over a constant
-prop costs no computation, and `{label.upper()}` costs nothing after
-its first run.
-
-## Disposal
-
-Calling `.dispose()` on a computation unsubscribes it from every source
-and drops it as a source for its own observers; a disposed effect
-sitting in the current flush queue is skipped. Disposing a
-[`Root`][wybthon.Root] returned by [`render`][wybthon.render] unmounts
-the tree, disposes every scope under it, and unregisters the container
-as an event root.
-
-## Async memos
-
-A memo whose body is `async def` (or returns an awaitable, or is an
-async generator) becomes an **async computation**, a first-class node
-in the graph:
-
-```python
-from wybthon import create_memo, create_signal
-
-user_id, set_user_id = create_signal(1)
-
-
-async def load_user():
-    uid = user_id()  # tracked: refetches when it changes
-    return await fetch_json(f"/api/users/{uid}")
-
-
-user = create_memo(load_user)
-```
-
-- **Reading before the first value raises [`NotReadyError`][wybthon.NotReadyError].** The nearest [`Loading`][wybthon.Loading] boundary turns that into fallback UI; sync memos that read a pending value become pending themselves; a hole that hits it keeps its previous content.
-- **Stale-while-revalidate.** Once the memo has a value, recomputes serve the previous value while the new one is in flight, and the change that caused the recompute is held with it.
-- **Transitions.** When a change makes an async memo that already has a value recompute, the flush holds that change and everything derived from it: the UI keeps the old state and updates all at once when the new value lands. Writes an [`action`][wybthon.action] makes are held the same way until the action settles.
-- **[`is_pending`][wybthon.is_pending]** is a tracked probe that's `True` while what it reads is held or recomputing; **[`latest`][wybthon.latest]** reads the newest state without ever raising; **[`resolve`][wybthon.resolve]** awaits the next settled value; **[`refresh`][wybthon.refresh]** recomputes quietly.
-- **Errors are stored and re-raised on read**, so a failed fetch reaches the nearest [`Errored`][wybthon.Errored] boundary.
-- **[`create_deferred`][wybthon.create_deferred]** is an async memo that, after its first value, never holds the rest of the UI: a refetch opens no transition, and readers keep the last value until the new one lands. Use it for independent widgets such as feeds and search results.
-
-See [Async and loading](async-loading.md) for boundaries, actions, and
-optimistic state.
+A memo whose body is `async def` is a node like any other. Its first load shows the nearest [`Loading`][wybthon.Loading] fallback. When an input changes later, the parts of the page that depend on that input keep their old state until the new value arrives, so the page never shows a new heading over old data. See [Async and loading](async-loading.md).
 
 ## Next steps
 
-- See [Lifecycle and ownership](lifecycle.md) for the disposal model in detail.
-- Read [Async and loading](async-loading.md) for async memos, `Loading`, and actions.
-- Browse the [`reactivity`](../api/reactivity.md) API reference.
+- Look up a specific tool in [Primitives](primitives.md).
+- Keep lists and nested data in [Stores](stores.md).
+- Read [Lifecycle and ownership](lifecycle.md) for mounting, cleanups, and disposal.
+- Browse the [`wybthon.reactivity`](../api/reactivity.md) API reference.

@@ -1,57 +1,56 @@
-### wybthon._warnings
+---
+description: "What Wybthon checks in dev mode, how to turn it off in production, and how to silence or fail tests on its warnings."
+---
+
+# Dev-mode warnings { #wybthon._warnings }
+
+While you develop, Wybthon watches for common mistakes, such as reading a signal where the read can't be tracked. Some of them raise an error. Others issue a [`WybthonWarning`][wybthon.WybthonWarning] that names the component and suggests the fix. Production builds skip these checks.
+
+```python
+from wybthon import is_dev_mode, set_dev_mode
+
+set_dev_mode(False)
+is_dev_mode()  # False
+```
+
+Dev mode is on by default. `wyb build` turns it off for you before your app starts, and `wyb serve` does the same on the server. Call [`set_dev_mode(False)`][wybthon.set_dev_mode] yourself if you start the app some other way, such as rendering from your own web server.
+
+## What dev mode adds
+
+| Check | Result |
+| --- | --- |
+| A signal, memo, or prop is read at the top level of a component's body | A warning |
+| [`For`][wybthon.For] receives a plain list that can't update | A warning |
+| [`on_flush`][wybthon.on_flush] is called while a component is being set up | A warning |
+| A value can't be sent from the server to the browser | A warning |
+| A signal or store is written where writes aren't allowed, such as inside a memo | [`WriteInScopeError`][wybthon.WriteInScopeError] |
+| A component gets an unknown prop, or misses a required one | `TypeError` |
+| A template reaches `html` without having been compiled | [`TemplateError`][wybthon.TemplateError] |
+| An error is logged | Its traceback is printed, too |
+
+Error messages are still printed to `stderr` in production, without the traceback.
+
+## Handling the warnings
+
+They're ordinary Python warnings, so the [`warnings`](https://docs.python.org/3/library/warnings.html) module and pytest work on them as usual. To make a test run fail on any of them, add this to `pyproject.toml`:
+
+```toml
+[tool.pytest.ini_options]
+filterwarnings = ["error::wybthon.WybthonWarning"]
+```
+
+To silence them in a script, call `warnings.simplefilter("ignore", WybthonWarning)`.
+
+Each warning is issued once per process for the same component and value, so a component that mounts a thousand times doesn't repeat itself. For the same reason, `pytest.warns(WybthonWarning)` sees a given warning only in the first test that triggers it.
+
+## Reference
 
 ::: wybthon._warnings
+    options:
+      members: [WybthonWarning, set_dev_mode, is_dev_mode]
 
-#### What's in this module
+## Next steps
 
-`_warnings` is Wybthon's lightweight development-mode diagnostics
-layer. It gives the framework a single place to surface actionable
-warnings and error tracebacks while developing. Warning output and
-exception tracebacks can be disabled for production; error messages
-still go to `stderr`.
-
-Three things live here:
-
-- **Dev-mode toggling**: dev mode is on by default, and `wyb dev`
-  keeps it on. Production builds (`wyb build`) record the mode in the
-  bundle manifest, and the bootstrap calls
-  [`set_dev_mode(False)`][wybthon._warnings.set_dev_mode] before the
-  application imports, so production apps skip the dev-only checks and
-  warnings. Call it yourself when you mount outside the production
-  bootstrap. Turning dev mode off also disables
-  [`WriteInScopeError`][wybthon.WriteInScopeError] for signal and store
-  writes inside tracking scopes, the run-time `TypeError` for
-  unknown or missing component props, and the
-  [`TemplateError`][wybthon.TemplateError] for a template that wasn't
-  [compiled](compiler.md).
-  [`is_dev_mode()`][wybthon._warnings.is_dev_mode] reports the live
-  state. Both functions are re-exported from the top-level `wybthon`
-  package; the module-level `DEV_MODE` flag is internal, and
-  `wybthon.DEV_MODE` no longer exists.
-- **Warnings**: [`warn`][wybthon._warnings.warn] prints a
-  message to `stderr` every time it's called (a no-op when dev mode is
-  off), while [`warn_once`][wybthon._warnings.warn_once] deduplicates
-  by a `(category, key)` pair so repeated calls with the same pair
-  only log once per process. The reactive system uses this path for
-  untracked reads of signals, memos, and props at the top level of a
-  component body. [`warn_each_plain_list`][wybthon._warnings.warn_each_plain_list]
-  also uses it when `For` receives a static list or tuple.
-- **Error logging**: [`log_error`][wybthon._warnings.log_error] always
-  prints, regardless of dev mode; in dev mode it also prints the full
-  traceback of an attached exception.
-
-`component_name` is a small formatting helper shared by the warning
-functions above to produce a readable name for a tag string, a
-function component, or a class instance in warning text.
-
-Application code doesn't usually call into `_warnings` directly beyond
-`set_dev_mode`/`is_dev_mode`. The other helpers are used internally by
-the reactive system and flow-control primitives to flag common
-reactivity mistakes early.
-
-#### See also
-
-- [Reactivity](../concepts/reactivity.md): explains tracked reads and
-  the `WriteInScopeError` diagnostic.
-- [`flow`][wybthon.flow]: calls `warn_each_plain_list` when `For` receives
-  a static list or tuple instead of an accessor.
+- [Concepts: Reactivity](../concepts/reactivity.md): which reads are tracked
+- [Guides: Testing](../guides/testing.md)
+- [Troubleshooting](../meta/troubleshooting.md)

@@ -1,12 +1,24 @@
+---
+description: "Render pages to HTML so they show before Python starts, then hydrate them: prerendering, streaming, and async data."
+---
+
 # Server rendering
 
-A Wybthon page can't do anything until Pyodide has downloaded and started. On a first visit that takes about a second even with a warm cache; later visits restore a [boot snapshot](../guides/deployment.md#boot-snapshots) in about a tenth of that. Server rendering removes the wait from what users see. The same components render to HTML in CPython, the HTML ships with the page, and the browser shows it immediately. When Python is ready, [`hydrate`][wybthon.hydrate] adopts the existing DOM and makes it interactive instead of building it again.
+A page that runs Python in the browser has nothing to show until Pyodide has downloaded and started. Server rendering fills that gap. Your components run in ordinary Python first and produce HTML, which the browser shows right away. When Python is ready, Wybthon takes over that HTML and makes it interactive, a step called *hydration*.
 
-Server rendering also makes pages indexable by search engines and usable before Python loads: links work, and input made before hydration is replayed afterward.
+It helps search engines, too, and links and forms work while Python is still loading.
 
-## Prerendering at build time
+There are three ways to use it:
 
-The quickest way to use it is to prerender routes when you build. List them in `wybthon.toml`:
+| Approach | Pages are rendered | Good for |
+| --- | --- | --- |
+| [Prerendering](#prerendering) | Once, when you build | Sites that look the same for everyone, on any static host |
+| [Full-stack apps](full-stack.md) | On each request, by `wyb serve` or an ASGI server | Signed-in users, fresh data, forms |
+| [`wybthon.server`](#rendering-from-another-framework) | On each request, by your own server | Adding Wybthon to an existing Python site |
+
+## Prerendering
+
+List the pages in `wybthon.toml`:
 
 ```toml
 entry = "app.main:app"
@@ -15,115 +27,128 @@ prerender = ["/", "/pricing"]
 crawl = true
 ```
 
-`entry` names a function that returns the root view; the bootstrap renders it into `mount`, or hydrates it when the page was prerendered. With `crawl = true`, the build also renders every in-app link it finds in the rendered pages. Each route is written to `<route>/index.html`, and the client-only shell is written to `200.html` for routes that weren't prerendered. Point your static host's fallback at `200.html`.
+`wyb build` renders each one to its own `index.html` file. With `crawl = true`, it also follows the links in those pages and renders what they lead to.
 
-```python
-from wybthon import component, html
-from wybthon.router import Route, create_router
+Every other URL is handled in the browser. The build writes an empty page to `200.html` for them, so point your host's fallback at that file. [Deployment](../guides/deployment.md) has the details.
 
-
-@component
-def Home():
-    return html(t"<p>Welcome</p>")
-
-
-router = create_router([Route("/", Home)])
-
-
-def app():
-    return router()
-```
-
-`index.html` marks the region the rendered markup replaces, and where
-the build inserts the tags that start the app:
+The project's `index.html` marks where the rendered page goes and where the build adds the tags that start Python. Until then, the placeholder between the first two comments is what shows on a page that wasn't prerendered:
 
 ```html
 <div id="app"><!-- wyb:app --><p id="wyb-loading" role="status">Loading...</p><!-- /wyb:app --></div>
 <!-- wyb:bootstrap -->
 ```
 
-At the bootstrap marker, the build inlines the manifest as
-`<script type="application/json" id="wyb-manifest">`, so the bootstrap
-doesn't fetch it, and adds preload hints: `<link rel="modulepreload">`
-for Pyodide's `pyodide.mjs`, and `<link rel="preload" as="fetch"
-crossorigin>` for the runtime and application archives. The downloads
-start while the browser parses the page, instead of after the
-bootstrap runs.
+The build imports your app in regular Python, where there's no browser. Import `js` and `pyodide` inside the functions that use them, not at the top of a module.
 
-Prerendering imports your application in a fresh CPython 3.14 process, so module-level code must run outside the browser. Import `js` and `pyodide` inside the functions that need them, and use [`is_server`][wybthon.is_server] to choose server-safe behavior.
+## Writing components for both sides
 
-## Rendering on request
+Most components need no changes. Keep these differences in mind:
 
-A project built with `server = true` can be served as is: [`wybthon.asgi`](full-stack.md)'s `create_app` renders each page per request, streams its `Loading` boundaries, and also answers server functions and form posts. See [Full-stack apps](full-stack.md).
+- **Effects don't run on the server.** Neither do [`on_settled`][wybthon.on_settled] and [`on_flush`][wybthon.on_flush] callbacks. Refs and event handlers aren't attached either. All of these start in the browser.
+- **A write made while rendering has no effect** on markup that's already written.
+- **[`Portal`][wybthon.Portal] renders nothing** until the browser takes over.
+- **`navigate` does nothing.** The router uses the request's URL.
 
-To render from another Python web framework instead, use [`wybthon.server`](../api/server.md):
+The browser's first render has to match the server's. Avoid reading the clock, random numbers, or browser state in the markup, and use one of these instead:
+
+- An effect or `on_settled`, which run only in the browser.
+- [`client_only`][wybthon.client_only], which shows a fallback on the server and the real content once the page is live:
+
+    ```python
+    client_only(MapWidget(lat=lat, lng=lng), fallback=html(t"<p>Loading the map...</p>"))
+    ```
+
+- [`is_server()`][wybthon.is_server], to choose a different path in ordinary code.
+- [`create_unique_id()`][wybthon.create_unique_id] for `id` and `for` pairs. It gives the same ID on both sides.
+
+## Async data
+
+An async memo works the same way on the server. The server waits for the data, renders with it, and sends the values along with the page. The browser starts from those values, so it doesn't show a loading state or fetch them again.
 
 ```python
-from wybthon.server import render_to_stream
+from wybthon import component, create_memo, html
 
 
-async def page(request):
-    body = await render_to_stream(App(), url=request.url.path)
-    return HTMLResponse(TEMPLATE.replace("<!-- app -->", body))
+@component
+def Profile(user_id: int):
+    user = create_memo(lambda: fetch_user(user_id))
+    return html(t"<h1>{user().name}</h1>")
 ```
+
+Prefer this form, a plain function that returns a coroutine. While hydrating, Wybthon can call it to see what it reads and then drop the coroutine without fetching. A memo written as an `async def` has to run to reveal its reads, so it fetches again quietly after hydration.
+
+To change where one memo's data loads, pass `ssr_source` to [`create_memo`][wybthon.create_memo]:
+
+| `ssr_source` | On the server | In the browser |
+| --- | --- | --- |
+| `"server"` (default) | Loads | Uses the server's value |
+| `"hybrid"` | Loads | Shows the server's value, then fetches again |
+| `"client"` | Doesn't run; its `Loading` boundary shows the fallback | Loads |
+
+Use `"client"` for data that isn't worth making the page wait for, or that needs a browser API.
+
+Values keep their types on the way: dataclasses, enums, dates and times, `Decimal`, `UUID`, `bytes`, tuples, and sets all arrive as themselves. A value that can't be sent, such as an open file, is skipped with a dev-mode warning, and the browser loads it.
+
+If loading fails on the server, the browser gets a [`ServerError`][wybthon.ServerError] with the original exception's type name and message, so an [`Errored`][wybthon.Errored] boundary shows the same thing on both sides. Resetting the boundary tries again in the browser.
+
+## Rendering from another framework
+
+[`wybthon.server`](../api/server.md) has two functions, and three ways to call them:
 
 | Call | Async data | Use it when |
 | --- | --- | --- |
-| `render_to_string(view, url=...)` | Not loaded; `Loading` fallbacks render and the browser loads the data | The page has no async data, or it's cheaper to load in the browser |
-| `await render_to_stream(view, url=...)` | Resolved and embedded | You want complete HTML in one response |
-| `async for chunk in render_to_stream(view, url=...)` | Streamed per boundary | You want the page to appear before slow data arrives |
+| `render_to_string(view, url=...)` | Isn't loaded. Fallbacks are rendered. | The page has none, or the browser should load it. |
+| `await render_to_stream(view, url=...)` | Is loaded before you get the HTML. | You want one complete response. |
+| `async for chunk in render_to_stream(view, url=...)` | Arrives in pieces. | The page should appear before slow data does. |
 
-[`render_to_string`][wybthon.server.render_to_string] returns a string. [`render_to_stream`][wybthon.server.render_to_stream] returns a [`RenderStream`][wybthon.server.RenderStream]: await it for the complete HTML, or iterate it for chunks. A stream can be consumed only once, so use one or the other. Both functions also accept `event=`, a [`RequestEvent`][wybthon.RequestEvent] describing the request (see [Status codes and headers](#status-codes-and-headers)).
+`view` is a component call such as `App()`, or a function that returns one. `url` is the path and query string, which the router reads.
 
-The output is the *contents* of the mount container. It always ends with a `<script type="application/json" data-wyb-state>` element that carries the resolved data to the browser; `hydrate` reads it and removes it.
-
-`view` can be a VNode such as `App()` or a zero-argument function that returns one. Renders can run concurrently on one event loop. Don't render from several threads at once.
-
-Production builds (`wyb build`) turn dev mode off in the browser before your application imports. A server you run yourself stays in dev mode until you turn it off: call [`set_dev_mode(False)`][wybthon.set_dev_mode] at startup in production to skip dev-only checks and warnings, and read the flag with [`is_dev_mode()`][wybthon.is_dev_mode].
-
-## Streaming
-
-`render_to_stream` yields the page immediately, with a fallback in every [`Loading`](async-loading.md) boundary whose data isn't ready. As each boundary's data arrives, it yields that boundary's content in a `<template>` along with a small inline script that swaps it into place. The last chunk is the state script. Write every chunk inside the mount container, in order:
+This is a page handler for Starlette or FastAPI:
 
 ```python
-async def stream(request):
-    async def body():
-        yield HEAD + '<div id="app">'
-        async for chunk in render_to_stream(App(), url=request.url.path):
-            yield chunk
-        yield "</div>" + TAIL
+from starlette.requests import Request
+from starlette.responses import HTMLResponse
 
-    return StreamingResponse(body(), media_type="text/html")
-```
-
-Boundaries stream independently, and a nested boundary arrives after its parent. [`Reveal`](async-loading.md) ordering is respected: a boundary is sent once it would show its content in the browser.
-
-## Status codes and headers
-
-Components shape the HTTP response while they render. Pass a [`RequestEvent`][wybthon.RequestEvent] to the render function, then read the [`ResponseHead`][wybthon.ResponseHead] on its `response`:
-
-```python
 from wybthon import RequestEvent
 from wybthon.server import render_to_stream
 
+from app.main import app  # After wybthon, which compiles modules imported after it.
 
-async def page(request):
-    event = RequestEvent(url=request.url.path, request=request, locals={"user": request.user})
-    body = await render_to_stream(App(), event=event)
-    return HTMLResponse(
-        TEMPLATE.replace("<!-- app -->", body),
-        status_code=event.response.status,
-        headers=dict(event.response.header_items()),
-    )
+
+async def page(request: Request):
+    path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+    event = RequestEvent(url=path, request=request, locals={"user": request.user})
+    body = await render_to_stream(app(), event=event)
+    page = TEMPLATE.replace("<!-- app -->", body)
+    response = HTMLResponse(page, status_code=event.response.status)
+    for name, value in event.response.header_items():
+        response.headers.append(name, value)
+    return response
 ```
 
-`RequestEvent(url, request, locals, response)` carries the URL the router reads, your framework's request object (passed through as is), a `locals` dictionary for per-request values such as the signed-in user, and the response head. `ResponseHead(status, status_text, headers, committed)` starts at status 200 with no headers. Its `headers` map lowercase names to lists of values, and `header_items()` flattens them into `(name, value)` pairs, one per value. When you pass both `url=` and `event=`, `url` wins.
+The result is what goes *inside* the mount element. It ends with a small `<script>` that carries the data to the browser, so insert it as it is.
 
-Inside components, three functions work with the request:
+- Several renders can run at once on one event loop. Don't render from several threads.
+- `timeout` (30 seconds by default) limits how long `render_to_stream` waits. Whatever isn't ready shows its fallback and loads in the browser.
+- Your server stays in dev mode until you call [`set_dev_mode(False)`][wybthon.set_dev_mode] at startup.
 
-- [`get_request_event()`][wybthon.get_request_event] returns the `RequestEvent` being rendered, or `None` in the browser.
-- [`http_status(code, text=None)`][wybthon.http_status] sets the status and an optional reason phrase.
-- [`http_header(name, value, *, append=False)`][wybthon.http_header] sets a header, replacing earlier values; pass `append=True` to add another value instead (for `set-cookie`, say).
+### Streaming
+
+When you iterate the stream, the first chunk is the whole page, with a fallback in each [`Loading`][wybthon.Loading] boundary that's still waiting. Each later chunk holds one boundary's content and a tiny script that puts it in place, and the last one carries the data. Write them all inside the mount element, in order:
+
+```python
+async def body():
+    yield HEAD + '<div id="app">'
+    async for chunk in render_to_stream(app(), url=path):
+        yield chunk
+    yield "</div>" + TAIL
+```
+
+[`Reveal`][wybthon.Reveal] ordering is respected. A stream can be used once: either iterate it or await it.
+
+## Status codes and headers
+
+A component can shape the HTTP response while it renders:
 
 ```python
 from wybthon import component, get_request_event, html, http_header, http_status
@@ -138,72 +163,29 @@ def NotFound():
 @component
 def Account():
     event = get_request_event()
-    user = event.locals.get("user") if event is not None else None
-    if user is None:
-        http_status(302)
-        http_header("location", "/login")
-        return html(t"<p>Redirecting...</p>")
+    user = event.locals.get("user") if event else None
     http_header("cache-control", "private, no-store")
     return html(t"<h1>Welcome back, {user}</h1>")
 ```
 
-`http_status` and `http_header` only act on the server; in the browser they do nothing, so the same component works on both sides. Declarations belong to the reactive scope that made them, as in Solid 2.0. When that scope is disposed before the response is committed (an [`Errored`](error-boundaries.md) boundary showing its fallback, a [`Show`][wybthon.Show] branch switching), the previous status or header is restored. If a component declares a cache header and then raises, the boundary's fallback replaces it and the header is withdrawn; the fallback can declare its own, such as `http_status(500)`.
+| Function | What it does |
+| --- | --- |
+| [`http_status(code)`][wybthon.http_status] | Sets the status. |
+| [`http_header(name, value)`][wybthon.http_header] | Sets a header. `append=True` adds a value instead of replacing it. |
+| [`set_cookie(name, value)`][wybthon.set_cookie] | Sets a cookie. |
+| [`get_request_event()`][wybthon.get_request_event] | The current request, or `None` in the browser. Its `locals` holds what your server or [middleware](full-stack.md#middleware) stored. |
 
-The head is committed when `render_to_string` returns, when an awaited `render_to_stream` finishes, or when a stream yields its first chunk. `event.response.committed` is then `True`, and later declarations are ignored. A streamed response's status and headers must therefore be declared by the shell, outside any `Loading` boundary that's still pending when the first chunk is ready. When streaming, take the first chunk from the stream, then read `event.response` to send the status line and headers before writing the chunk.
+In the browser, the first three do nothing, so the component works on both sides.
 
-The shell waits for async reads that no `Loading` boundary covers before it's sent, so data the shell reads directly can still shape the head. A [query](full-stack.md) that raises [`redirect(...)`][wybthon.redirect] there, such as a guard that sends signed-out users to `/login`, becomes the HTTP redirect, with its status and `location` header. A redirect raised later, inside a boundary that streams after the head was sent, is followed by a small script at the end of the stream instead.
+A status or header belongs to the part of the page that set it. If a component sets one and then fails, its `Errored` boundary shows the fallback and the setting is withdrawn. The fallback can set its own, such as `http_status(500)`.
 
-See the [`request`](../api/request.md) API reference.
+When you stream, headers go out before the first chunk. Set them in the page's shell, not inside a `Loading` boundary that may still be waiting. The shell itself waits for async data that's read outside any boundary.
 
-## Async data
-
-`render_to_stream` runs the tree in passes, whether you await it or iterate it. Each pass renders with the data resolved so far and waits for the async memos it started. A pass can start memos that only render once earlier data has arrived, so a chain of dependent requests resolves in as many passes as it has levels. The final pass renders with everything available, exactly as the browser will while hydrating.
-
-The browser starts each memo with the server's value instead of raising `NotReadyError`, so it neither shows a fallback nor fetches the data again. How a memo gets there depends on its shape:
-
-```python
-# Preferred: the memo returns a coroutine. While hydrating, Wybthon runs the
-# function to track user_id(), then discards the coroutine without running it.
-user = create_memo(lambda: fetch_user(user_id()))
-
-
-# An async def body's reads are only discoverable by running it, so it re-runs
-# quietly in the background after hydration, keeping the server value on screen.
-async def load_user():
-    return await fetch_user(user_id())
-
-
-user = create_memo(load_user)
-```
-
-Choose per memo where the data resolves with `ssr_source`:
-
-| `ssr_source` | On the server | While hydrating |
-| --- | --- | --- |
-| `"server"` (default) | Resolved and serialized | Uses the serialized value |
-| `"hybrid"` | Resolved and serialized | Uses the serialized value, then re-runs quietly |
-| `"client"` | Never runs; its boundary renders a fallback | Runs normally |
-
-```python
-recommendations = create_memo(lambda: fetch_recommendations(), ssr_source="client")
-```
-
-Serialized values use Wybthon's wire format, the same one server functions use: JSON plus tags for what JSON can't represent. Dataclasses, enums, dates and times, `Decimal`, `UUID`, `bytes`, tuples, sets, and dictionaries with non-string keys arrive as themselves rather than being dropped or flattened. A value the format can't encode (an open file, say) is skipped with a dev-mode warning, and the browser loads it itself.
-
-When an async memo fails on the server, the failure is serialized too. The browser raises it as a [`ServerError`][wybthon.ServerError] carrying the original type name and message, so an [`Errored`](error-boundaries.md) boundary shows the same fallback on both sides. Resetting the boundary runs the work again in the browser.
-
-`render_to_stream`'s `timeout` (30 seconds by default) bounds the total wait. Whatever hasn't resolved by then renders its fallback and loads in the browser.
-
-A memo that uses browser APIs can't run on the server. Use `ssr_source="client"`, or branch on [`is_server`][wybthon.is_server]:
-
-```python
-async def load_user():
-    if is_server():
-        return await database.users.get(user_id())
-    return await fetch_json(f"/api/users/{user_id()}")
-```
+A [query](full-stack.md#queries) in the shell can also raise [`redirect(...)`][wybthon.redirect], for example to send signed-out visitors to a login page. That becomes a real HTTP redirect. If it happens inside a boundary, after the headers are gone, the page is redirected by a script instead.
 
 ## Hydration
+
+The page that `wyb build` or `wyb serve` produces hydrates by itself. If you render into your own page and start the app yourself, call [`hydrate`][wybthon.hydrate] where you'd otherwise call `render`:
 
 ```python
 from wybthon import hydrate
@@ -211,76 +193,36 @@ from wybthon import hydrate
 hydrate(App(), "#app")
 ```
 
-The production bootstrap calls `hydrate` automatically when the page contains server state. `hydrate` mounts the tree exactly as [`render`][wybthon.render] would, except that each node *claims* the node the server already rendered instead of creating one. Event handlers, refs, and reactive bindings attach to the existing nodes, and the whole mount is still a single call into JavaScript.
+It runs your components once, as `render` does, but attaches to the elements that are already there.
 
-Templates need nothing special, and they hydrate as cheaply as they
-clone. The server writes a template instance in the layout its clone
-has: the template's markup, with each slot's content in front of a
-`<!--$-->` comment where the clone has the slot's placeholder (a text
-slot that shows text is just that text). The browser claims the whole
-instance with one command, registers its nodes as a clone would, and
-fills its slots the way a client render does, so hydrating a row of a
-table costs what rendering it does. A template the server can't write
-in that layout (one with raw text, a `select`, SVG, a spread, or inner
-HTML) expands into the same VNodes [`h`][wybthon.vnode.h] would build on
-both sides and is claimed node by node. Once hydration has committed,
-browser updates use the compiled path. See [Templates](templates.md).
+**Early input isn't lost.** In a built page, clicks, typing, and form submissions that happen before hydration are recorded, and then replayed once handlers are attached.
 
-Hydration never breaks the page. When a node doesn't match, the kernel creates the expected node in place, removes server nodes nobody claimed, and logs a console warning for the first few mismatches. `kernel.stats()["hydration_mismatches"]` counts them. A mismatch inside a `Loading` boundary stops at the boundary's end.
+**A mismatch isn't fatal.** Where the server's HTML differs from what the browser expects, Wybthon fixes that spot, removes leftovers, and logs a console warning for the first few. Mismatches make hydration slower, so it's worth fixing the cause. A `Loading` fallback that's still showing when hydration starts, as with `ssr_source="client"`, also logs these warnings, and is safe to ignore.
 
-Mismatches cost extra DOM work, so avoid them. Hydration assumes the browser's first render matches the server's:
+To act at the right moment:
 
-- Don't read the clock, random numbers, or browser-only state during render. Read them in an effect, or wrap the UI in [`client_only`][wybthon.client_only].
-- Use [`create_unique_id`][wybthon.create_unique_id] for `id` and `for` pairs. Ids created while rendering come from the component's position in the tree, so the server and browser agree.
-- Pass the same view, and for request-time rendering, the same URL the browser will show.
+- [`is_hydrating()`][wybthon.is_hydrating] is true while the page is being taken over. Use it to render exactly what the server did, then switch:
 
-```python
-from wybthon import client_only, html
-
-client_only(MapWidget(lat=lat, lng=lng), fallback=html(t"<p>Loading map...</p>"))
-```
-
-`client_only` renders its fallback on the server and while hydrating, then swaps in its children once hydration has committed.
-
-[`is_hydrating()`][wybthon.is_hydrating] is `True` only during the synchronous mount that `hydrate` performs. Use it to render what the server rendered, then switch to a browser-only value once the page is live:
-
-```python
-from wybthon import component, create_signal, html, is_hydrating, is_server, on_settled
+    ```python
+    from wybthon import component, create_signal, html, is_hydrating, is_server, on_settled
 
 
-@component
-def LocalTime():
-    initial = "" if is_server() or is_hydrating() else local_time()
-    time, set_time = create_signal(initial)
-    on_settled(lambda: set_time(local_time()))
-    return html(t"<span>{time()}</span>")
-```
+    @component
+    def LocalTime():
+        time, set_time = create_signal("" if is_server() or is_hydrating() else local_time())
 
-In a page that wasn't server-rendered, `is_hydrating()` is `False` and the component shows the time on its first render.
+        def show_time():
+            set_time(local_time())
 
-[`on_hydration_end(callback)`][wybthon.on_hydration_end] runs a callback once hydration is over. Registered while `hydrate` mounts, it runs after the hydrated page has committed; registered anywhere else (a page that wasn't server-rendered, or after hydration), it runs on the next tick. It reports that hydration has finished, not that it found no mismatches. It's Solid 2.0's `onHydrationEnd`. Use it for work that should wait until the page is interactive, such as starting analytics or removing a "loading" style the server rendered:
+        on_settled(show_time)
+        return html(t"<span>{time()}</span>")
+    ```
 
-```python
-from wybthon import component, html, is_server, on_hydration_end
+- [`on_hydration_end(callback)`][wybthon.on_hydration_end] runs a function once the page is interactive, such as one that starts analytics. If there's nothing to hydrate, it runs right away, on the next tick. Guard it with `is_server()`, because the component runs on the server, too.
 
+### Leaving parts static
 
-@component
-def Shell():
-    def ready():
-        from js import document
-
-        document.body.classList.remove("ssr")
-
-    if not is_server():
-        on_hydration_end(ready)
-    return html(t"<main>...</main>")
-```
-
-Guard browser-only work with `is_server()`, since the same component also renders on the server.
-
-### Static regions with `NoHydration`
-
-Some content never changes after the first paint: an article body, a footer, legal text. Wrap it in [`NoHydration`][wybthon.NoHydration] and the browser skips it while hydrating:
+An article body or a footer never changes, so there's no reason to spend time hydrating it. Wrap it in [`NoHydration`][wybthon.NoHydration]:
 
 ```python
 from wybthon import NoHydration, component, html
@@ -288,32 +230,20 @@ from wybthon import NoHydration, component, html
 
 @component
 def Post():
-    static = html(t"""
-      <article><p>A long, static article body...</p></article>
-      <footer><p>Copyright 2026</p></footer>
-    """)
-    return html(t"<div>{LikeButton()}{NoHydration(static)}</div>")
+    article = html(t"<article><h1>Title</h1><p>A long, static article...</p></article>")
+    return html(t"<div>{LikeButton()}{NoHydration(article)}</div>")
 ```
 
-On the server, `NoHydration(*children)` renders its children normally, between two marker comments. While hydrating, the kernel claims the whole marked region as is, with one command, and nothing inside it is mounted: no components run, no handlers attach, and it costs no Python work. The region never updates afterward, so don't put reactive content, event handlers, or refs inside it. In a page that wasn't server-rendered, the children render normally.
-
-[`Hydration(*children, id=None)`][wybthon.Hydration] is provided for parity with Solid 2.0, where it re-enables hydration for an island inside `NoHydration`. In Wybthon it renders its children unchanged: a `NoHydration` region stays static as a whole, so put interactive islands beside it rather than inside it.
-
-## What changes on the server
-
-- The server writes HTML directly instead of mounting a DOM (see [RFC 0006](../rfcs/0006-engine-v6.md)). Components run once, under the same owners as in the browser, so context, `Errored`, and `Loading` work as usual, and each expression in the markup is evaluated once. Nothing subscribes, so a write made while the page renders doesn't change markup already written.
-- `create_effect`, `create_tracked_effect`, `on_settled`, and `on_flush` don't run, and refs and event handlers aren't attached; the browser attaches them while hydrating.
-- [`Portal`](../api/portal.md) renders nothing. Its children mount in the browser after hydration.
-- The router reads the `url` passed to the render function, and `navigate` does nothing. A URL no route matches renders nothing and sets status 404; add a `Route("*404", NotFound)` catch-all to render a page instead.
-- `lazy` components import their modules directly; chunks are only fetched in the browser.
-
-## Input before hydration
-
-The production bootstrap records clicks, input, changes, key presses, and form submissions that happen before hydration. It prevents submissions from navigating away, and once the page is hydrated it replays the recorded events through the normal delegated handlers. A value typed into an input before hydration is restored before its events replay.
+The browser keeps that HTML as it is and runs none of its components. Nothing inside can react or handle events, so put interactive parts next to it rather than in it. On a page that wasn't server-rendered, the content renders as usual.
 
 ## Limitations
 
-- Derived and projected stores with async bodies (`create_store(fn)` and `create_projection`) aren't serialized yet; they load in the browser after hydration.
-- `lazy` components that load a chunk render their `Loading` fallback while hydrating unless the chunk was preloaded.
+- A derived store or projection with an async body loads in the browser after hydration. Its data isn't sent with the page.
+- A `lazy` component in a [separate chunk](../guides/deployment.md#explicit-lazy-chunks) shows its `Loading` fallback while hydrating, unless the chunk was preloaded.
 
-See [RFC 0001](../rfcs/0001-server-rendering-and-hydration.md) for the design and its tradeoffs, and [RFC 0006](../rfcs/0006-engine-v6.md) for the string renderer.
+## Next steps
+
+- Read [Full-stack apps](full-stack.md) to render on each request and call the server from your components.
+- Read [Async and loading](async-loading.md) for the boundaries that streaming builds on.
+- Read [Deployment](../guides/deployment.md) to publish a prerendered site.
+- Browse the [`wybthon.server`](../api/server.md) API reference.

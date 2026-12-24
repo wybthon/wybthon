@@ -1,147 +1,130 @@
-### wybthon.reactivity
+---
+description: "API reference for wybthon.reactivity: signals, memos, effects, async helpers, actions, ownership, list mapping, and props helpers."
+---
 
-::: wybthon.reactivity
+# `wybthon.reactivity` { #wybthon.reactivity }
 
-#### What's in this module
+Signals, memos, effects, and everything built from them. Nothing here touches the DOM, so it runs the same in CPython and in the browser. To learn the ideas, start with [Reactivity](../concepts/reactivity.md); to choose a tool, see [Primitives](../concepts/primitives.md).
 
-`wybthon.reactivity` is the pure-Python reactive graph: signals, memos,
-effects, ownership, the scheduler, async computations, actions, and the
-props helpers that components use. Nothing here touches the
-DOM, so everything works in CPython as well as Pyodide. Import from
-`wybthon` in application code; the `_core`, `_primitives`, `_actions`,
-`_list`, and `_props` submodules are implementation detail.
-
-Three rules shape every API here. Writes are **staged**: a setter records
-a value, and reads keep returning the committed value until the next
-flush (a microtask, the end of an event handler, or an explicit
-[`flush`][wybthon.flush]). Effects are **deferred**: `create_effect`
-runs for the first time on the next flush, after the DOM has been
-committed, not at creation. Async work runs in **transitions**: when a
-change makes an async memo recompute, the UI that depends on the change
-holds on the old state until the new value lands, and an
-[`action`][wybthon.action]'s writes reveal together when it settles.
-
-#### Typed core
-
-| Name | Description |
-| --- | --- |
-| [`Accessor`][wybthon.Accessor] | Zero-arg callable returning a reactive value; `.peek()` reads untracked. |
-| [`Setter`][wybthon.Setter] | Protocol for the write half of a signal; accepts a value or an updater. |
-| [`Signal`][wybthon.Signal] | Mutable container behind `create_signal`; the getter is a `Signal`. |
-| [`Memo`][wybthon.Memo] | Read-only derived value returned by `create_memo`. |
-| [`Children`][wybthon.Children] | The annotation for a component's `children` parameter (`children: Children = None`); an alias of `Any`, for documentation. |
-| [`ChildrenAccessor`][wybthon.ChildrenAccessor] | What `resolve_children()` returns: call it for one child or a list, or `.to_array()` for a list. |
-| [`Owner`][wybthon.reactivity.Owner] | Ownership scope; disposing it disposes children and runs cleanups. |
-| [`Computation`][wybthon.reactivity.Computation] | Tracked function node behind memos and effects; `.dispose()` stops it. Import from `wybthon.reactivity`. |
-| [`Action`][wybthon.Action] | Wrapped mutation returned by `action`; `.pending` is a tracked accessor. |
-| [`Transition`][wybthon.reactivity.Transition] | The open transaction holding in-flight changes (exposed for tooling; no public methods). Import from `wybthon.reactivity`. |
-| [`NotReadyError`][wybthon.NotReadyError] | Raised when reading an async computation that has no value yet. |
-| [`ServerError`][wybthon.ServerError] | An async memo failed on the server; raised again on the client while hydrating. |
-| [`WriteInScopeError`][wybthon.WriteInScopeError] | Raised in dev mode when a signal or store is written inside a tracking scope. |
-
-#### Primitives
-
-| Name | Description |
-| --- | --- |
-| [`create_signal`][wybthon.create_signal] | `(getter, setter)` pair; `equals=` policy; function form makes a writable derived signal. |
-| [`create_memo`][wybthon.create_memo] | Glitch-free derived value, eager initially unless `lazy=True`; `async def` bodies become async computations; `loading_value=` serves a value before the first run lands. |
-| [`create_deferred`][wybthon.create_deferred] | An async memo that, after its first value, never holds the rest of the UI: readers keep the last value while a refetch runs. Same options as `create_memo`. |
-| [`create_effect`][wybthon.create_effect] | Side effect after DOM commit; requires tracked `compute` and untracked `apply`. |
-| [`create_tracked_effect`][wybthon.create_tracked_effect] | Explicit combined tracking and side-effect callback. |
-| [`create_render_effect`][wybthon.create_render_effect] | `create_render_effect(compute, apply)`: effect in the render phase, before the DOM commit; first run is immediate. `apply` is required. |
-| [`create_reaction`][wybthon.reactivity.create_reaction] | `create_reaction(effect, *, error=None)` returns `track(fn)`: the first change to what `fn` read runs `effect` once. |
-| [`on_settled`][wybthon.on_settled] | Run once after the flush that mounted the component; may return a cleanup. |
-| [`on_flush`][wybthon.on_flush] | Run once right after the pending flush commits, before paint, without waiting for async work; a write it makes is an update of its own. |
-| [`on_cleanup`][wybthon.on_cleanup] | Register a cleanup on the active scope. |
-| [`create_root`][wybthon.create_root] | Owned root; `fn(dispose)`, with explicit `detached=True` for independence. |
-| [`is_disposed`][wybthon.is_disposed] | Whether an owner has been disposed. For a scope to run code under, use `create_root` with `get_owner` and `run_with_owner`. |
-| [`flush`][wybthon.flush] | Apply staged writes, run dirty effects, commit the DOM now. |
-| [`untrack`][wybthon.untrack] | Run a function without tracking its reads. |
-| [`get_owner`][wybthon.get_owner], [`run_with_owner`][wybthon.run_with_owner] | Capture the owner before an `await` and restore it after. |
-| [`get_observer`][wybthon.reactivity.get_observer] | The computation currently tracking reads, or `None`. |
-| [`is_pending`][wybthon.is_pending] | Tracked probe: `True` while what `fn` reads is held by a transition, recomputing, declared with `affects`, or optimistically overridden. |
-| [`latest`][wybthon.latest] | Evaluate against the newest state: held values return the value being computed; not-ready reads return the stale value or `None`. |
-| [`refresh`][wybthon.refresh] | Quietly recompute a memo or derived store; returns an awaitable. Inside an action, lands with the action. |
-| [`resolve`][wybthon.resolve] | Awaitable for the next settled value of an expression. |
-| [`from_source`][wybthon.from_source] | Adapt a push source (a `subscribe(next, error, complete)` function, an observable, or an async iterable) into the stream an async memo consumes: `create_memo(lambda: from_source(src))` holds its latest value. |
-| [`action`][wybthon.action] | Wrap a mutation in a transaction: its writes reveal together when it settles. |
-| [`create_optimistic`][wybthon.create_optimistic] | Value override that reveals now and reverts when the action settles. |
-| [`affects`][wybthon.affects] | Inside an action, mark values as pending before they're written. |
-| [`until`][wybthon.until] | Awaitable for a predicate to become truthy on the authoritative (non-optimistic) view; `timeout=` raises the built-in `TimeoutError`. |
-| [`prop`][wybthon.prop] | `prop(default_factory=...)`: a parameter default created once per component instance, like `dataclasses.field`'s. An ordinary default (`step: int = 1`) needs no `prop()`. |
-| [`merge`][wybthon.merge], [`omit`][wybthon.omit] | Reactive views over dicts, a component's `**rest` view, or other views (later sources win; drop keys, or keys matching a predicate). `view.title` reads the tracked value; spread a view onto an element to bind every key. |
-| [`is_static`][wybthon.is_static] | `is_static(param)` inside a component, or `is_static(view, key)`: whether the parent passed a plain value rather than an expression, so a component can take a cheaper path. Reads nothing. |
-| [`resolve_children`][wybthon.resolve_children] | `resolve_children(lambda: children)`: a memoized `ChildrenAccessor` that resolves nested accessors, flattens lists, and drops `None` and booleans. |
-| [`flatten`][wybthon.flatten] | The unmemoized form of `resolve_children`: resolve a children value to the list it renders. |
-| [`map_array`][wybthon.reactivity.map_array] | Reactive value mapping with per-row scopes and an optional `fallback`; DOM lists use `For`'s native regions. |
-| [`repeat`][wybthon.reactivity.repeat] | `repeat(count, fn, *, start=0, fallback=None)`: reactive mapping over a range of indices. |
-| [`create_unique_id`][wybthon.create_unique_id] | Process-unique id string for `id`/`for` pairs. |
-| [`is_accessor`][wybthon.reactivity.is_accessor] | `True` for an `Accessor` or a zero-arg function. |
-| [`is_equal`][wybthon.is_equal] | The default equality of signals, memos, and stores: identity, then `==`. |
-| [`is_server`][wybthon.is_server] | `True` while a server render is in progress. |
-
-#### Idioms
+Import these names from `wybthon`, except the ones marked †, which you import from `wybthon.reactivity`.
 
 ```python
 from wybthon import create_effect, create_memo, create_signal, flush
 
 count, set_count = create_signal(0)
 doubled = create_memo(lambda: count() * 2)
-
-create_effect(doubled, lambda value, prev: print(prev, "->", value))
+create_effect(doubled, lambda value, previous: print(previous, "->", value))
 
 set_count(lambda n: n + 1)
 count()  # 0: the write is staged
-flush()  # commits the write, runs the effect: prints "None -> 2"
+flush()  # prints "None -> 2"
 count()  # 1
 ```
 
-Async data is an ordinary memo with an `async def` body. Reads before
-the first value raise `NotReadyError`, which the nearest
-[`Loading`][wybthon.Loading] boundary turns into fallback UI; later
-recomputes open a transition that holds the dependent UI on the old
-state until the new value lands.
+## State and effects
 
-```python
-from wybthon import action, create_memo, create_optimistic, html, is_pending, refresh
+| Name | Description |
+| --- | --- |
+| [`create_signal`][wybthon.create_signal] | A `(getter, setter)` pair. Pass a function for a writable value that follows others. |
+| [`create_memo`][wybthon.create_memo] | A cached derived value. With an `async def` function, a value that loads. |
+| [`create_deferred`][wybthon.create_deferred] | An async memo that doesn't hold the rest of the page when it loads again. |
+| [`create_effect`][wybthon.create_effect] | `create_effect(compute, apply)`: a side effect that runs after the page updates. |
+| [`create_tracked_effect`][wybthon.create_tracked_effect] | An effect with a single function that both tracks and acts. |
+| [`create_render_effect`][wybthon.create_render_effect] | An effect that runs before the DOM commit; for rendering primitives. |
+| [`create_reaction`][wybthon.reactivity.create_reaction] † | `create_reaction(effect)` returns `track(fn)`: the next change to what `fn` read runs `effect` once. |
+| [`untrack`][wybthon.untrack] | Read without subscribing: `untrack(fn)`, or `with untrack():`. |
+| [`flush`][wybthon.flush] | Apply staged writes, update the page, and run effects now. |
 
+## Lifecycle and ownership
 
-async def load_likes():
-    return await fetch_like_count()
+| Name | Description |
+| --- | --- |
+| [`on_settled`][wybthon.on_settled] | Run once after the component mounts. May return a cleanup. |
+| [`on_cleanup`][wybthon.on_cleanup] | Run when the current scope is disposed or runs again. |
+| [`on_flush`][wybthon.on_flush] | From an event handler, run once right after the pending update reaches the page. |
+| [`create_root`][wybthon.create_root] | A scope you dispose yourself; `detached=True` makes it independent of the current one. |
+| [`get_owner`][wybthon.get_owner], [`run_with_owner`][wybthon.run_with_owner] | Capture the current scope, and run a function in it later. |
+| [`is_disposed`][wybthon.is_disposed] | Whether a scope has been disposed. |
+| [`get_observer`][wybthon.reactivity.get_observer] † | The computation that's tracking reads now, or `None`. |
+| [`is_server`][wybthon.is_server] | Whether a server render is in progress. |
 
+## Async data
 
-likes = create_memo(load_likes)
-shown, set_shown = create_optimistic(likes)
+| Name | Description |
+| --- | --- |
+| [`is_pending`][wybthon.is_pending] | Whether a change to what `fn` reads is in flight. `False` during a first load and a quiet refresh. |
+| [`latest`][wybthon.latest] | Read the newest state, ahead of a transition. `None` for data that has never loaded. |
+| [`resolve`][wybthon.resolve] | Await the settled value of an expression. |
+| [`refresh`][wybthon.refresh] | Run a memo or a derived store again, quietly. Returns an awaitable. |
+| [`from_source`][wybthon.from_source] | Turn a subscribe function, an observable, or an async iterable into a stream for a memo. |
 
+## Actions
 
-@action
-async def like():
-    set_shown(lambda n: (n or 0) + 1)
-    await api_like()
-    await refresh(likes)
+| Name | Description |
+| --- | --- |
+| [`action`][wybthon.action] | Wrap a function that saves something. Its writes appear together when it ends. |
+| [`create_optimistic`][wybthon.create_optimistic] | A value whose writes show at once and are removed when the action ends. |
+| [`affects`][wybthon.affects] | In an action, mark values as pending before they're written. |
+| [`until`][wybthon.until] | Await a condition on real data, ignoring optimistic edits. `timeout=` raises `TimeoutError`. |
 
+For optimistic lists and nested data, see [`create_optimistic_store`][wybthon.create_optimistic_store] in [`wybthon.store`](store.md).
 
-def on_like():
-    like()
+## Lists
 
+| Name | Description |
+| --- | --- |
+| [`map_array`][wybthon.reactivity.map_array] † | Map a reactive list to values, with one scope per row. In markup, use [`For`][wybthon.For]. |
+| [`repeat`][wybthon.reactivity.repeat] † | The same for a range of numbers. In markup, use [`Repeat`][wybthon.Repeat]. |
 
-view = html(t"""
-  <p>
-    {shown()} likes <span>{"Refreshing..." if is_pending(likes) else ""}</span>
-    <button onclick={on_like}>Like</button>
-  </p>
-""")
-```
+## Props and children
 
-Internally, two module globals (the active owner and the active
-observer) drive tracking and ownership; `get_owner()` and
-`get_observer()` expose them read-only.
+| Name | Description |
+| --- | --- |
+| [`prop`][wybthon.prop] | `prop(default_factory=list)`: a mutable default, created once per component instance. |
+| [`merge`][wybthon.merge] | Combine dicts and views into one reactive view. Later sources win. |
+| [`omit`][wybthon.omit] | A view without some keys, or without those a function picks. |
+| [`is_static`][wybthon.is_static] | Whether the parent passed a plain value instead of an expression. |
+| [`resolve_children`][wybthon.resolve_children] | Resolve, flatten, and cache a `children` prop. |
+| [`flatten`][wybthon.flatten] | The same, uncached. |
 
-#### See also
+## Utilities
+
+| Name | Description |
+| --- | --- |
+| [`create_unique_id`][wybthon.create_unique_id] | An id for `id` and `for` pairs, the same on the server and in the browser. |
+| [`is_accessor`][wybthon.reactivity.is_accessor] † | `True` for an accessor or a function without parameters. |
+| [`is_equal`][wybthon.is_equal] | The default comparison: identity, then `==`. |
+
+## Types
+
+| Name | Description |
+| --- | --- |
+| [`Accessor[T]`][wybthon.Accessor] | A callable that returns a reactive value. Has `.peek()`. Signals and memos are accessors. |
+| [`Setter[T]`][wybthon.Setter] | The write half of a signal: takes a value or an updater function. |
+| [`Signal[T]`][wybthon.Signal] | The accessor `create_signal` returns. |
+| [`Memo[T]`][wybthon.Memo] | The accessor `create_memo` returns. |
+| [`Action`][wybthon.Action] | What `action` returns. `.pending` is an accessor. |
+| [`Children`][wybthon.Children] | The annotation for a `children` parameter. |
+| [`ChildrenAccessor`][wybthon.ChildrenAccessor] | What `resolve_children` returns. `.to_array()` always gives a list. |
+| [`Owner`][wybthon.reactivity.Owner] † | A scope in the ownership tree. `.dispose()` tears it down. |
+| [`Computation`][wybthon.reactivity.Computation] † | The node behind memos and effects, returned by `create_effect`. |
+| [`Transition`][wybthon.reactivity.Transition] † | A group of changes held until their data arrives. For tooling. |
+
+## Exceptions
+
+| Name | Raised when |
+| --- | --- |
+| [`NotReadyError`][wybthon.NotReadyError] | An async value is read before its first value. [`Loading`][wybthon.Loading] handles it. |
+| [`WriteInScopeError`][wybthon.WriteInScopeError] | In dev mode, a signal or store is written in a memo, a template expression, or an effect's compute function. |
+| [`ServerError`][wybthon.ServerError] | An async memo failed on the server, and the browser is adopting that page. |
+
+## Reference
+
+::: wybthon.reactivity
+
+## Next steps
 
 - [Concepts: Reactivity](../concepts/reactivity.md)
-- [Concepts: Primitives](../concepts/primitives.md)
-- [Concepts: Lifecycle and ownership](../concepts/lifecycle.md)
 - [Concepts: Async and loading](../concepts/async-loading.md)
-- [Guides: Testing](../guides/testing.md) (driving flushes in CPython)
-- [Guides: Typing](../guides/typing.md)
+- [`wybthon.store`](store.md): nested state
+- [Guides: Testing](../guides/testing.md#test-state-without-a-page)

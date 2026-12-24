@@ -1,0 +1,16 @@
+{% if (page.previous_page or page.next_page) and "footer" not in (page.meta.hide or []) %}
+  <nav class="wyb-pager" aria-label="Previous and next pages" data-search-exclude>
+    {% if page.previous_page and not page.previous_page.is_homepage %}
+      <a href="{{ page.previous_page.url | url }}" rel="prev">
+        <span class="wyb-pager__label">Previous</span>
+        <span class="wyb-pager__title">{{ page.previous_page.title }}</span>
+      </a>
+    {% endif %}
+    {% if page.next_page %}
+      <a class="wyb-pager__next" href="{{ page.next_page.url | url }}" rel="next">
+        <span class="wyb-pager__label">Next</span>
+        <span class="wyb-pager__title">{{ page.next_page.title }}</span>
+      </a>
+    {% endif %}
+  </nav>
+{% endif %}

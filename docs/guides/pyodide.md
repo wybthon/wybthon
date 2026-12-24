@@ -1,40 +1,160 @@
+---
+description: Work with Pyodide from Wybthon, including browser APIs, JavaScript interop, async code, PyPI packages, and lazy loading.
+---
+
 # Pyodide
 
-Wybthon runs in the browser through [Pyodide](https://pyodide.org/), a CPython distribution compiled to WebAssembly. Most of the framework is plain Python; Pyodide-specific concerns surface only at the boundaries: module loading, async and event-loop integration, and JS interop.
+Wybthon runs in the browser on [Pyodide](https://pyodide.org/), which is CPython compiled to WebAssembly. A project created by `wyb init` loads it for you, at a pinned version, so most components never mention it. This page covers the places where it shows: browser APIs, async code, packages, and running Wybthon without the `wyb` tools.
 
-## The basics
+## Use browser APIs
 
-- Wybthon requires Python 3.14, so in the browser it needs Pyodide 314 or newer. `wyb init` pins Pyodide 314.0.6, the version the framework's own browser test suite runs on.
-- `wyb build` packages Wybthon and your application into archives that its generated bootstrap loads, so a project doesn't install Wybthon at runtime. Templates are compiled at build time, so the browser never parses one. See [Deployment](deployment.md).
-- Use [`micropip`](https://micropip.pyodide.org/) to install other Python packages from PyPI at runtime, or list them under `packages` and `wheels` in `wybthon.toml`.
-- Bridge to the browser with the [`js` module](https://pyodide.org/en/stable/usage/api/python-api/ffi.html#module-js) and [`pyodide.ffi`](https://pyodide.org/en/stable/usage/api/python-api/ffi.html). Wybthon doesn't re-export `js`; import it yourself where you need it.
-
-A project's entry function returns the root view, and the generated bootstrap renders it into the mount element (or hydrates it when the page was prerendered):
+Pyodide's `js` module holds the page's global scope, such as `window`, `document`, `fetch`, and `localStorage`. Import it inside the function that uses it:
 
 ```python
 from wybthon import component, create_signal, html
 
 
 @component
-def App():
-    count, set_count = create_signal(0)
+def CopyLink():
+    copied, set_copied = create_signal(False)
 
-    def increment():
-        set_count(lambda n: n + 1)
+    async def copy():
+        from js import navigator, window
 
-    return html(t"""
-      <div>
-        <h1>My Wybthon app</h1>
-        <button onclick={increment}>Count: {count()}</button>
-      </div>
-    """)
+        await navigator.clipboard.writeText(window.location.href)
+        set_copied(True)
 
-
-def app():
-    return App()
+    return html(t"<button onclick={copy}>{'Copied' if copied() else 'Copy link'}</button>")
 ```
 
-Outside a project, install Wybthon with `micropip` and render yourself. `import wybthon` installs an import hook that compiles the templates in every module imported after it, so keep components in a module and import them:
+A module that imports `js` at the top can't be imported in ordinary Python, which is where your tests run and where pages are prerendered. An import inside a function runs only when the function does.
+
+You can `await` a JavaScript promise directly. Values that aren't strings, numbers, or booleans arrive as proxies, so convert them:
+
+| To convert | Use |
+| --- | --- |
+| A JavaScript object or array to Python | `value.to_py()` |
+| A Python dict or list to JavaScript | `pyodide.ffi.to_js(value, dict_converter=Object.fromEntries)`, with `Object` from `js` |
+| JSON text | `json.dumps` and `json.loads` in Python, with no conversion |
+
+## Fetch data
+
+Put the request in an async [`create_memo`][wybthon.create_memo]. [`Loading`][wybthon.Loading] shows a fallback until the data arrives, and [`Errored`][wybthon.Errored] catches a failure. When `user_id` changes, the request runs again:
+
+```python
+from wybthon import Loading, component, create_memo, html
+
+
+@component
+def User(user_id: str):
+    async def load():
+        from js import fetch
+
+        response = await fetch(f"/api/users/{user_id}")
+        if not response.ok:
+            raise RuntimeError(f"The server answered {response.status}.")
+        return (await response.json()).to_py()
+
+    user = create_memo(load)
+    return Loading(html(t"<h2>{user()['name']}</h2>"), fallback=html(t"<p>Loading...</p>"))
+```
+
+See [Async and loading](../concepts/async-loading.md) for refreshing, transitions, and errors.
+
+## Listen from JavaScript
+
+Handlers in templates need no conversion. When you pass a Python function to a JavaScript API that keeps it, such as `addEventListener` or `setInterval`, wrap it in `create_proxy`, and destroy the proxy when the component goes away:
+
+```python
+from wybthon import component, create_signal, html, on_settled
+
+
+@component
+def ConnectionStatus():
+    online, set_online = create_signal(True)
+
+    def listen():
+        from js import navigator, window
+        from pyodide.ffi import create_proxy
+
+        def update(event=None):
+            set_online(navigator.onLine)
+
+        update()
+        proxy = create_proxy(update)
+        window.addEventListener("online", proxy)
+        window.addEventListener("offline", proxy)
+
+        def stop():
+            window.removeEventListener("online", proxy)
+            window.removeEventListener("offline", proxy)
+            proxy.destroy()
+
+        return stop
+
+    on_settled(listen)
+    return html(t"<p>{'Online' if online() else 'Offline'}</p>")
+```
+
+[`on_settled`][wybthon.on_settled] runs `listen` once the component is on the page, and runs the function it returns when the component is removed. For repeated work, an `asyncio` task is often easier than `setInterval`; the [stopwatch example](authoring-patterns.md) shows one.
+
+To call a method on an element, use a [`Ref`][wybthon.Ref]. Its `current` is an [`Element`][wybthon.Element], whose `.element` is the DOM node itself.
+
+## Know the event loop
+
+Your code runs on the page's main thread, in one event loop shared with the browser:
+
+- **There are no threads.** While Python computes, the page can't scroll or respond. Split long work into slices with [`map_cooperative`][wybthon.scheduling.map_cooperative], or call `await asyncio.sleep(0)` now and then.
+- **`asyncio` works.** `sleep`, `gather`, and `create_task` behave as usual. `asyncio.run` doesn't, because the loop is already running.
+- **Updates are batched.** Signal writes apply when the event handler finishes or, in other code, in the next microtask. You rarely need [`flush`][wybthon.flush].
+
+## Add packages
+
+Names listed under `packages` or `wheels` in `wybthon.toml` are installed before the app starts. See [Packages](deployment.md#packages).
+
+To keep the start fast, install a large package when it's first needed. The loader you give to [`lazy`][wybthon.lazy] can be async:
+
+```python
+from wybthon import Loading, component, html, lazy
+
+
+async def load_plot():
+    import micropip
+
+    await micropip.install("matplotlib")
+    from app.plot import Plot  # imports matplotlib
+
+    return Plot
+
+
+Plot = lazy(load_plot)
+
+
+@component
+def Report():
+    return Loading(html(t"<{Plot} />"), fallback=html(t"<p>Loading the chart...</p>"))
+```
+
+Pure Python packages and [the ones Pyodide builds](https://pyodide.org/en/stable/usage/packages-in-pyodide.html) work. A package with compiled code that hasn't been built for WebAssembly doesn't.
+
+## Load your own code later
+
+[`lazy`][wybthon.lazy] also delays importing one of your modules. Give it the module's path and, optionally, the component's name:
+
+```python
+from wybthon import lazy
+from wybthon.router import Route, create_router
+
+About = lazy(lambda: ("app.about.page", "Page"))
+
+router = create_router([Route("/about", About)])
+```
+
+The router starts loading `About` when the pointer rests on a link to its route, or the link gets focus. Without a name, `lazy` uses the module's `Page` or `default`. To delay the download as well as the import, put the module in [a chunk](deployment.md#explicit-lazy-chunks).
+
+## Without a project
+
+`wyb dev` and `wyb build` compile your templates and start the app. In a page that you set up yourself, or a Pyodide notebook, install Wybthon and render from Python:
 
 ```python
 import micropip
@@ -43,108 +163,17 @@ await micropip.install("wybthon")
 
 from wybthon import render
 
-from app.main import App  # compiled by the import hook as it's imported
+from my_app import App  # imported after wybthon, so its templates are compiled
 
 render(App(), "#app")
 ```
 
-Code typed straight into a Pyodide console or passed to `runPython` isn't compiled. A template there whose dynamic expressions (`{count() * 2}`) were evaluated only once raises [`TemplateError`][wybthon.TemplateError] in dev mode rather than silently never updating; see [The compiler](../concepts/compiler.md).
+Keep components in a module, as here. Importing Wybthon installs a hook that compiles the modules imported after it, but code passed straight to `runPython` or typed into a console isn't compiled. In dev mode, such a template raises [`TemplateError`][wybthon.TemplateError] when it can't stay up to date.
 
-## The Pyodide event loop
-
-Pyodide ships with a single-threaded event loop integrated with the browser's microtask queue. A few practical implications:
-
-- **There are no native threads in WebAssembly.** Anything that blocks the main thread freezes the page. Prefer async APIs (`asyncio.sleep`, `await fetch(...)`) over busy loops.
-- **Use `asyncio` for cooperative concurrency.** `asyncio.create_task`, `asyncio.gather`, and `asyncio.sleep` work as you'd expect.
-- **`await` JavaScript promises directly.** Pyodide adapts Python coroutines to JS Promises and vice versa. From Python you can `await fetch(...)`; from JavaScript you can `await pyodide.runPythonAsync(...)`.
-- **Wybthon flushes on microtasks.** Signal writes are staged and applied on the next microtask (`queueMicrotask`) and at the end of every event handler. You never call [`flush`][wybthon.flush] in browser code; it exists for tests and scripts without an event loop.
-- **Long computations should yield.** If you have a slow synchronous routine, break it up with `await asyncio.sleep(0)` inside an async memo or action, or move it to a Pyodide [web worker](https://pyodide.org/en/stable/usage/webworker.html) (advanced; outside the scope of this guide).
-
-```python
-from js import fetch
-
-from wybthon import create_memo
-
-
-async def fetch_user() -> dict:
-    response = await fetch("/api/users/u-1")
-    if not response.ok:
-        raise RuntimeError(f"HTTP {response.status}")
-    return (await response.json()).to_py()
-
-
-user = create_memo(fetch_user)
-```
-
-Async memos and [`action`][wybthon.action]s integrate with Pyodide's event loop automatically: `await` inside them runs on the same loop as the browser's microtask queue, so awaiting `fetch(...)` or any JS promise just works. [`create_memo`][wybthon.create_memo] with an `async def` body raises [`NotReadyError`][wybthon.NotReadyError] on reads before the first value (which [`Loading`][wybthon.Loading] boundaries catch to show fallbacks) and runs later recomputes as transitions that hold the dependent UI until the new value lands. Use [`is_pending`][wybthon.is_pending] and [`latest`][wybthon.latest] to observe in-flight state, [`resolve`][wybthon.resolve] to await the next settled value, and [`refresh`][wybthon.refresh] to recompute quietly.
-
-## JavaScript interop tips
-
-- Convert Python collections to JS objects with `pyodide.ffi.to_js(...)` when calling JS APIs that expect plain objects (for example `JSON.stringify` or `fetch` request bodies).
-- Convert JS objects to Python with `.to_py()`; most JS values returned by `await` calls have this method.
-- Wrap Python callbacks in `create_proxy` when handing them to JS APIs that keep them (`setInterval`, `addEventListener`). Wybthon already does this internally for its delegated event handlers and its `popstate` listener. Destroy the proxy in a cleanup:
-
-```python
-from wybthon import component, create_signal, html, on_settled
-
-
-@component
-def Clock():
-    now, set_now = create_signal("")
-
-    def start():
-        from js import Date, clearInterval, setInterval
-        from pyodide.ffi import create_proxy
-
-        proxy = create_proxy(lambda: set_now(Date().toLocaleTimeString()))
-        handle = setInterval(proxy, 1000)
-        return lambda: (clearInterval(handle), proxy.destroy())
-
-    on_settled(start)
-    return html(t"<div>{now()}</div>")
-```
-
-- For imperative DOM work, [`Ref`][wybthon.Ref] gives you an [`Element`][wybthon.Element] whose `.element` is the raw node. Event handlers receive a [`DomEvent`][wybthon.DomEvent] built from a payload (no bridge crossing to read `e.target.value`); `e.raw` is the native event when you need it.
-
-## Lazy imports and module loading
-
-[`lazy`][wybthon.lazy] uses Python's regular import system, so the only requirement is that the target module is reachable on `sys.path` at import time:
-
-- In a `wyb build` project, the application archive is unpacked before your entry runs, so imports like `"app.about.page"` resolve. Modules in an explicit `[chunks]` group are fetched the first time a lazy component in that chunk renders; see [Deployment](deployment.md#explicit-lazy-chunks).
-- For third-party packages, use an async loader that `await`s `micropip.install(...)` before importing.
-- Python imports are synchronous, but fetching files into the Pyodide filesystem is asynchronous on the JS side. Copy or preload modules before invoking lazy loaders, or call the lazy component's `.preload()` method on user intent to warm the import. The router does this for a lazy route component when a link to its route is hovered or focused.
-- Attribute resolution defaults to `Page`, then `default`, then the first callable export; otherwise pass the export name explicitly.
-
-```python
-from wybthon import lazy
-from wybthon.router import Route, create_router
-
-About = lazy(lambda: ("app.about.page", "Page"))
-
-
-async def load_charts():
-    import micropip
-
-    await micropip.install("app-charts")
-    import app_charts
-
-    return app_charts.Chart
-
-
-Chart = lazy(load_charts)
-
-# Hovering <a href="/about"> preloads About; call Chart.preload() for other intents.
-router = create_router([Route("/about", About), Route("/chart", Chart)])
-```
-
-## Dev mode
-
-On a first visit, Pyodide takes most of a second to load and initialize; later visits restore a [boot snapshot](deployment.md#boot-snapshots) and start in about a tenth of that. [Server rendering](../concepts/server-rendering.md) shows prerendered HTML during that time, and the page hydrates once Python is ready.
-
-Wybthon's dev-mode diagnostics (prop validation, write-in-scope errors, and warnings) are on by default, and `wyb dev` keeps them on. Production builds from `wyb build` call [`set_dev_mode(False)`][wybthon.set_dev_mode] before the application imports, so you don't need to. Outside a project build, call it yourself at startup. [`is_dev_mode()`][wybthon.is_dev_mode] reads the current mode.
+Wybthon needs Python 3.14, so it needs Pyodide 314 or later. Dev mode starts on. For a public page, turn it off with [`set_dev_mode(False)`][wybthon.set_dev_mode] before importing your app; `wyb build` does that for you.
 
 ## Next steps
 
-- Browse the [dev server guide](dev-server.md) for hot-reload tips.
-- Read [Async and Loading](../concepts/async-loading.md) for end-to-end async UI patterns.
-- See the [Deployment guide](deployment.md) for hosting a Pyodide app.
+- Learn how async values work: [Async and loading](../concepts/async-loading.md).
+- See why the first visit is slower than the next: [Deployment](deployment.md#boot-snapshots).
+- Run the same components in Python: [Server rendering](../concepts/server-rendering.md) and [Testing](testing.md).

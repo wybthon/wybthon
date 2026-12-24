@@ -1,25 +1,114 @@
+---
+description: Complete Wybthon programs you can run and edit in the page, from a counter to a game of Snake.
+---
+
 # Examples
 
-Walk through focused examples of the framework's core features. Every example writes its markup as [`html`][wybthon.html] templates, which Wybthon's compiler prepares when the module is imported or built (see [Templates](concepts/templates.md)). Each page is a complete module you can drop into a `wybthon.toml` project (or render in a test with [`wybthon.testing`](api/testing.md)) and an explanation of the patterns it demonstrates.
+Each example is one complete program. Run it on its page, or open it in the [playground](playground.md) and change it.
 
-| Example | What it shows |
-| --- | --- |
-| [Counter](examples/counter.md) | Signals, memos, [`html`][wybthon.html] templates whose dynamic expressions become reactive holes, and typed props with defaults, declared as parameters. |
-| [Async fetch](examples/fetch.md) | Async [`create_memo`][wybthon.create_memo] with a [`Loading`][wybthon.Loading] boundary, refetching, and [`is_pending`][wybthon.is_pending]. |
-| [Forms](examples/forms.md) | [`form_state`][wybthon.forms.form_state], bindings, validation, and accessibility helpers from `wybthon.forms`. |
-| [Error handling](examples/errors.md) | Recovering from render and async errors with [`Errored`][wybthon.Errored] and its `err` accessor. |
-| [Router](examples/router.md) | [`create_router`][wybthon.router.create_router], [`Route`][wybthon.router.Route], layouts, [`use_link_state`][wybthon.router.use_link_state], route props declared as parameters, and lazy routes. |
-| [Authoring patterns](examples/authoring-patterns.md) | Component tags and composition with `children`, lists with `For`, stores, actions, and cleanup. |
+## Start small
 
-!!! tip "Complete apps"
+<div class="grid cards wyb-gallery" markdown>
 
-    For full applications that put these patterns together, see the
-    [demo apps guide](guides/demo-app.md): standalone repositories like
-    [demo-template](https://github.com/wybthon/demo-template) and
-    [data-lab](https://github.com/wybthon/data-lab) that run entirely
-    in the browser.
+- <span class="wyb-thumb" data-preview-of="examples/counter.md"></span>
+
+    [**Counter**](examples/counter.md)
+
+    Signals, a memo, and props with defaults.
+
+- <span class="wyb-thumb" data-preview-of="examples/bill.md"></span>
+
+    [**Bill splitter**](examples/bill.md)
+
+    Totals worked out from three inputs.
+
+- <span class="wyb-thumb" data-preview-of="examples/stopwatch.md"></span>
+
+    [**Stopwatch**](examples/stopwatch.md)
+
+    An effect that starts an `asyncio` task and cleans it up.
+
+</div>
+
+## Work with data
+
+<div class="grid cards wyb-gallery" markdown>
+
+- <span class="wyb-thumb" data-preview-of="examples/todos.md"></span>
+
+    [**To-do list**](examples/todos.md)
+
+    A store of dataclasses, a form, and filters.
+
+- <span class="wyb-thumb" data-preview-of="examples/table.md"></span>
+
+    [**Sortable table**](examples/table.md)
+
+    Search and sort with memos and keyed rows.
+
+- <span class="wyb-thumb" data-preview-of="examples/chart.md"></span>
+
+    [**Chart**](examples/chart.md)
+
+    An interactive line chart, drawn with SVG.
+
+</div>
+
+## Handle the real world
+
+<div class="grid cards wyb-gallery" markdown>
+
+- <span class="wyb-thumb" data-preview-of="examples/fetch.md"></span>
+
+    [**Async fetch**](examples/fetch.md)
+
+    Loading messages, retries, and reloads that keep the old data.
+
+- <span class="wyb-thumb" data-preview-of="examples/forms.md"></span>
+
+    [**Forms**](examples/forms.md)
+
+    Validation with accessible error messages.
+
+- <span class="wyb-thumb" data-preview-of="examples/errors.md"></span>
+
+    [**Error handling**](examples/errors.md)
+
+    Contain a failure, report it, and recover.
+
+</div>
+
+## Put it together
+
+<div class="grid cards wyb-gallery" markdown>
+
+- <span class="wyb-thumb" data-preview-of="examples/router.md"></span>
+
+    [**Router**](examples/router.md)
+
+    Nested pages, parameters, and active links.
+
+- <span class="wyb-thumb" data-preview-of="examples/authoring-patterns.md"></span>
+
+    [**Composition**](examples/authoring-patterns.md)
+
+    Children, forwarded attributes, actions, and cleanup.
+
+- <span class="wyb-thumb" data-preview-of="examples/snake.md"></span>
+
+    [**Snake**](examples/snake.md)
+
+    The whole game in one component, steered with the arrow keys.
+
+</div>
+
+## Whole applications
+
+- The [tutorial](tutorial/index.md) builds a surf log step by step and ships it.
+- [Demo apps](guides/demo-app.md) lists complete projects with their source on GitHub.
+- `wyb init my-app --server` creates a full-stack to-do list. See [Full-stack apps](concepts/full-stack.md).
 
 ## Next steps
 
-- Read the [Concepts](concepts/mental-model.md) section for the underlying mental model.
-- Browse the [API reference](api/wybthon.md) when you need precise function signatures.
+- Look up a function in the [API reference](api/index.md).
+- Read the [Authoring patterns guide](guides/authoring-patterns.md) for shorter recipes.

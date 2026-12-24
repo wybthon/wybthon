@@ -1,0 +1,10 @@
+# The runner behind the live examples and the playground.
+#
+# It's an ordinary Wybthon app: the docs build runs `wyb build` on it (see
+# scripts/docs_hooks.py) and embeds the result in an iframe. `stdlib = "full"`
+# keeps every standard library module importable from an example.
+entry = "app.main:app"
+mount = "#runner"
+app-dir = "app"
+base = "/live/"
+stdlib = "full"

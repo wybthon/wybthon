@@ -1,6 +1,68 @@
+---
+description: Keep nested data in a store, read it like ordinary Python objects, edit it through a draft, and update only the parts of the page that changed.
+---
+
 # Stores
 
-A store holds nested state you read like ordinary data and edit through a draft. Reads in a tracking scope subscribe to exactly what they read, so changing one field of one row reruns only what reads that field. A store wraps a dataclass instance, a dict, or a list, and its view is typed as that same type.
+A store holds nested data: a list of todos, a form's settings, a response from a server. You read it like ordinary Python objects and edit it through a **draft**. Each read subscribes to the exact field it touched, so changing one field of one row updates only what shows that field.
+
+In this example, each row counts how many times its title has been read. Press a button and watch which counts move:
+
+```python live title="rows.py"
+from dataclasses import dataclass, field
+
+from wybthon import For, component, create_store, html, render
+
+
+@dataclass
+class Board:
+    name: str
+    waxed: bool = False
+
+
+@dataclass
+class Quiver:
+    boards: list[Board] = field(default_factory=list)
+
+
+@component
+def App():
+    boards = [Board("Longboard"), Board("Fish"), Board("Foamie")]
+    quiver, set_quiver = create_store(Quiver(boards))
+
+    def add_mark():
+        with set_quiver.edit() as draft:
+            draft.boards[1].name += "!"
+
+    def reverse():
+        set_quiver(lambda draft: draft.boards.reverse())
+
+    def row(board):
+        reads = []
+
+        def title():
+            reads.append(board.name)
+            return f"{board.name} (reads: {len(reads)})"
+
+        return html(t"<li>{title()}</li>")
+
+    return html(t"""
+      <button onclick={add_mark}>Rename the second board</button>
+      <button onclick={reverse}>Reverse</button>
+      <ul>{For(quiver.boards, row)}</ul>
+    """)
+
+
+render(App(), "#app")
+```
+
+Renaming updates one row. Reversing moves the rows without reading any title again.
+
+Use a store when data is nested or a list has rows that change on their own. For a single value, or a list you always replace whole, a [signal](primitives.md#create_signal) is enough.
+
+## Creating a store
+
+[`create_store`][wybthon.create_store] takes a dataclass instance, a dict, or a list, and returns a view and a setter:
 
 ```python
 from dataclasses import dataclass, field
@@ -14,9 +76,6 @@ class Todo:
     title: str
     done: bool = False
 
-    def toggle(self) -> None:
-        self.done = not self.done
-
 
 @dataclass
 class State:
@@ -24,25 +83,26 @@ class State:
     todos: list[Todo] = field(default_factory=list)
 
 
-state, set_state = create_store(State(todos=[Todo(1, "Build a Python UI")]))
+state, set_state = create_store(State(todos=[Todo(1, "Wax the board")]))
 
+with set_state.edit() as draft:
+    draft.todos.append(Todo(2, "Check the tide"))
+    draft.todos[0].done = True
 
-def add(draft: State) -> None:
-    draft.todos.append(Todo(2, "Test it in the browser"))
-    draft.todos[0].toggle()
-
-
-set_state(add)
-flush()
-assert state.todos[0].done
-assert state.todos[1].title == "Test it in the browser"
+flush()  # automatic in the browser
+state.todos[0].done  # True
+len(state.todos)  # 2
 ```
 
-`state` is typed as `State`, so pyright and mypy check `state.todos[0].title` with no plugin, and the setter takes a `Callable[[State], object]`. Solid's `createStore` works the same way: its store is typed as the object you gave it.
+The view has the type of the data you passed. Here `state` is a `State`, so your editor and type checker know `state.todos[0].title` without a plugin.
 
-## Dataclass stores
+Nested dataclasses, dicts, and lists are reactive too. Anything else, including tuples, sets, and other objects, is stored as a plain value: replace it to change it, as in `draft.tags = (*draft.tags, "new")`.
 
-A dataclass store reads its fields as tracked attributes. The dataclass's methods and properties work too, reading through the store, so a property like `label` below is reactive wherever it's read:
+The view is read-only, and the store owns the data you give it. Don't keep mutating the original object. The store never changes it either: a container is copied the first time an edit touches it.
+
+### Dataclass stores
+
+Read fields as attributes. The class's methods and properties work as well, and they read through the store, so a property is reactive wherever you use it:
 
 ```python
 @dataclass
@@ -54,93 +114,143 @@ class Todo:
     @property
     def label(self) -> str:
         return f"{self.title} (done)" if self.done else self.title
+
+    def toggle(self) -> None:
+        self.done = not self.done
 ```
 
-A `functools.cached_property` is computed on each read instead of cached, so it stays reactive too.
+`{todo.label}` updates when either field changes, and a draft can call `draft.todos[0].toggle()`.
 
-In a setter, the draft is an instance of the same class: assign fields, call mutating methods, or set properties that have setters. Assigning a name that isn't a field (or a property with a setter) raises `AttributeError`. `isinstance(state, State)` is true, and `snapshot(state)` and `deep(state)` return real `State` instances. The `dataclasses` helpers (`asdict`, `replace`, and `fields`) need a real instance, so call them on `snapshot(state)`.
+- `isinstance(state, State)` is `True`, but the view isn't a real instance. Call `asdict`, `replace`, and `fields` on [`snapshot(state)`](#plain-copies-with-snapshot-and-deep).
+- Assigning a name the class doesn't declare raises `AttributeError`.
+- A `functools.cached_property` is computed on every read, so it stays current.
 
-Replacement data for a dataclass container can be an instance of the same class or a plain mapping, such as decoded JSON: `set_state(reconcile({"filter": "done", "todos": [...]}))` merges into the existing `State` and its nested dataclasses. An instance of a different dataclass raises `TypeError`; to change a nested value's class, assign it from its parent.
+### Dict and list stores
 
-Nested dataclasses, dicts, and lists are stores of their own kind. Other values (strings, numbers, tuples, and anything else) are stored as they are. Tuples are immutable values: replace one to change it, as in `draft.tags = (*draft.tags, "new")`.
-
-## Dict and list stores
-
-A dict store implements `Mapping`, and a list store implements `Sequence`: read them with subscripts, iteration, `len`, `in`, and the usual methods such as `.get()`, `.items()`, and `.keys()`. Dict stores have no attribute access, so data keys never collide with method names: a key named `items` is just `state["items"]`. Use a dataclass when you want attributes.
+A dict store reads like a dict, and a list store like a list: subscripts, iteration, `len`, `in`, `.get()`, `.items()`, and so on.
 
 ```python
 config, set_config = create_store({"theme": {"accent": "blue"}, "rows": []})
 config["theme"]["accent"]  # "blue"
-config.get("missing", "default")  # tracked, even when absent
+config.get("missing", "default")  # tracked: updates if the key appears
 set_config(lambda draft: draft["rows"].append({"id": 1}))
 ```
 
-Missing keys raise `KeyError` and missing indices raise `IndexError`. `get(key, default=None)` doesn't raise, and it's tracked either way, so a computation reading `state.get(row_id)` reruns when that key appears.
-
-For type checking, give a dict store a `TypedDict` type: `create_store(initial)` with `initial: Person` returns a store typed as `Person`.
+A dict store has no attribute access, so a key named `items` never collides with the method. A missing key raises `KeyError`, and a missing index raises `IndexError`; `.get()` raises neither and still subscribes. For static types, annotate the data with a `TypedDict`, as in the [Typing guide](../guides/typing.md#stores).
 
 ## Drafts
 
-A setter receives a draft: a mutable view with the store's own type. Dict drafts implement `MutableMapping` and list drafts implement `MutableSequence`, so assignment, deletion, `update`, `append`, `extend`, `insert`, `pop`, slices, `reverse`, and `sort` all work; list drafts also have `move(start, target, count=1)`. A draft and every nested draft expire when the callback returns. Using one afterward raises `DraftExpiredError`.
-
-A setter's `edit()` is the same callback written inline, as a `with` block, so a handler that changes several fields needs no nested function. The draft's changes stage together when the block ends:
+A draft is a mutable view of the store. You can open one in two ways, and both apply all their edits together:
 
 ```python
-def rename(index: int, title: str) -> None:
-    with set_state.edit() as draft:
-        draft.todos[index].title = title
-        draft.todos[index].done = False
+# A block, good for several edits.
+with set_state.edit() as draft:
+    draft.filter = "all"
+    draft.todos[0].title = "Wax both boards"
+
+# A callback, good for one.
+set_state(lambda draft: draft.todos.append(Todo(3, "Pack a towel")))
 ```
 
-A callback or block that raises leaves the store unchanged: every edit it made is discarded. Return `None` after mutating, or return replacement data to replace the draft's contents; don't accidentally return the result of `pop`. Passing data instead of a callback replaces the store's contents: `set_state(State())`. Async setters are rejected. Await external work in an action, then make a synchronous edit.
+Everything you'd do to the plain data works: assignment, `del`, `append`, `insert`, `pop`, slices, `sort`, `reverse`, and `update`. List drafts add `move(start, target, count=1)`.
 
-The store takes ownership of the data you give it, and it never mutates that data: a container is copied the first time a setter edits it. Don't keep mutating an object after you've passed it to `create_store` or written it into a draft.
+- **Edits are staged,** like signal writes. Reads outside the draft return the old data until the next [flush](reactivity.md#staged-writes-and-flush-timing).
+- **Edits are all or nothing.** If the block or callback raises, the store stays as it was.
+- **Drafts expire.** Using one after its block or callback ends raises `DraftExpiredError`.
+- **Drafts are synchronous.** An `async def` callback raises `TypeError`. Await first, usually in an [`action`][wybthon.action], and then open the draft.
 
-## Versions and subscriptions
+!!! warning "A callback's return value replaces the store"
+    When a callback returns anything but `None`, that value becomes the store's new contents. `append` and `sort` return `None`, but `pop` and `setdefault` don't:
 
-A setter stages its edits without changing what reads see. Before a flush, ordinary reads keep seeing the previous version, even for a key that has never been read. During a held transition, the previous version stays visible until the transition reveals. Actions see their own staged edits.
+    ```python
+    set_state(lambda draft: draft["items"].pop(0))  # wrong: also returns the popped item
+    ```
 
-Field reads, membership, list length, mapping keys, and subtree versions are separate dependencies. Changing a sibling subtree doesn't rerun an effect that reads `deep(state.user)`. Negative list indices also track length.
+    In a dict store whose items are dicts, this silently replaces the whole store with the popped item. In most other cases it raises an exception, usually `TypeError`, and changes nothing. Use an `edit()` block, which ignores return values, or `del draft["items"][0]` in a function.
+
+### Replacing the contents
+
+Pass data instead of a callback to replace everything: `set_state(State())` resets the store. A store's root keeps its type, so a `State` store accepts another `State` or a mapping with the same field names, and raises `TypeError` for a different dataclass.
+
+## Rendering a store list
+
+Pass a store list straight to [`For`][wybthon.For]:
+
+```python
+from wybthon import For, html
+
+
+def row(todo, index):
+    return html(t"<li>{index() + 1}. {todo.title}</li>")
+
+
+view = html(t"<ol>{For(state.todos, row)}</ol>")
+```
+
+`For` learns from the store which rows were added, moved, or removed, so an append to a long list costs one row. `todo` is the row's own view: read its fields in the template to subscribe to them. A row with one parameter gets the item alone.
+
+## Merging new data with `reconcile`
+
+A server usually sends a whole new list, not a set of edits. Assigning it would replace every row. [`reconcile`][wybthon.reconcile] compares it with what's there, matches records by `id`, and changes only the fields that differ. Refresh, and only the wind that changed is read again:
+
+```python live title="reconcile.py"
+from wybthon import For, component, create_store, html, reconcile, render
+
+REPORTS = [
+    [{"id": 1, "spot": "Malibu", "wind": 8}, {"id": 2, "spot": "Pipeline", "wind": 12}],
+    [{"id": 2, "spot": "Pipeline", "wind": 21}, {"id": 1, "spot": "Malibu", "wind": 8}],
+]
+
+
+@component
+def Report():
+    spots, set_spots = create_store(REPORTS[0])
+    visits = []
+
+    def refresh():
+        visits.append(1)
+        set_spots(reconcile(REPORTS[len(visits) % 2]))
+
+    def row(spot):
+        reads = []
+
+        def wind():
+            reads.append(spot["wind"])
+            return f"{spot['wind']} knots (reads: {len(reads)})"
+
+        return html(t"<li>{spot['spot']}: {wind()}</li>")
+
+    return html(t"""
+      <button onclick={refresh}>Refresh from the server</button>
+      <ul>{For(spots, row)}</ul>
+    """)
+
+
+render(Report(), "#app")
+```
+
+- `key` names another identifying field, or is a function such as `key=lambda row: (row["kind"], row["id"])`. With `key=None`, nothing in a list matches, and every record in it is replaced.
+- A dataclass store accepts a mapping, so `set_state(reconcile({"filter": "all", "todos": rows}))` merges decoded JSON into a `State`.
+- Matched records keep their class. A *new* record in the data is stored as it arrives, so a new JSON object in a list of dataclasses stays a dict. Build the instances first, `[Todo(**row) for row in rows]`, when the list holds a dataclass.
+
+## Plain copies with `snapshot` and `deep`
+
+[`snapshot(value)`][wybthon.snapshot] returns ordinary data, detached from the store: real dataclass instances, dicts, and lists you can serialize or change freely. It doesn't subscribe to anything.
+
+[`deep(value)`][wybthon.deep] returns the same copy and subscribes to everything inside it. Use it when an effect depends on a whole subtree:
 
 ```python
 from wybthon import create_effect, deep
 
-create_effect(lambda: state.todos[0].title, print)
-create_effect(lambda: deep(state.todos), print)
+create_effect(lambda: state.todos[0].title, print)  # one field
+create_effect(lambda: deep(state.todos), save_to_local_storage)  # any change to any todo
 ```
 
-`snapshot(value)` returns detached plain data (or dataclass instances) without tracking; changing the snapshot can't change the store. `deep(value)` does the same and subscribes to that whole subtree.
+Lengths, membership, and the set of keys are tracked separately from the values, so an effect that reads `len(state.todos)` ignores a renamed todo.
 
-## Lazy wrapping
+## Derived stores
 
-Creating a store does no work proportional to its size. A nested container gets its reactive bookkeeping the first time something reads it, so a store of 10,000 rows is created in constant time, and a large replacement written into a draft costs only what's later read. A container that's never read is never wrapped, and `snapshot` copies it directly.
-
-## Shallow stores
-
-`create_store(initial, shallow=True)` makes only the top level reactive. Nested values are stored and returned as they are, plain dicts, lists, and objects, so replacing one is the way to change it:
-
-```python
-config, set_config = create_store({"theme": {"accent": "blue"}}, shallow=True)
-set_config(lambda draft: draft.update(theme={"accent": "red"}))
-```
-
-Use a shallow store for large values you replace wholesale, such as an API response. Don't mutate a value you read from one.
-
-## Identity and reconciliation
-
-Pass a store list straight to [`For`][wybthon.For]: `For(state.todos, row)`. A store list is already reactive, and `For` applies its edits incrementally: appending, removing, swapping, and editing rows never rescans the list. Default matching preserves entity identity, so `row` receives each entity's store and an index accessor; read fields in the template (`{todo.title}`) to track them. Use `keyed=lambda todo: todo.id` when replacement objects represent the same application entity; with a key function, `row` receives item and index accessors instead (`todo().title`).
-
-```python
-from wybthon import reconcile
-
-set_state(reconcile(State(todos=[Todo(2, "Updated"), Todo(1, "Build a Python UI")]), key="id"))
-```
-
-`key` names the identifying field (`"id"` by default) or is a function computing the identity from an entity, such as `key=lambda row: (row["kind"], row["id"])`. Keyed reconciliation updates matching entities in place and matches duplicate keys in occurrence order. `key=None` replaces list entities positionally. Moving an existing entity within a draft (assigning `draft.todos[0]` somewhere else) keeps its identity.
-
-## Derived and optimistic stores
-
-`create_projection(fn, seed)` and `create_store(fn, seed)` derive a read-only store from tracked reads. The callback may return data or mutate the draft it's given. It can await work or yield values from an async generator. Draft changes publish atomically when that result is ready.
+[`create_projection(fn, seed)`][wybthon.create_projection] builds a read-only store from other reactive values. The function returns data, which is reconciled by `id`, or edits the draft it receives. It can be `async def`, or an async generator that yields updates.
 
 ```python
 from wybthon import create_projection, is_pending, refresh
@@ -151,34 +261,32 @@ async def load_user():
 
 
 user = create_projection(load_user, {"name": ""})
-# Read user["name"] inside Loading content.
-busy = lambda: is_pending(lambda: user["name"])
-# In an async handler: await refresh(user)
 ```
 
-Errors surface when the projection is read, so `Errored` handles them. Refresh is quiet and awaitable. Disposing the owner cancels the producer.
+An async projection behaves like an [async memo](async-loading.md#async-memos): read `user["name"]` inside [`Loading`][wybthon.Loading], check `is_pending(lambda: user["name"])`, and reload with `await refresh(user)`. If it fails, the error surfaces where it's read, for [`Errored`][wybthon.Errored] to catch.
 
-A projection also replaces a selection helper. Because it notifies only the keys that change, selecting a different row updates two rows, not every row:
+A projection is also the efficient way to mark a selected row; see [Selection](primitives.md#selection-with-create_projection). To derive a store and keep a setter for it, call `create_store(fn, seed)`.
+
+## Optimistic stores
+
+[`create_optimistic_store`][wybthon.create_optimistic_store] shows an edit before the server confirms it, and takes it back when the action finishes. [Async and loading](async-loading.md#actions-and-optimistic-state) covers it with a running example.
+
+## Shallow stores
+
+`create_store(initial, shallow=True)` makes only the top level reactive. Nested values are stored and returned as they are:
 
 ```python
-from wybthon import For, create_projection, create_signal, html
-
-selected, set_selected = create_signal(None)
-is_selected = create_projection(lambda: {} if selected() is None else {selected(): True})
-
-
-def row(todo, i):
-    def select():
-        set_selected(todo.id)
-
-    return html(t"""
-      <tr class={"active" if is_selected.get(todo.id) else None} onclick={select}>
-        <td>{todo.title}</td>
-      </tr>
-    """)
-
-
-html(t"<table><tbody>{For(state.todos, row)}</tbody></table>")
+config, set_config = create_store({"theme": {"accent": "blue"}}, shallow=True)
+set_config(lambda draft: draft.update(theme={"accent": "red"}))
 ```
 
-`create_optimistic_store(source, seed)` returns a store and an optimistic draft setter. Active edits replay over new authoritative data, and each action's edits disappear when its dependency group settles. Keep draft callbacks deterministic. See [Runtime contracts](runtime-contracts.md) for concurrent action, acknowledgment, and cancellation semantics.
+Use it for large values you always replace whole. Changing a nested value in place notifies nobody.
+
+You don't need it for speed at creation: a regular store wraps each nested container the first time something reads it, so creating one costs the same for 10 rows or 10,000.
+
+## Next steps
+
+- Share a store with a subtree through [Context](context.md).
+- Save edits with [Actions and optimistic state](async-loading.md#actions-and-optimistic-state).
+- Add static types with the [Typing guide](../guides/typing.md#stores).
+- Browse the [`wybthon.store`](../api/store.md) API reference.

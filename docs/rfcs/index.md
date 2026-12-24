@@ -1,6 +1,26 @@
+---
+description: The design documents behind Wybthon, and how to propose a large change.
+---
+
 # RFCs
 
 A request for comments (RFC) is a design document for a large or cross-cutting change to Wybthon. RFCs record what we decided, why we decided it, and what we considered instead, so the reasoning behind the framework's shape outlives the pull request that implemented it.
+
+## All RFCs { #index }
+
+| RFC | Title | Status |
+| --- | --- | --- |
+| 0001 | [Server rendering, hydration, and the boot pipeline](0001-server-rendering-and-hydration.md) | Implemented |
+| 0002 | [Engine v2: compiled mounting, typed props, and Solid 2.0 RC.14 alignment](0002-engine-v2.md) | Implemented |
+| 0003 | [Engine v3: compiled t-string templates and zero-cost components](0003-engine-v3.md) | Implemented |
+| 0004 | [Engine v4: the Wybthon compiler, Solid-style props, and leaner bindings](0004-engine-v4.md) | Implemented |
+| 0005 | [Engine v5: a lean runtime](0005-engine-v5.md) | Implemented |
+| 0006 | [Engine v6: fast pages](0006-engine-v6.md) | Implemented |
+| 0007 | [Engine v7: stores typed by your own data](0007-engine-v7.md) | Implemented |
+| 0008 | [Full-stack apps: server functions, the router's data layer, and a smaller first visit](0008-full-stack.md) | Implemented |
+| 0009 | [Engine v8: a leaner core, one clone path, and a Pythonic surface](0009-engine-v8.md) | Implemented |
+| 0010 | [Engine v9: components and control flow at the cost of their markup, and one-command hydration](0010-engine-v9.md) | Implemented |
+| 0011 | [Engine v10: parameters are props, and lazy branches](0011-engine-v10.md) | Implemented |
 
 ## When to write an RFC
 
@@ -34,19 +54,3 @@ While Wybthon is pre-1.0, an RFC may choose breaking changes without a compatibi
 | Rejected | Declined; the RFC records why. |
 | Withdrawn | Abandoned by its author before a decision. |
 | Superseded | Replaced by a later RFC. |
-
-## Index
-
-| RFC | Title | Status |
-| --- | --- | --- |
-| [0001](0001-server-rendering-and-hydration.md) | Server rendering, hydration, and the boot pipeline | Implemented |
-| [0002](0002-engine-v2.md) | Engine v2: compiled mounting, typed props, and Solid 2.0 RC.14 alignment | Implemented |
-| [0003](0003-engine-v3.md) | Engine v3: compiled t-string templates and zero-cost components | Implemented |
-| [0004](0004-engine-v4.md) | Engine v4: the Wybthon compiler, Solid-style props, and leaner bindings | Implemented |
-| [0005](0005-engine-v5.md) | Engine v5: a lean runtime | Implemented |
-| [0006](0006-engine-v6.md) | Engine v6: fast pages | Implemented |
-| [0007](0007-engine-v7.md) | Engine v7: stores typed by your own data | Implemented |
-| [0008](0008-full-stack.md) | Full-stack apps: server functions, the router's data layer, and a smaller first visit | Implemented |
-| [0009](0009-engine-v8.md) | Engine v8: a leaner core, one clone path, and a Pythonic surface | Implemented |
-| [0010](0010-engine-v9.md) | Engine v9: components and control flow at the cost of their markup, and one-command hydration | Implemented |
-| [0011](0011-engine-v10.md) | Engine v10: parameters are props, and lazy branches | Implemented |

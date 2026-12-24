@@ -1,265 +1,252 @@
+---
+description: Handle clicks, input, and keys in Wybthon, including the event object, async handlers, native listeners, and bubbling.
+---
+
 # Events
 
-Event handlers are `on*` attributes on host elements. They're
-delegated: one native listener per event type per render root, with a
-single Python call per handler that matches.
+To handle an event, pass a function to an `on*` attribute: `onclick`, `oninput`, `onkeydown`, and so on. The names are the ones HTML uses.
 
-```python
-from wybthon import component, html
+```python live title="keys.py"
+from wybthon import DomEvent, component, create_signal, html, render
 
 
 @component
-def Button():
-    def clicked():
-        print("clicked")
+def Keys():
+    last, set_last = create_signal("nothing yet")
 
-    return html(t"<button onclick={clicked}>Click</button>")
-```
+    def pressed(event: DomEvent):
+        set_last(event.key)
 
-In a template, an element's handlers use HTML's attribute names:
-`onclick` binds a delegated `click` handler, and `on:click` a native
-listener on the element itself, as in Solid. The compiler never wraps an
-event handler, so `onclick={clicked}` passes the function itself. When
-markup is built by code with [`h`][wybthon.vnode.h], the same prop takes
-a Python name, `on_click`, as component props do:
-
-```python
-h("button", {"on_click": clicked}, "Click")
-```
-
-Both go through the same prop applier, so a handler behaves
-identically in either. A handler that isn't callable raises `TypeError`
-(`onclick={set_open(False)}` calls the setter instead of passing a
-handler), and passing `None` on an update removes the handler.
-
-A handler may take the event or no arguments at all. Wybthon checks the
-handler's signature once, when it's registered, so a zero-argument
-handler costs nothing extra. Prefer one whenever you don't read the
-event:
-
-```python
-count, set_count = create_signal(0)
-
-
-def increment():
-    set_count(lambda n: n + 1)
-
-
-html(t"<button onclick={increment}>+</button>")
-```
-
-Name your handlers, as above. Python doesn't allow a bare `lambda`
-inside a t-string interpolation, so an inline handler needs parentheses:
-`onclick={(lambda: set_count(0))}`. See [Templates](templates.md).
-
-## DomEvent
-
-Handlers that take an argument receive a [`DomEvent`][wybthon.DomEvent]
-built from a small payload the kernel assembles natively, so reading the
-common fields never crosses the Python-to-JS bridge:
-
-- `type`: the event type string (`"click"`, `"input"`).
-- `target`: a payload-backed view of the original event target. `value`, `checked`, and `files` mirror the DOM properties handlers actually read; the raw JS node is available as `target.element` when you need more.
-- `current_target`: an [`Element`][wybthon.Element] for the node whose handler is running during delegated bubbling.
-- `key`, `code`, `alt_key`, `ctrl_key`, `meta_key`, `shift_key`: keyboard fields (`key` and `code` are `None` for non-keyboard events).
-- `button`, `client_x`, `client_y`: mouse and pointer fields.
-- `prevent_default()`: asks the dispatcher to call `preventDefault()` on the native event once your handler returns. Safe to call in non-browser tests.
-- `stop_propagation()`: stops the delegated walk for this event and native propagation above the handled node.
-- `raw`: the native browser event object for anything not in the payload. Only valid synchronously during dispatch.
-
-Read input values as you would in JavaScript or SolidJS:
-
-```python
-name, set_name = create_signal("")
-
-
-def update_name(e: DomEvent):
-    set_name(e.target.value)
-
-
-html(t"<input value={name()} oninput={update_name}>")
-```
-
-A submit handler:
-
-```python
-from wybthon import DomEvent, component, html
-
-
-@component
-def Search():
-    def typed(evt: DomEvent):
-        print("typed", evt.target.value)
-
-    def submit(evt: DomEvent):
-        evt.prevent_default()
-        print("submitted from", evt.current_target)
+    def clear():
+        set_last("nothing yet")
 
     return html(t"""
-      <form onsubmit={submit}>
-        <input name="q" oninput={typed}>
-        <button type="submit">Go</button>
-      </form>
+      <label>Type here <input onkeydown={pressed}></label>
+      <p>Last key: <strong>{last()}</strong></p>
+      <button onclick={clear}>Clear</button>
     """)
+
+
+render(Keys(), "#app")
 ```
 
-## Delegation model
+A handler can take the event, as `pressed` does, or no arguments, as `clear` does.
 
-Delegation lives in the rendering kernel, the JavaScript side of the
-batched renderer. On first use of an event type, the kernel installs one
-native listener on each delegation root (the container you passed to
-[`render`][wybthon.render] and the mount target of any mounted
-[`Portal`][wybthon.Portal]; `document` is used until a root exists).
-When an event fires, the kernel walks up
-from the original target natively and calls into Python once for the
-bubbling route, running each handler registered for that type along the
-way. The payload crosses the bridge as one JSON string, so a click on a
-row in a 10,000-row table costs a single Python call.
+## Writing handlers
 
-Registering a handler costs no bridge crossing of its own. A compiled
-template declares its delegated listener types when it's registered, so
-cloning a row marks its handlers natively and sends no `LISTEN` op.
-Other handlers register with a batched `LISTEN` op riding the same
-command buffer as DOM mutations. Either way, mounting a list with
-thousands of handlers adds nothing to the bridge-crossing count.
+- **Pass the function; don't call it.** `onclick={clear}` is right, and `onclick={clear()}` runs `clear` while the template is being created. If the call returns something that isn't callable, Wybthon raises `TypeError`.
+- **Give it a name.** An inline lambda needs parentheses, `onclick={(lambda: set_last(""))}`, because Python reads the `:` as a format spec.
+- **Pass `None` for no handler.** `onclick={save if can_save else None}` is evaluated once, when the template is created. To turn a control off later, bind `disabled` instead.
+- **Watch for optional parameters.** A handler with any positional parameter gets the event, even if the parameter has a default. For `def reload(force=False)`, `onclick={reload}` passes the event as `force`. Wrap a function like that in one that takes no arguments.
 
-!!! note "Handlers flush when they return"
-    After a delegated handler returns, the dispatcher flushes: every
-    effect the handler dirtied runs, and the resulting DOM ops commit in
-    one bridge crossing before the browser paints. Signal writes inside
-    a handler update the UI without any manual step, no matter how many
-    writes the handler made. See
-    [Staged writes and flush timing](reactivity.md#staged-writes-and-flush-timing).
+Handlers run untracked, so reading a signal in one doesn't subscribe to anything. When a handler returns, Wybthon applies everything it wrote in one update, before the browser paints. See [Staged writes and flush timing](reactivity.md#staged-writes-and-flush-timing).
 
-Handler errors are logged through the dev-mode error channel; they
-aren't routed to an [`Errored`][wybthon.Errored] boundary. See
-[Error boundaries](error-boundaries.md#event-handlers-are-not-routed).
+If a handler raises, the error is logged to the console and the page keeps working. It doesn't go to an [`Errored`][wybthon.Errored] boundary; see [Error boundaries](error-boundaries.md#event-handlers).
 
-Cleanup guarantees:
+## The event object
 
-- When a node is unmounted, its handlers are dropped on the Python side. The kernel's native `DISPOSE_RANGE` or `DISPOSE` op removes the nodes and clears their listener bookkeeping in the same walk, so Python sends no per-node release list.
-- When the last handler for an event type is removed across the whole app (by unmount, or by diffing a handler to `None`), the native listener for that type is removed from every root.
+A handler receives a [`DomEvent`][wybthon.DomEvent]:
 
-## Naming and normalization
+| Attribute or method | What it is |
+| --- | --- |
+| `type` | The event's name, such as `"click"`. |
+| `target` | The element the event happened on, with `value`, `checked`, `selected_values`, `scroll_top`, and `files`. The browser's own node is `target.element`. |
+| `current_target` | The [`Element`][wybthon.Element] whose handler is running. |
+| `key`, `code` | The key pressed, for keyboard events; otherwise `None`. |
+| `alt_key`, `ctrl_key`, `meta_key`, `shift_key` | Which modifier keys were held. |
+| `button`, `client_x`, `client_y` | The mouse button and the pointer's position. |
+| `is_composing` | Whether an input method is still composing text. |
+| `detail` | The event's `detail`, such as a custom event's data, copied through JSON. |
+| `prevent_default()` | Stops the browser's own reaction. |
+| `stop_propagation()` | Stops the event from reaching handlers on elements above. |
+| `raw` | The browser's event object, for anything else. Read it before the handler returns or awaits. |
 
-Markup uses HTML's names and Python code uses Python's, one spelling each:
+The fields come from a snapshot sent along with the event, so reading `event.target.value` costs no extra trip between Python and JavaScript. `target.files`, `target.element`, and `raw` reach into the browser.
 
-| Where | Spelling | Event |
-| --- | --- | --- |
-| An element in a template | `onclick` (delegated), `on:click` (native listener) | `"click"` |
-| An element in a template | `ondblclick`, `on:dblclick` | `"dblclick"` |
-| `h()` props, spreads, and component props | `on_click` | `"click"` |
-| `h()` props, spreads, and component props | `on_input` | `"input"` |
-
-- `onClick` and `on_click` on an element in a template are compile errors that name the spelling to use.
-- To listen in the capture phase, pass `event(handler, capture=True)`, or use `on_click_capture` in `h()` props.
-
-## Event types that work best with delegation
-
-Prefer events that bubble:
-
-- Mouse: `click`, `dblclick`, `mousedown`, `mouseup`, `mousemove`, `mouseover`, `mouseout`, `contextmenu`, `wheel`
-- Keyboard: `keydown`, `keyup` (avoid the deprecated `keypress`)
-- Input and form: `input`, `change`, `submit`, `reset`
-- Pointer: `pointerdown`, `pointerup`, `pointermove`, `pointerover`, `pointerout`, `pointercancel`
-
-Non-bubbling events still work as attributes and props. `focus`, `blur`,
-`mouseenter`, `mouseleave`, `pointerenter`, `pointerleave`, `scroll`,
-`load`, `error`, `invalid`, and `toggle` get a direct native listener on
-their node instead of the delegated one. Use `focusin` and `focusout`
-when an ancestor should hear focus changes from its descendants.
-
-## Native listeners through a ref
-
-For anything the `on*` attributes don't cover, such as a third-party library that
-wants the element itself, attach a native listener directly through
-Pyodide using a [`Ref`][wybthon.Ref]. Refs are assigned during mount, so
-do the wiring in [`on_settled`][wybthon.on_settled], which runs after
-the first commit. Wrap the handler in `create_proxy` so it survives
-garbage collection, and remove it on cleanup:
+Call `prevent_default()` when you take over something the browser would do, such as submitting a form:
 
 ```python
-from pyodide.ffi import create_proxy
+def submit(event: DomEvent):
+    event.prevent_default()
+    search(query())
 
-from wybthon import Ref, component, html, on_cleanup, on_settled
+
+html(t"<form onsubmit={submit}>...</form>")
+```
+
+## Bubbling
+
+An event on an element also reaches the handlers on the elements around it, innermost first. `stop_propagation()` ends the trip:
+
+```python live title="bubbling.py"
+from wybthon import DomEvent, component, create_signal, html, render
 
 
 @component
-def DropZone():
-    ref = Ref()
-    proxy = create_proxy(lambda e: print("files dropped"))
+def Bubbling():
+    stop, set_stop = create_signal(False)
+    route, set_route = create_signal([])
 
-    def setup():
-        if ref.current is not None:
-            ref.current.element.addEventListener("drop", proxy)
+    def toggle(event: DomEvent):
+        set_stop(event.target.checked)
 
-    def teardown():
-        if ref.current is not None:
-            ref.current.element.removeEventListener("drop", proxy)
-        proxy.destroy()
+    def clicked_button(event: DomEvent):
+        set_route(["button"])
+        if stop():
+            event.stop_propagation()
 
-    on_settled(setup)
-    on_cleanup(teardown)
+    def clicked_card():
+        set_route(lambda names: [*names, "card"])
 
-    return html(t'<div class="drop-zone" ref={ref}>Drop files here</div>')
+    return html(t"""
+      <label><input type="checkbox" onchange={toggle}> Stop at the button</label>
+      <div class="card" onclick={clicked_card}>
+        <button onclick={clicked_button}>Click me</button>
+      </div>
+      <p>Handled by: {" then ".join(route())}</p>
+    """)
+
+
+render(Bubbling(), "#app")
 ```
 
-Reading `ref.current.element` commits any pending batched ops first, so
-the node exists and reflects every queued mutation. See
-[DOM interop](dom.md).
+Some events don't bubble, such as `focus`, `blur`, `mouseenter`, `mouseleave`, and `scroll`. Their handlers run only on the element itself. To hear about focus moving anywhere inside an element, use `onfocusin` and `onfocusout`, which do bubble.
 
-## Pyodide cross-browser notes
+Inside a [`Portal`][wybthon.Portal], events bubble through the elements around the portal's content on the page. They don't reach the component that rendered the portal.
 
-- Delegation depends on bubbling to the render root. Non-bubbling types use direct listeners automatically, as described above.
-- Chrome and Edge may treat `touchstart` and `touchmove` listeners as passive, so `prevent_default()` may be ignored for them. Use `event(handler, passive=False)` or a direct listener with `{"passive": False}` options if you need to prevent scrolling.
-- `keypress` is deprecated; prefer `keydown` and `keyup`.
+## Async handlers
+
+A handler can be an `async def` function. Wybthon runs it as a task, so there's nothing to schedule yourself:
+
+```python live title="save.py"
+import asyncio
+
+from wybthon import component, create_signal, html, render
+
+
+@component
+def Save():
+    status, set_status = create_signal("Not saved")
+
+    async def save():
+        set_status("Saving...")
+        await asyncio.sleep(1)  # a slow server
+        set_status("Saved")
+
+    return html(t"""
+      <button onclick={save} disabled={status() == "Saving..."}>Save</button>
+      <span class="muted">{status()}</span>
+    """)
+
+
+render(Save(), "#app")
+```
+
+- The part before the first `await` runs right away, so call `prevent_default()` and `stop_propagation()` there. After an `await`, it's too late.
+- The event's fields and `current_target` still work after an `await`. `raw` doesn't.
+- Each event starts its own task. A second click doesn't cancel the first, which is why the example disables the button.
+- Removing the element cancels its running handlers.
+
+For a write that shows its result before the server confirms it, or that refreshes data on the page afterward, use an [`action`][wybthon.action].
+
+## Listener options and native listeners
+
+Wybthon doesn't attach `onclick` to the element. It attaches one listener to the container you rendered into and finds the right handlers when an event arrives there. This is **delegation**, and it keeps a table with thousands of handlers cheap. Two other forms attach a listener to the element itself:
+
+- **`event(handler, ...)`** sets the browser's listener options:
+
+    ```python
+    from wybthon import event, html
+
+    html(t"<button onclick={event(accept, once=True)}>Accept</button>")
+    ```
+
+    `once=True` removes the listener after one event. `capture=True` runs the handler on the way down, before the handlers inside the element. `passive=True` promises never to call `prevent_default()`, which can make scrolling smoother.
+
+- **`on:name`** takes any event name, including a custom element's:
+
+    ```python
+    html(t"<date-picker on:date-change={pick}></date-picker>")
+    ```
+
+    Use it for events that don't bubble, such as a dialog's `on:close` or a video's `on:ended`.
+
+A listener on the element runs as soon as the event gets there, before any delegated handler. If it calls `stop_propagation()`, the event never reaches the container, so no delegated handler runs.
+
+An element takes one handler per event name. To run two functions, call both from one handler.
+
+!!! note "Touch and wheel events"
+    Browsers ignore `prevent_default()` in `touchstart`, `touchmove`, and `wheel` listeners attached to the page's body or document. If your app renders into the body, or the element is in a [`Portal`][wybthon.Portal] there, wrap the handler in [`event`][wybthon.event]. That attaches it to the element, where `prevent_default()` works.
+
+## How handlers are spelled
+
+| Where | Spelling |
+| --- | --- |
+| An element in a template | `onclick`, or `on:click` for a listener on the element. `onClick` and `on_click` are errors that name the right spelling. |
+| A spread, or [`h()`][wybthon.vnode.h] props | `on_click`, or `on_click_capture` for the capture phase. |
+| A component's callback parameter | `on_click`. On a component tag, `onclick`, `onClick`, and `on:click` all mean `on_click`. |
+
+## Events on the window or document
+
+Attributes only reach elements. To listen on `window` or `document`, or to use another browser API that takes a callback, add the listener in [`on_settled`][wybthon.on_settled] and return a function that removes it:
+
+```python
+from wybthon import component, create_signal, html, on_settled
+
+
+@component
+def WindowWidth():
+    width, set_width = create_signal(0)
+
+    def listen():
+        from js import window
+        from pyodide.ffi import create_proxy
+
+        def measure(event=None):
+            set_width(window.innerWidth)
+
+        proxy = create_proxy(measure)
+        window.addEventListener("resize", proxy)
+        measure()
+
+        def stop():
+            window.removeEventListener("resize", proxy)
+            proxy.destroy()
+
+        return stop
+
+    on_settled(listen)
+    return html(t"<p>The window is {width()} pixels wide.</p>")
+```
+
+[`create_proxy`](https://pyodide.org/en/stable/usage/api/python-api/ffi.html#pyodide.ffi.create_proxy) keeps the function alive for as long as JavaScript holds it. A listener added this way receives the browser's event, not a `DomEvent`.
 
 ## Testing handlers
 
-[`wybthon.testing`](../api/testing.md) renders into an in-memory DOM in
-plain CPython and dispatches events through the same delegated handlers. Each [`fire`][wybthon.testing.fire] helper flushes when the
-handlers return, just as in the browser:
+[`wybthon.testing`](../guides/testing.md#fire-events) renders into an in-memory DOM in ordinary Python. Its [`fire`][wybthon.testing.fire] helpers run your handlers and apply their updates before returning:
 
 ```python
-from wybthon import component, create_signal, html
 from wybthon.testing import fire, render
 
 
-@component
-def Counter():
-    count, set_count = create_signal(0)
-
-    def increment():
-        set_count(lambda n: n + 1)
-
-    return html(t"<div><p>Count: {count()}</p><button onclick={increment}>+</button></div>")
-
-
-def test_counter():
-    with render(Counter()) as screen:
-        fire.click(screen.get_by_text("+"))
-        assert screen.get_by_text("Count: 1")
+def test_clear():
+    with render(Keys()) as screen:
+        fire.key_down(screen.get_by_label_text("Type here"), "a")
+        assert screen.get_by_text("a")
+        fire.click(screen.get_by_text("Clear"))
+        assert screen.get_by_text("nothing yet")
 ```
 
-`fire.input(node, value)`, `fire.change(node, checked=True)`,
-`fire.submit(form)`, and `fire.key_down(node, "Enter")` set the matching
-payload fields. `fire(node, "dblclick", shift_key=True)` dispatches any
-other type.
+## Under the hood
+
+- Each render root and each mounted portal's target gets one native listener per event type in use. The last handler for a type to go away takes its listeners with it.
+- When an event arrives, the JavaScript kernel collects the handlers on the event's path and calls into Python once, with the route and the event's fields as one JSON string.
+- A compiled template declares its event types when it's registered, so cloning a row costs nothing extra for its handlers.
+
+See [Virtual DOM](vdom.md) for the rest of the renderer.
 
 ## Next steps
 
-- Read [Forms](forms.md) for higher-level controlled-input patterns.
-- See [DOM interop](dom.md) for the underlying `Element` and `Ref` APIs.
-- Browse the [`events`](../api/events.md) API reference for delegation internals.
-
-## Async handlers and native options
-
-An ordinary `async def` handler is scheduled automatically. It runs in an owned asyncio task and is canceled on handler replacement or unmount. Payload fields and `current_target` remain usable after an await; `event.raw` is valid only during synchronous dispatch. Call `prevent_default` before the first await when you need to prevent native behavior.
-
-```python
-from wybthon import event, html
-
-html(t"<button onclick={event(save, once=True)}>Once</button>")
-```
-
-`event(callback, capture=False, passive=False, once=False)` configures native listener options. It works the same in any spelling: `{"on_click": event(save, once=True)}` in `h()` props. Focus, blur, and other non-bubbling events work through direct listeners. Ordinary bubbling uses `composedPath`, sends one route across the bridge, and flushes after its handlers. Custom event `detail`, composition state, selected option values, and scroll position are included in the payload. A passive handler can't prevent the default action.
+- [Forms](forms.md): bind controls to state, validate, and submit.
+- [DOM interop](dom.md): refs and the `Element` wrapper.
+- [`events` API reference](../api/events.md): every field and option.

@@ -1,0 +1,305 @@
+/* The playground fills the window below the header. */
+
+.md-main__inner:has(.wyb-play) {
+  max-width: none;
+  margin: 0;
+}
+
+.md-container:has(.wyb-play) .md-main__inner {
+  height: 100%;
+}
+
+.md-content:has(> .wyb-play) {
+  max-width: 100%;
+}
+
+.wyb-play > h1 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.wyb-ide {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 4.8rem);
+  min-height: 460px;
+}
+
+.wyb-ide__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--wyb-line);
+  font-size: 14.5px;
+}
+
+.wyb-tool:hover:not(:disabled) {
+  background: var(--wyb-sun-bright);
+}
+
+.wyb-tool:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.wyb-tool--quiet {
+  border-color: var(--wyb-outline);
+  background: transparent;
+  color: var(--wyb-ink);
+}
+
+.wyb-tool--quiet:hover:not(:disabled) {
+  background: var(--wyb-tint-strong);
+}
+
+.wyb-ide__bar .wyb-tool svg {
+  width: 17px;
+  height: 17px;
+  fill: currentcolor;
+}
+
+.wyb-ide__samples {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wyb-muted);
+}
+
+.wyb-ide__samples select {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--wyb-line);
+  border-radius: 10px;
+  background: var(--wyb-raised);
+  color: var(--wyb-ink);
+  font: 600 14.5px/1.3 var(--md-text-font-family);
+}
+
+.wyb-ide__status {
+  margin-inline-end: auto;
+  color: var(--wyb-muted);
+}
+
+.wyb-ide__panes {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.wyb-ide__code {
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--wyb-line);
+  background: var(--wyb-tint);
+}
+
+.wyb-ide__result {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wyb-ide__address {
+  margin: 10px 14px 0;
+  overflow: hidden;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: var(--wyb-tint);
+  font: 13px/1.7 var(--md-code-font-family);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wyb-ide__stage {
+  flex: 1 1 60%;
+  min-height: 0;
+}
+
+.wyb-ide__stage .wyb-frame {
+  height: 100%;
+}
+
+.wyb-ide__console {
+  display: flex;
+  flex: 0 1 34%;
+  flex-direction: column;
+  min-height: 110px;
+  border-top: 1px solid var(--wyb-line);
+}
+
+.wyb-ide__console-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 16px;
+  color: var(--wyb-ink);
+  font-size: 13.5px;
+}
+
+.wyb-ide__console-bar button {
+  color: var(--wyb-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wyb-ide__output {
+  flex: 1;
+  overflow: auto;
+  padding: 0 16px 12px;
+}
+
+.wyb-ide__output:empty::before {
+  color: var(--wyb-muted);
+  content: "Whatever your code prints shows up here.";
+  font-size: 13.5px;
+}
+
+.md-typeset .wyb-ide__output pre {
+  margin: 0;
+  color: var(--wyb-text);
+  font: 13px/1.6 var(--md-code-font-family);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.md-typeset .wyb-ide__output pre[data-kind="error"] {
+  color: #b3261e;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .wyb-ide__output pre[data-kind="error"] {
+  color: #ffaca5;
+}
+
+/* CodeMirror */
+
+.wyb-ide .cm-editor {
+  height: 100%;
+  color: var(--wyb-code-text);
+  font-size: 13px;
+}
+
+.wyb-ide .cm-editor.cm-focused {
+  outline: none;
+}
+
+.wyb-ide__code:focus-within {
+  box-shadow: inset 0 0 0 2px var(--wyb-sea);
+}
+
+.wyb-ide .cm-scroller {
+  overflow: auto;
+  font-family: var(--md-code-font-family);
+  font-feature-settings: "calt" 0;
+  line-height: 1.6;
+}
+
+.wyb-ide .cm-gutters {
+  border: 0;
+  background: var(--wyb-tint);
+  color: var(--wyb-muted);
+}
+
+.wyb-ide .cm-content {
+  padding: 12px 0;
+  caret-color: var(--wyb-ink);
+}
+
+.wyb-ide .cm-cursor {
+  border-left-color: var(--wyb-ink);
+}
+
+.wyb-ide :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: color-mix(in srgb, var(--wyb-sea) 8%, transparent);
+}
+
+.wyb-ide .cm-editor .cm-selectionBackground,
+.wyb-ide .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: color-mix(in srgb, var(--wyb-sea) 26%, transparent);
+}
+
+.wyb-ide .cm-panels {
+  background: var(--wyb-raised);
+  color: var(--wyb-ink);
+}
+
+.wyb-ide .tok-keyword {
+  color: var(--wyb-code-keyword);
+  font-weight: 550;
+}
+
+.wyb-ide :is(.tok-string, .tok-string2) {
+  color: var(--wyb-code-string);
+}
+
+.wyb-ide :is(.tok-number, .tok-bool, .tok-atom) {
+  color: var(--wyb-code-number);
+}
+
+.wyb-ide .tok-comment {
+  color: var(--wyb-code-comment);
+  font-style: italic;
+}
+
+.wyb-ide :is(.tok-className, .tok-typeName) {
+  color: var(--wyb-code-class);
+}
+
+.wyb-ide :is(.tok-definition, .tok-call) {
+  color: var(--wyb-code-call);
+}
+
+.wyb-ide .tok-meta {
+  color: var(--wyb-code-decorator);
+}
+
+.wyb-ide .tok-brace {
+  color: var(--wyb-code-interpolation);
+  font-weight: 600;
+}
+
+.wyb-ide .tok-tagName {
+  color: var(--wyb-code-tag);
+}
+
+.wyb-ide .tok-attributeName {
+  color: var(--wyb-code-attribute);
+}
+
+/* The parser calls the whole template a string; the text in it isn't. */
+.wyb-ide :is(.tok-markup, .tok-markup .tok-string2, .tok-angleBracket, .tok-angleBracket .tok-string2) {
+  color: var(--wyb-code-text);
+}
+
+.wyb-ide .tok-tagName .tok-string2 {
+  color: var(--wyb-code-tag);
+}
+
+.wyb-ide .tok-attributeName .tok-string2 {
+  color: var(--wyb-code-attribute);
+}
+
+@media (max-width: 860px) {
+  .wyb-ide {
+    height: auto;
+  }
+
+  .wyb-ide__panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wyb-ide__code {
+    height: 58vh;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--wyb-line);
+  }
+
+  .wyb-ide__result {
+    height: 80vh;
+  }
+}

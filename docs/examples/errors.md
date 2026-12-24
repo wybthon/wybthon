@@ -1,48 +1,48 @@
+---
+description: Catch rendering errors in Wybthon with Errored, show a fallback, report the exception, and recover.
+---
+
 # Error handling
 
-Catch errors raised while rendering with [`Errored`][wybthon.Errored], show a fallback, and recover with a reset callback or automatically when a route changes.
+This speedometer breaks above 100. Press **Faster** twice, then **Slower**.
 
-```python
+```python live title="errors.py"
 from wybthon import Errored, component, create_signal, html, render
-from wybthon.router import url
 
 
 @component
-def RiskyPanel(should_fail: bool = False):
-    # A hole that raises routes the error to the nearest Errored boundary.
-    def body():
-        if should_fail:
-            raise RuntimeError("the panel exploded")
-        return "Everything is fine."
+def Speedometer(speed: int):
+    def label():
+        if speed > 100:
+            raise ValueError(f"{speed} is off the dial")
+        return f"{speed} km/h"
 
-    return html(t"<p>{body()}</p>")
-
-
-def fallback(err, reset):
-    return html(t"""
-      <div style="color: crimson">
-        <p>Caught: {err()}</p>
-        <button onclick={reset}>Retry</button>
-      </div>
-    """)
-
-
-def log_error(err):
-    print("logged:", err)
+    return html(t"<p>Speed: <strong>{label()}</strong></p>")
 
 
 @component
 def App():
-    fail, set_fail = create_signal(False)
+    speed, set_speed = create_signal(80)
 
-    def toggle():
-        set_fail(lambda v: not v)
+    def faster():
+        set_speed(lambda n: n + 15)
+
+    def slower():
+        set_speed(lambda n: n - 15)
+
+    def broken(error, reset):
+        return html(t"""
+          <p class="error">{error()}</p>
+          <button onclick={reset}>Try again</button>
+        """)
+
+    def report(error):
+        print(f"Reported {type(error).__name__}: {error}")
 
     return html(t"""
-      <div>
-        <button onclick={toggle}>Toggle failure</button>
-        {Errored(RiskyPanel(should_fail=fail()), fallback=fallback, on_error=log_error, reset_on=url)}
-      </div>
+      <button onclick={slower}>Slower</button>
+      <button onclick={faster}>Faster</button>
+      {Errored(Speedometer(speed=speed()), fallback=broken, on_error=report)}
     """)
 
 
@@ -51,68 +51,29 @@ render(App(), "#app")
 
 ## How it works
 
-- `Errored` installs an error handler on its owner scope. Errors raised in a descendant hole, component body, effect, or async memo route to the nearest boundary; sibling trees are untouched.
-- Its children can be a node, as here. `RiskyPanel(...)` is a component call in `Errored`'s content, so the compiler makes it a zero-argument function and the panel is built only when the boundary builds it; there's no need to wrap it in a lambda. Because the call sits in a template, the compiler still passes `should_fail` as a getter, so the panel reads the current value of `fail()` each time `body()` runs.
-- `body()` is a plain function call in the template, so the whole call is one reactive hole: it reruns when the `should_fail` prop changes, and when it raises, the error goes to the boundary.
-- `fallback` may be a node, a string, or a callable. A callable receives `(err, reset)` (or just `(err)`). `err` is an accessor for the caught exception, as in Solid 2.0, so `{err()}` in the fallback's template shows the message. Calling `reset()` clears the error and re-renders the children; it takes no arguments, so it works directly as a click handler.
-- `on_error` is a plain callback for logging or reporting. It receives the exception itself.
-- `reset_on` is an accessor whose change clears the error automatically. Passing the [`url`][wybthon.router.url] accessor from `wybthon.router` resets the boundary on every navigation, which is the usual behavior for a page-level boundary.
-- Boundaries also heal on their own: the boundary remembers which reactive inputs the failing computation read, so toggling the failure off re-renders `RiskyPanel` without a click on "Retry."
+- [`Errored`][wybthon.Errored] is a boundary. When something inside it raises, its content is replaced by the `fallback`, and the rest of the page keeps working.
+- The fallback receives `error`, which you call to get the exception, and `reset`, which tries the content again. Pressing **Try again** at 110 fails again, since the speed is still too high.
+- Pressing **Slower** recovers by itself. The boundary knows that the failed code read `speed`, so it tries again when `speed` changes.
+- `on_error` receives each exception, for logging or reporting. Here it prints, so open the example in the playground to see the message in the console. Don't change signals or stores in it.
 
-## Errors in async data
+## Recover when the page changes
 
-An async memo that rejects raises into the boundary as well. Nest `Errored` outside `Loading` so the fallback replaces the pending UI:
+`reset_on` clears the error when a value changes. With the router's [`url`][wybthon.router.url], one broken page doesn't stay broken after the reader leaves it:
 
 ```python
-from wybthon import Errored, Loading, component, create_memo, html
+from wybthon import Errored
+from wybthon.router import url
 
-
-async def load_profile():
-    response = await fetch_json("/api/profile")
-    if response is None:
-        raise LookupError("profile not found")
-    return response
-
-
-def profile_failed(err, reset):
-    return html(t"""
-      <div>
-        <p>{err()}</p>
-        <button onclick={reset}>Try again</button>
-      </div>
-    """)
-
-
-@component
-def Profile():
-    profile = create_memo(load_profile)
-
-    return Errored(
-        Loading(html(t"<p>{profile()['name']}</p>"), fallback=html(t"<p>Loading...</p>")),
-        fallback=profile_failed,
-    )
+Errored(children, fallback=broken, reset_on=url)
 ```
 
-The memo keeps its error until it runs again, so to retry the request itself, call [`refresh`][wybthon.refresh] on it before `reset()`, as the [Async fetch example](fetch.md) does.
+## Handlers, effects, and async memos
 
-## Errors in effects
-
-[`create_effect`][wybthon.create_effect] accepts an `error=` handler that receives exceptions from its compute stage instead of routing them to the boundary:
-
-```python
-from wybthon import create_effect
-
-create_effect(
-    lambda: parse(raw_input()),
-    lambda parsed: show(parsed),
-    error=lambda exc: print("parse failed:", exc),
-)
-```
-
-Event handlers run outside rendering, so an exception in an `onclick` handler is logged to the console and doesn't involve any boundary; the UI stays intact.
+- **Event handlers.** An exception in an `onclick` handler is logged to the console, and the page stays as it is. Use `try` and `except` in the handler to tell the reader about it.
+- **Effects.** An exception reaches the boundary, unless you pass `error=` to [`create_effect`][wybthon.create_effect] to handle it on the spot.
+- **Async memos.** A failed request reaches the boundary. To retry the request, refresh the memo before you call `reset`, as in [Async fetch](fetch.md).
 
 ## Next steps
 
-- Read the [Error Boundaries](../concepts/error-boundaries.md) concept page.
-- See the [`error_boundary`][wybthon.error_boundary] API reference.
-- Combine with [Loading](../concepts/async-loading.md) for async failure handling.
+- Read [Error boundaries](../concepts/error-boundaries.md) for where to put them and what they catch.
+- See [Async and loading](../concepts/async-loading.md) for combining them with `Loading`.

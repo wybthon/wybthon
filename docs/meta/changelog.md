@@ -1,20 +1,36 @@
+---
+description: What changed in each release of Wybthon, and where to read about breaking changes.
+---
+
 # Changelog
 
-The full release history (with commit-level details) lives on GitHub Releases:
+Wybthon follows [Semantic Versioning](https://semver.org/). Until 1.0, a minor release (0.45 to 0.46) can break existing code, and a patch release doesn't. To hear about new versions, choose **Watch > Custom > Releases** on [GitHub](https://github.com/wybthon/wybthon).
 
-- [Wybthon releases on GitHub](https://github.com/wybthon/wybthon/releases)
+## Breaking changes
 
-Each release page lists the highlights, breaking changes, and a diff
-link to the previous tag. Subscribe via GitHub's "Watch → Releases
-only" to be notified of new versions.
+The large releases were designed in [RFCs](../rfcs/index.md), and each one lists what it removed or renamed:
 
-## How releases work
+| Release | What changed | Details |
+| --- | --- | --- |
+| 0.46 | A component's parameters are its props | [RFC 0011](../rfcs/0011-engine-v10.md#breaking-changes) |
+| 0.45 | Faster components, control flow, and hydration | [RFC 0010](../rfcs/0010-engine-v9.md#breaking-changes) |
+| 0.44 | HTML event names, `{Component(...)}` in markup, and a smaller API | [RFC 0009](../rfcs/0009-engine-v8.md#breaking-changes) |
+| 0.43 | Server functions, form actions, and a new router | [RFC 0008](../rfcs/0008-full-stack.md#breaking-changes) |
+| 0.42 | Stores typed by your own data | [RFC 0007](../rfcs/0007-engine-v7.md#breaking-changes) |
+| 0.41 | Boot snapshots, faster server rendering, and updates in place | [RFC 0006](../rfcs/0006-engine-v6.md#breaking-changes) |
+| 0.40 | Faster mounting and removal | [RFC 0005](../rfcs/0005-engine-v5.md#breaking-changes) |
+| 0.39 | The compiler | [RFC 0004](../rfcs/0004-engine-v4.md#breaking-changes) |
+| 0.38 | Templates compiled from t-strings | [RFC 0003](../rfcs/0003-engine-v3.md#breaking-changes) |
+| 0.37 | Typed props | [RFC 0002](../rfcs/0002-engine-v2.md#breaking-changes) |
+| 0.36 | Server rendering and hydration | [RFC 0001](../rfcs/0001-server-rendering-and-hydration.md#breaking-changes) |
 
-- We follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
-- `0.x` releases may include breaking changes in minor versions while the API stabilizes.
-- Each release is published to PyPI and tagged in git.
+## Releases
+
+This list leaves out changes to the docs, tests, and tooling. [CHANGELOG.md](https://github.com/wybthon/wybthon/blob/main/CHANGELOG.md) has everything, and a pull request's page has the details.
+
+<!-- releases -->
 
 ## Next steps
 
-- Read the [Contributing guide](contributing.md) for how to propose changes.
-- Browse the [Style guide](style-guide.md) before submitting documentation patches.
+- [Troubleshooting](troubleshooting.md) lists error messages, including the ones that code for older versions gives.
+- [Contributing](contributing.md) describes how a change gets into a release.

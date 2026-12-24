@@ -1,184 +1,172 @@
+---
+description: Reach real DOM nodes from Wybthon with refs and the Element wrapper to focus, measure, scroll, and use JavaScript widgets.
+---
+
 # DOM interop
 
-[`Element`][wybthon.Element] is Wybthon's thin wrapper around browser
-DOM nodes. It provides helpers for attributes, classes, styles, and
-queries while still giving you the raw `element` for any escape hatch
-you need. For events, use the delegated `on*` attributes (see
-[Events](events.md)); for non-bubbling event types, attach a native
-listener via `ref.current.element.addEventListener` with a Pyodide
-proxy.
+Templates cover almost everything a page needs. Now and then you want the element itself: to focus an input, scroll a list, measure a box, or hand a node to a JavaScript library. A **ref** gives it to you.
 
-```python
-from wybthon import Element
+## Refs
 
-root = Element("#app", existing=True)
-box = Element("div")
-box.set_text("Hello")
-box.append_to(root)
+Create a [`Ref`][wybthon.Ref] and place it on an element with the `ref` attribute. Once the element is on the page, `ref.current` is an [`Element`][wybthon.Element], and `ref.current.element` is the browser's own node:
+
+```python live title="rename.py"
+from wybthon import Ref, component, html, render
+
+
+@component
+def Rename():
+    field = Ref()
+
+    def select():
+        node = field.current.element
+        node.focus()
+        node.select()
+
+    return html(t"""
+      <label>File name <input value="waves.py" ref={field}></label>
+      <button onclick={select}>Select it</button>
+    """)
+
+
+render(Rename(), "#app")
 ```
 
-You rarely instantiate `Element` yourself when authoring components;
-the renderer creates and manages nodes for you. Reach for it when you
-need to bridge to imperative DOM APIs (focus management, scrolling,
-measuring, third-party widgets) or when you receive a node back from a
-`ref` or an event.
+The browser's node has the methods and properties you know from JavaScript, such as `focus()`, `scrollTop`, and `getBoundingClientRect()`.
 
-## Refs: holding onto an element
+### When a ref is ready
 
-A [`Ref`][wybthon.Ref] is a small mutable container that the renderer
-fills with the mounted `Element`. Pass it as the `ref` attribute of any
-host element (a `ref` prop in [`h`][wybthon.vnode.h]) and read `ref.current`
-after mount:
+A component's body runs before its markup is on the page, so `ref.current` is still `None` there. Read it later:
+
+| Where | When it runs |
+| --- | --- |
+| An event handler | After the user does something |
+| [`on_settled`][wybthon.on_settled] | Once, after the component is on the page |
+| [`create_effect`][wybthon.create_effect] | After each update that changes what it tracks |
+
+This effect keeps a log scrolled to its newest line. It runs after the new line is on the page, so `scrollHeight` already includes it:
+
+```python live title="log.py"
+from wybthon import For, Ref, component, create_effect, create_signal, html, render
+
+
+@component
+def Log():
+    lines, set_lines = create_signal(["Wave 1", "Wave 2", "Wave 3"])
+    box = Ref()
+
+    def add():
+        set_lines(lambda old: [*old, f"Wave {len(old) + 1}"])
+
+    def follow(_lines):
+        node = box.current.element
+        node.scrollTop = node.scrollHeight
+
+    def line(text, index):
+        return html(t"<div>{text}</div>")
+
+    create_effect(lines, follow)
+
+    return html(t"""
+      <button onclick={add}>Add a line</button>
+      <div class="card" style="height: 5rem; overflow-y: auto" ref={box}>
+        {For(lines(), line)}
+      </div>
+    """)
+
+
+render(Log(), "#app")
+```
+
+When the element leaves the page, `ref.current` goes back to `None`.
+
+### Callbacks and lists
+
+The `ref` attribute also accepts:
+
+- **A function.** It's called with the `Element` when the element mounts. If it returns a function, that one is called when the element is removed.
+
+    ```python
+    def focus(el):
+        el.element.focus()
+
+
+    html(t"<input ref={focus}>")
+    ```
+
+- **A list** of refs and functions. Each one gets the element, and a `None` in the list is ignored. That's how a component uses a ref of its own and [passes on its parent's](components.md#refs-through-components).
+
+## Using a JavaScript library
+
+Start the library in `on_settled`, and return a function that shuts it down when the component goes away:
 
 ```python
 from wybthon import Ref, component, html, on_settled
 
 
 @component
-def AutoFocusInput():
-    ref = Ref()
+def Map(lat: float, lon: float):
+    box = Ref()
 
-    def focus():
-        if ref.current is not None:
-            ref.current.element.focus()
+    def start():
+        from js import L  # Leaflet, loaded by a <script> tag in index.html
+        from pyodide.ffi import to_js
 
-    on_settled(focus)
-    return html(t'<div><input type="text" placeholder="Focus me" ref={ref}></div>')
+        view = L.map(box.current.element).setView(to_js([lat, lon]), 13)
+        return lambda: view.remove()
+
+    on_settled(start)
+    return html(t'<div style="height: 20rem" ref={box}></div>')
 ```
 
-Refs are assigned while the element mounts and reset to `None` when it
-unmounts. Read them in [`on_settled`][wybthon.on_settled] (which runs
-after the first commit), in an effect, or in an event handler, never
-at the top of the component body during initial render.
+- Import `js` inside the function. It exists only in the browser, and your module is also imported by tests and server rendering. `on_settled` doesn't run on the server.
+- Convert lists and dicts with `to_js`, as the library expects JavaScript arrays and objects. The [Pyodide guide](../guides/pyodide.md) lists the conversions.
+- Leave the element's content to the library. Give it an empty element, as here, and Wybthon won't touch what's inside.
 
-### Ref shapes
+!!! warning "Let the markup own what it sets"
+    Don't change an attribute, class, or child that a template also sets. Wybthon writes to the page only when a value changes, so it won't notice your edit, and the next update can overwrite it. Use refs for what templates don't express: focus, selection, scroll position, measurements, and widgets.
 
-The `ref` prop accepts three shapes:
+## The `Element` wrapper
 
-- A `Ref` object: `ref.current` is set on mount and cleared on unmount.
-- A callable: `ref(element)` is called once on mount. It isn't called again on unmount, so pair it with [`on_cleanup`][wybthon.on_cleanup] if you need teardown. A callback ref is the closest match to Solid 2.0's function refs. Name it, or wrap an inline lambda in parentheses: `ref={(lambda el: el.element.focus())}`.
-- A list or tuple mixing both: every entry is assigned. This is how a component forwards a parent's ref while keeping one of its own:
+`Element` has shortcuts for common operations, so you don't always need the raw node:
 
-```python
-from collections.abc import Callable
-
-from wybthon import Element, Ref, component, html, on_settled
-
-
-@component
-def FancyInput(ref: Ref | Callable[[Element], None] | None = None):
-    local = Ref()
-    on_settled(lambda: local.current.element.focus())
-    return html(t'<input type="text" ref={[local, ref]}>')
-```
-
-Refs pass through components like any other prop; there's no special
-forwarding API. Because the parameter's annotation includes a
-`Callable`, reading `ref` returns the `Ref` or callback the parent
-passed, untouched, instead of calling it. The compiler never wraps a
-`ref` attribute, so `ref={[local, ref]}` is evaluated once, when the
-element is created. A `None` entry in the list is ignored.
-
-## Ownership and disposal order
-
-Refs follow the ownership tree. A component's `ref.current` is set from
-the first commit until the component unmounts. Unmounting queues one
-kernel command that removes the component's nodes and releases them
-natively, then runs the component's own cleanups, then clears its host
-nodes' refs. So an `on_cleanup` registered in the component body can
-still reach `ref.current` to tear down a native listener or a
-third-party widget.
-
-The raw node is another matter. Materializing `ref.current.element` for
-the first time inside a cleanup commits the queued removal, and the
-kernel has already released the node by then, so `element` is `None`.
-If teardown needs the raw node, read `ref.current.element` while the
-component is mounted (in `on_settled`, say); the `Element` caches it,
-and the cleanup gets the detached node. Use it for teardown, not for
-measurements. Cleanups that run later (for example ones registered by
-an ancestor) see `ref.current is None`, so guard for it. See
-[Lifecycle and ownership](lifecycle.md).
-
-## How the renderer relates to `Element`
-
-The renderer itself never touches raw DOM nodes or `Element` wrappers.
-Every host node is identified by an integer node id, and all mutations
-(clone, insert, set-attr, dispose) are emitted as compact operations
-into a command buffer that a small JavaScript kernel applies in one
-bridge crossing per commit. See [Virtual DOM](vdom.md).
-
-`Element` sits on top of that system as the escape hatch for imperative
-work:
-
-- An `Element` can be backed by a raw DOM node (when you construct one yourself, or wrap one with `Element(node=...)`) or by a kernel node id (what the renderer hands out through `ref=` and `evt.current_target`).
-- Id-backed elements materialize the raw node lazily: the first `element` access commits any pending batched ops, then fetches the node from the kernel's registry, so what you see always reflects every queued mutation.
-- `node_id` goes the other way: it registers a raw-node-backed element with the kernel so the renderer can target it. [`render`][wybthon.render] uses this when you pass an `Element` container.
-- Query helpers (`Element.query`, `Element.query_all`, `find`, `find_all`) also commit pending ops first, so nodes created earlier in the same update are visible.
-
-Because commits happen automatically at these boundaries, imperative
-work through a ref stays in sync with the framework's bookkeeping.
-
-!!! warning "Don't fight the renderer"
-    Attributes, classes, and children that the renderer owns should be
-    driven by reactive bindings, not by `Element` calls. A binding only
-    writes when its own value changes, so it won't notice manual edits
-    and may leave them in place, or overwrite them unexpectedly. Use `Element` for things the renderer doesn't manage:
-    focus, selection, scroll position, measurements, and third-party
-    widgets that own their subtree.
-
-## `Element` methods
-
-The wrapper mirrors familiar DOM names:
-
-| Helper | Purpose |
+| Helper | What it does |
 | --- | --- |
-| `element` | The raw JS node (materialized lazily). |
-| `value`, `checked`, `files` | Form-control state, readable and (for `value`, `checked`) writable. |
-| `set_text`, `set_html`, `load_html` | Replace content. `set_html` bypasses diffing and doesn't sanitize. |
-| `set_attr`, `get_attr`, `remove_attr` | Attribute access. |
-| `set_style(dict_or_kwargs)` | Calls `style.setProperty` per entry. |
-| `add_class`, `remove_class`, `toggle_class`, `has_class` | `classList` shortcuts. |
-| `append`, `append_to`, `remove` | Tree manipulation for nodes you own. |
-| `Element.query`, `Element.query_all`, `find`, `find_all` | Selector queries (commit pending ops first). |
-| `attach_ref(ref)` | Store this element on `ref.current`. |
+| `element` | The browser's node. |
+| `value`, `checked`, `files` | A form control's state. You can assign the first two. |
+| `find(selector)`, `find_all(selector)` | Matching elements inside this one. |
+| `Element.query(selector)`, `Element.query_all(selector)` | Matching elements in the whole page. |
+| `get_attr(name)`, `set_attr(name, value)`, `remove_attr(name)` | Attributes. `set_attr` converts the value with `str()`. |
+| `add_class`, `remove_class`, `toggle_class`, `has_class` | Classes. |
+| `set_style({"font-size": "14px"})` | Inline styles. Use CSS's names, with hyphens. |
+| `set_text(text)` | Replaces the content with text. |
+| `set_html(html)`, `await load_html(url)` | Replaces the content with HTML, which isn't sanitized. Never pass text from a user. |
+| `append(child)`, `append_to(parent)`, `remove()` | Moves nodes you created. |
 
-## Styles, classes, and dataset through bindings
+`find` and `Element.query` return `None` when nothing matches.
 
-You usually don't need `Element` for styling. Templates and
-[`h`][wybthon.vnode.h] share one set of prop appliers, so these work the same
-in both:
+To make an `Element` yourself, use `Element("div")` for a new node, `Element("#app", existing=True)` for one that's on the page, or `Element(node=raw)` for a node you got from JavaScript.
 
-- `style` takes a dict with camelCase or snake_case keys (`background_color`, `fontSize`); the renderer converts to kebab-case and emits a single style op. Keys missing on update are removed, and passing `None` clears earlier styles. Values may be accessors, and a raw style string is accepted too.
-- `dataset` takes a dict; entries render as `data-*` attributes and missing keys on update are removed. A plain `data-testid="x"` attribute (`data_testid` in `h()` props) also works.
-- `class` (`class_` in `h()` props) accepts a string, a list of strings, a `{name: truthy_or_accessor}` dict, or an accessor returning any of those.
+### Rendering into an element
 
-```python
-styles = {"background_color": "white", "fontSize": "14px"}
-classes = {"card": True, "active": is_active}  # is_active is an accessor
-
-html(t'<div class={classes} style={styles} data-testid="card">...</div>')
-```
-
-`classes` is a name, so the compiler passes the dict as is, and each
-accessor inside it becomes its own binding. An expression that reads
-signals, such as `class={"card active" if is_active() else "card"}`,
-becomes one binding for the whole attribute.
-
-## Rendering into an existing node
-
-[`render(vnode, container)`][wybthon.render] accepts an `Element`
-container and returns a [`Root`][wybthon.Root]. Call `root.dispose()` to
-unmount, run every cleanup, and clear the container's kernel bookkeeping:
+[`render`][wybthon.render] takes a selector or an `Element`, and returns a [`Root`][wybthon.Root]. Use it to put Wybthon inside a page that something else built. `dispose()` removes the view and runs its cleanups:
 
 ```python
 from wybthon import Element, html, render
 
-root = render(html(t"<h1>Hello</h1>"), Element("#app", existing=True))
+root = render(html(t"<h1>Hello</h1>"), Element("#sidebar", existing=True))
 root.dispose()
 ```
 
+## Under the hood
+
+Wybthon refers to elements by number and sends its changes to the page in batches. An `Element` from a ref or an event holds only the number. The first time you read `.element`, pending changes are sent and the node is fetched, so what you see is always up to date. `find` and `query` send pending changes first, too.
+
+This matters in one place. When a component is removed, its cleanups can still read `ref.current`, but a node that nobody fetched before then is gone, and `.element` is `None`. If a cleanup needs the node, fetch it while the component is mounted, as the `on_settled` example above does. [Lifecycle and ownership](lifecycle.md) has the exact order.
+
 ## Next steps
 
-- Read [Events](events.md) for how delegated handlers attach to elements.
-- See [Forms](forms.md) for accessible patterns built on top of `Element`.
-- Browse the [`dom`](../api/dom.md) API reference.
+- [Events](events.md): handlers, native listeners, and events on the window.
+- [Lifecycle and ownership](lifecycle.md): when setup and cleanup run.
+- [Pyodide](../guides/pyodide.md): calling JavaScript from Python.
+- [`dom` API reference](../api/dom.md): `Element` and `Ref` in full.
