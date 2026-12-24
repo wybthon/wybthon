@@ -15,6 +15,7 @@
 }
 
 [data-md-color-scheme="default"] {
+  --wyb-mark: 26%;
   --wyb-page: #fff;
   --wyb-raised: #fff;
   --wyb-tint: #f1f8fc;
@@ -42,6 +43,7 @@
 }
 
 [data-md-color-scheme="slate"] {
+  --wyb-mark: 20%;
   --wyb-page: #0b192c;
   --wyb-raised: #112339;
   --wyb-tint: #102138;
@@ -89,7 +91,7 @@
   --md-code-bg-color: var(--wyb-tint);
   --md-code-fg-color: var(--wyb-code-text);
   --md-code-hl-color: var(--wyb-sun);
-  --md-code-hl-color--light: color-mix(in srgb, var(--wyb-sun) 26%, transparent);
+  --md-code-hl-color--light: color-mix(in srgb, var(--wyb-sun) var(--wyb-mark), transparent);
   --md-code-hl-keyword-color: var(--wyb-code-keyword);
   --md-code-hl-string-color: var(--wyb-code-string);
   --md-code-hl-number-color: var(--wyb-code-number);
@@ -309,7 +311,8 @@
 }
 
 .md-code__nav {
-  background: transparent;
+  border-radius: 8px;
+  background: var(--wyb-tint);
 }
 
 /* Tables */
@@ -334,6 +337,23 @@
 
 .md-typeset table:not([class]) td {
   border-color: var(--wyb-line);
+}
+
+/* Break table code between words, not inside them. */
+.md-typeset table:not([class]) code {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 860px) {
+  .md-typeset table:not([class]) :is(th, td) {
+    min-width: 0;
+    padding: 0.7em 0.75em;
+  }
+
+  .md-typeset table:not([class]) td:nth-child(2):last-child code {
+    overflow-wrap: anywhere;
+  }
 }
 
 .md-typeset table:not([class]) td:first-child code {

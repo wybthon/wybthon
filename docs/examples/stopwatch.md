@@ -6,7 +6,7 @@ description: A stopwatch in Wybthon that starts and cancels an asyncio task from
 
 State that drives something outside the page, here an `asyncio` task, and stops it again.
 
-```python live title="stopwatch.py"
+```python live title="stopwatch.py" sample="Stopwatch"
 import asyncio
 from time import perf_counter
 

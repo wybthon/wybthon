@@ -99,6 +99,10 @@ let leavePlayground = null;
 
 function mount() {
   for (const example of document.querySelectorAll("[data-live]")) enhance(example);
+  // Wide tables and code scroll sideways, so the keyboard has to reach them.
+  for (const wide of document.querySelectorAll(".md-typeset__scrollwrap, .md-code__content")) {
+    if (wide.scrollWidth > wide.clientWidth) wide.tabIndex = 0;
+  }
   for (const thumb of document.querySelectorAll(".wyb-thumb")) preview(thumb);
   leavePlayground?.();
   leavePlayground = null;

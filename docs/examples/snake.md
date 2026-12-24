@@ -6,7 +6,7 @@ description: The game of Snake in 100 lines of Python with Wybthon, SVG, and the
 
 Naturally. Run it, press **Play**, and steer with the arrow keys or the buttons.
 
-```python live title="snake.py"
+```python live title="snake.py" sample="Snake"
 import asyncio
 import random
 

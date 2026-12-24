@@ -10,7 +10,7 @@ The app works. Three things are left: it forgets everything when you reload, not
 
 Browsers can keep text for a site in [`localStorage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Pyodide's `js` module gives Python access to it, so the layout can load the log when the app starts and save it after every change.
 
-```python title="app/main.py" hl_lines="3 12-32"
+```python title="app/main.py" hl_lines="3 12-33"
 import json
 
 from wybthon import Children, component, create_effect, deep, html, on_settled

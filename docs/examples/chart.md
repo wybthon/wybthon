@@ -6,7 +6,7 @@ description: An interactive SVG line chart in Wybthon, drawn in a template witho
 
 Drag the slider to read the tide at any time of day.
 
-```python live title="chart.py"
+```python live title="chart.py" sample="Chart"
 from math import cos, pi
 
 from wybthon import component, create_signal, html, render

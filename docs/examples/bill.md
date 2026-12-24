@@ -6,7 +6,7 @@ description: A bill splitter in Wybthon, where every total is worked out from th
 
 Change any number, and the totals follow.
 
-```python live title="bill.py"
+```python live title="bill.py" sample="Bill splitter"
 from wybthon import component, create_signal, html, render
 
 

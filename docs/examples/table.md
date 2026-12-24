@@ -6,7 +6,7 @@ description: A table in Wybthon that you can search and sort by any column, buil
 
 Search the list, and click a heading to sort. Click it again to reverse the order.
 
-```python live title="table.py"
+```python live title="table.py" sample="Sortable table"
 from wybthon import For, component, create_memo, create_signal, html, render
 
 SPOTS = [

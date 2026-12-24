@@ -10,7 +10,7 @@ It helps search engines, too, and links and forms work while Python is still loa
 
 There are three ways to use it:
 
-| | Pages are rendered | Good for |
+| Approach | Pages are rendered | Good for |
 | --- | --- | --- |
 | [Prerendering](#prerendering) | Once, when you build | Sites that look the same for everyone, on any static host |
 | [Full-stack apps](full-stack.md) | On each request, by `wyb serve` or an ASGI server | Signed-in users, fresh data, forms |

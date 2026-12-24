@@ -6,7 +6,7 @@ description: A to-do list in Wybthon with a store of dataclasses, a form, filter
 
 A list you can add to, check off, and filter. The data lives in a store of dataclasses.
 
-```python live title="todos.py"
+```python live title="todos.py" sample="To-do list"
 from dataclasses import dataclass, field
 
 from wybthon import For, Show, component, create_memo, create_signal, create_store, html, render

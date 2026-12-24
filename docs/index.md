@@ -328,7 +328,7 @@ Pages render on the server first, so people see content before Python has starte
 @query
 @server_function
 async def list_spots() -> list[Spot]:
-    from app.server.db import spots  # stays on the server
+    from app.server.db import spots  # server only
 
     return await spots.all()
 

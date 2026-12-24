@@ -200,12 +200,12 @@ label[for] {
   min-width: 3.4em;
 }
 
-label > :is(input, select, textarea):first-child {
-  margin-inline-end: 0.35em;
+#app label > :is(input, select, textarea) {
+  margin-inline: 0.35em 0;
 }
 
-label > :is(input, select, textarea):not(:first-child) {
-  margin-inline: 0.35em 0;
+#app label > input:is([type="checkbox"], [type="radio"]) {
+  margin-inline: 0 0.35em;
 }
 
 button[aria-pressed="false"] {
